@@ -26,9 +26,9 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
           </p>
           <p className="muted">{pedestrian.source.method}</p>
           <ul>
-            <li>Weekday morning: {pedestrian.source.windows.am}</li>
-            <li>Weekday evening: {pedestrian.source.windows.pm}</li>
-            <li>Saturday midday: {pedestrian.source.windows.md}</li>
+            <li>{pedestrian.source.windows.am}</li>
+            <li>{pedestrian.source.windows.pm}</li>
+            <li>{pedestrian.source.windows.md}</li>
           </ul>
           <p>
             Those are the only hours counted. Nothing in this app reports pedestrian activity outside
@@ -89,6 +89,12 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
                         />
                       ))}
                     </div>
+                  ))}
+                  <span className="lab" />
+                  {Array.from({ length: 24 }, (_, h) => (
+                    <span key={h} className="lab" style={{ textAlign: 'center' }}>
+                      {h % 6 === 0 ? h : ''}
+                    </span>
                   ))}
                 </div>
               </div>

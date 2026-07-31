@@ -9,12 +9,6 @@
   --accent: #0e7360;
   --accent-soft: #e3efeb;
   --missing: #94908a;
-  --alert: #a8442a;
-  --r0: #d9e2e0;
-  --r1: #a9cbc2;
-  --r2: #74b0a0;
-  --r3: #3f9280;
-  --r4: #0e7360;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
 }
 
@@ -72,7 +66,7 @@ a {
 
 .app {
   display: grid;
-  grid-template-rows: auto auto 1fr;
+  grid-template-rows: auto auto auto 1fr;
   height: 100%;
 }
 
@@ -397,12 +391,6 @@ input[type="range"] {
   background: #f0eef8;
   border-color: #d6d0ea;
   color: #4b4176;
-}
-
-.chip.missing {
-  background: #f2f1ef;
-  border-color: var(--line);
-  color: var(--missing);
 }
 
 .swatch {
@@ -742,7 +730,7 @@ td.win {
 .maptools {
   position: absolute;
   right: 10px;
-  top: 10px;
+  top: 84px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -784,27 +772,6 @@ td.win {
   height: 12px;
   border-radius: 1px;
   display: block;
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  padding: 8px 14px 0;
-}
-
-.tab {
-  border: 1px solid var(--line);
-  border-bottom: 0;
-  border-radius: 4px 4px 0 0;
-  background: #f2f0ec;
-  padding: 6px 11px;
-  color: var(--ink-2);
-}
-
-.tab.active {
-  background: var(--surface);
-  color: var(--ink);
-  font-weight: 500;
 }
 
 .mobile-tabs {
