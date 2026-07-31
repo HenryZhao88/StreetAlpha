@@ -1,0 +1,260 @@
+{
+ "source": {
+  "name": "MTA Subway Stations",
+  "publisher": "Metropolitan Transportation Authority",
+  "url": "https://data.ny.gov/Transportation/MTA-Subway-Stations/39hk-dx4f",
+  "retrieved": "2026-07-31"
+ },
+ "stations": [
+  {
+   "id": "127",
+   "name": "Times Sq-42 St",
+   "routes": [
+    "1",
+    "2",
+    "3"
+   ],
+   "lat": 40.75529,
+   "lon": -73.987495,
+   "ada": true
+  },
+  {
+   "id": "629",
+   "name": "59 St",
+   "routes": [
+    "4",
+    "5",
+    "6"
+   ],
+   "lat": 40.762526,
+   "lon": -73.967967,
+   "ada": false
+  },
+  {
+   "id": "R13",
+   "name": "5 Av/59 St",
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "lat": 40.764811,
+   "lon": -73.973347,
+   "ada": false
+  },
+  {
+   "id": "725",
+   "name": "Times Sq-42 St",
+   "routes": [
+    "7"
+   ],
+   "lat": 40.755477,
+   "lon": -73.987691,
+   "ada": true
+  },
+  {
+   "id": "D14",
+   "name": "7 Av",
+   "routes": [
+    "E",
+    "B",
+    "D"
+   ],
+   "lat": 40.762862,
+   "lon": -73.981637,
+   "ada": false
+  },
+  {
+   "id": "R14",
+   "name": "57 St-7 Av",
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "lat": 40.764664,
+   "lon": -73.980658,
+   "ada": true
+  },
+  {
+   "id": "R15",
+   "name": "49 St",
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "lat": 40.759901,
+   "lon": -73.984139,
+   "ada": false
+  },
+  {
+   "id": "F12",
+   "name": "5 Av/53 St",
+   "routes": [
+    "E",
+    "F"
+   ],
+   "lat": 40.760167,
+   "lon": -73.975224,
+   "ada": false
+  },
+  {
+   "id": "B10",
+   "name": "57 St",
+   "routes": [
+    "M"
+   ],
+   "lat": 40.763972,
+   "lon": -73.97745,
+   "ada": true
+  },
+  {
+   "id": "D15",
+   "name": "47-50 Sts-Rockefeller Ctr",
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "lat": 40.758663,
+   "lon": -73.981329,
+   "ada": true
+  },
+  {
+   "id": "724",
+   "name": "5 Av",
+   "routes": [
+    "7"
+   ],
+   "lat": 40.753821,
+   "lon": -73.981963,
+   "ada": false
+  },
+  {
+   "id": "A25",
+   "name": "50 St",
+   "routes": [
+    "C",
+    "E"
+   ],
+   "lat": 40.762456,
+   "lon": -73.985984,
+   "ada": false
+  },
+  {
+   "id": "F11",
+   "name": "Lexington Av/53 St",
+   "routes": [
+    "E",
+    "F"
+   ],
+   "lat": 40.757552,
+   "lon": -73.969055,
+   "ada": true
+  },
+  {
+   "id": "R16",
+   "name": "Times Sq-42 St",
+   "routes": [
+    "N",
+    "Q",
+    "R",
+    "W"
+   ],
+   "lat": 40.754672,
+   "lon": -73.986754,
+   "ada": true
+  },
+  {
+   "id": "902",
+   "name": "Times Sq-42 St",
+   "routes": [
+    "S"
+   ],
+   "lat": 40.755983,
+   "lon": -73.986229,
+   "ada": true
+  },
+  {
+   "id": "B08",
+   "name": "Lexington Av/63 St",
+   "routes": [
+    "M",
+    "Q"
+   ],
+   "lat": 40.764629,
+   "lon": -73.966113,
+   "ada": true
+  },
+  {
+   "id": "D16",
+   "name": "42 St-Bryant Pk",
+   "routes": [
+    "B",
+    "D",
+    "F",
+    "M"
+   ],
+   "lat": 40.754222,
+   "lon": -73.984569,
+   "ada": false
+  },
+  {
+   "id": "A27",
+   "name": "42 St-Port Authority Bus Terminal",
+   "routes": [
+    "A",
+    "C",
+    "E"
+   ],
+   "lat": 40.757308,
+   "lon": -73.989735,
+   "ada": true
+  },
+  {
+   "id": "R11",
+   "name": "Lexington Av/59 St",
+   "routes": [
+    "N",
+    "R",
+    "W"
+   ],
+   "lat": 40.76266,
+   "lon": -73.967258,
+   "ada": false
+  },
+  {
+   "id": "901",
+   "name": "Grand Central-42 St",
+   "routes": [
+    "S"
+   ],
+   "lat": 40.752769,
+   "lon": -73.979189,
+   "ada": true
+  },
+  {
+   "id": "126",
+   "name": "50 St",
+   "routes": [
+    "1"
+   ],
+   "lat": 40.761728,
+   "lon": -73.983849,
+   "ada": false
+  },
+  {
+   "id": "630",
+   "name": "51 St",
+   "routes": [
+    "6"
+   ],
+   "lat": 40.757107,
+   "lon": -73.97192,
+   "ada": true
+  }
+ ]
+}

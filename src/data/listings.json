@@ -1,0 +1,372 @@
+{
+ "source": {
+  "name": "StreetAlpha bundled demo listings",
+  "provenance": "synthetic",
+  "notice": "Synthetic demo data. These are not real listings and the rents are not real quotes. Blockfronts are real; unit numbers, sizes, and rents are invented for the demo.",
+  "retrieved": "2026-07-31"
+ },
+ "listings": [
+  {
+   "id": "2A-01",
+   "observationId": "60",
+   "blockfront": "Second Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.75483,
+   "lon": -73.968133,
+   "status": "Available",
+   "squareFeet": 1150,
+   "rent": {
+    "monthly": 13900,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-18",
+   "note": "Ground floor, 18 ft frontage. Previously a dry cleaner."
+  },
+  {
+   "id": "2A-02",
+   "observationId": "60",
+   "blockfront": "Second Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.75546,
+   "lon": -73.968453,
+   "status": "Available",
+   "squareFeet": 2400,
+   "rent": {
+    "monthly": 26400,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-05-02",
+   "note": "Corner unit with basement storage included in the square footage."
+  },
+  {
+   "id": "3A-01",
+   "observationId": "61",
+   "blockfront": "Third Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.755688,
+   "lon": -73.970373,
+   "status": "Available",
+   "squareFeet": 900,
+   "rent": {
+    "monthly": 15400,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-07-06",
+   "note": "Narrow deep unit, no venting."
+  },
+  {
+   "id": "3A-02",
+   "observationId": "61",
+   "blockfront": "Third Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.756228,
+   "lon": -73.970693,
+   "status": "In contract",
+   "squareFeet": 1750,
+   "rent": {
+    "monthly": 25950,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-04-21",
+   "note": null
+  },
+  {
+   "id": "3A-03",
+   "observationId": "61",
+   "blockfront": "Third Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.756678,
+   "lon": -73.970373,
+   "status": "Available",
+   "squareFeet": null,
+   "rent": null,
+   "listedOn": "2026-07-15",
+   "note": "Landlord has not published size or asking rent."
+  },
+  {
+   "id": "LX-01",
+   "observationId": "62",
+   "blockfront": "Lexington Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.756541,
+   "lon": -73.972294,
+   "status": "Available",
+   "squareFeet": 1320,
+   "rent": {
+    "monthly": 26200,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-30",
+   "note": "Vented, previously a restaurant."
+  },
+  {
+   "id": "LX-02",
+   "observationId": "62",
+   "blockfront": "Lexington Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.757171,
+   "lon": -73.971974,
+   "status": "Available",
+   "squareFeet": 640,
+   "rent": {
+    "monthly": 14150,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-07-09",
+   "note": "Small kiosk-scale unit next to the 51 St subway stair."
+  },
+  {
+   "id": "PK-01",
+   "observationId": "63",
+   "blockfront": "Park Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.757446,
+   "lon": -73.974013,
+   "status": "Available",
+   "squareFeet": 2100,
+   "rent": {
+    "monthly": 43050,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-03-14",
+   "note": "Lobby-level retail in an office building."
+  },
+  {
+   "id": "PK-02",
+   "observationId": "63",
+   "blockfront": "Park Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.757986,
+   "lon": -73.973693,
+   "status": "Available",
+   "squareFeet": 1500,
+   "rent": null,
+   "listedOn": "2026-07-20",
+   "note": "Rent quoted on request only."
+  },
+  {
+   "id": "MD-01",
+   "observationId": "64",
+   "blockfront": "Madison Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.757813,
+   "lon": -73.975523,
+   "status": "Available",
+   "squareFeet": 880,
+   "rent": {
+    "monthly": 28750,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-05-27",
+   "note": null
+  },
+  {
+   "id": "MD-02",
+   "observationId": "64",
+   "blockfront": "Madison Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.758353,
+   "lon": -73.975203,
+   "status": "Available",
+   "squareFeet": 1600,
+   "rent": {
+    "monthly": 42400,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-05",
+   "note": "Two frontages, corner exposure."
+  },
+  {
+   "id": "5A-01",
+   "observationId": "65",
+   "blockfront": "Fifth Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.758671,
+   "lon": -73.977132,
+   "status": "Available",
+   "squareFeet": 1200,
+   "rent": {
+    "monthly": 225000,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-11",
+   "note": "Flagship-scale frontage on the west blockfront."
+  },
+  {
+   "id": "5A-02",
+   "observationId": "65",
+   "blockfront": "Fifth Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.759247,
+   "lon": -73.976812,
+   "status": "In contract",
+   "squareFeet": 3400,
+   "rent": {
+    "monthly": 504350,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-02-19",
+   "note": null
+  },
+  {
+   "id": "5A-03",
+   "observationId": "65",
+   "blockfront": "Fifth Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.759481,
+   "lon": -73.977132,
+   "status": "Available",
+   "squareFeet": null,
+   "rent": null,
+   "listedOn": "2026-07-24",
+   "note": "No size or asking rent published."
+  },
+  {
+   "id": "6A-01",
+   "observationId": "66",
+   "blockfront": "Sixth Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.759816,
+   "lon": -73.980039,
+   "status": "Available",
+   "squareFeet": 1900,
+   "rent": {
+    "monthly": 53850,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-25",
+   "note": "Plaza-facing unit with high weekday lunch traffic."
+  },
+  {
+   "id": "6A-02",
+   "observationId": "66",
+   "blockfront": "Sixth Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.7605,
+   "lon": -73.980359,
+   "status": "Available",
+   "squareFeet": null,
+   "rent": {
+    "monthly": 38000,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-07-01",
+   "note": "Asking rent quoted as a flat monthly figure. Landlord has not published the size."
+  },
+  {
+   "id": "7A-01",
+   "observationId": "67",
+   "blockfront": "Seventh Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.761136,
+   "lon": -73.982875,
+   "status": "Available",
+   "squareFeet": 1450,
+   "rent": {
+    "monthly": 44450,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-05-19",
+   "note": "Vented, grease trap in place."
+  },
+  {
+   "id": "7A-02",
+   "observationId": "67",
+   "blockfront": "Seventh Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.761766,
+   "lon": -73.983195,
+   "status": "Off market",
+   "squareFeet": 2600,
+   "rent": {
+    "monthly": 63900,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-01-30",
+   "note": "Taken off the market in March 2026."
+  },
+  {
+   "id": "BW-01",
+   "observationId": "68",
+   "blockfront": "Broadway between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.761384,
+   "lon": -73.983679,
+   "status": "Available",
+   "squareFeet": 2000,
+   "rent": {
+    "monthly": 102000,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-08",
+   "note": "Theater district frontage, heavy evening flow."
+  },
+  {
+   "id": "BW-02",
+   "observationId": "68",
+   "blockfront": "Broadway between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.76196,
+   "lon": -73.983999,
+   "status": "Available",
+   "squareFeet": 780,
+   "rent": {
+    "monthly": 48450,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-07-12",
+   "note": "Small unit, high per-foot asking rent."
+  },
+  {
+   "id": "8A-01",
+   "observationId": "69",
+   "blockfront": "Eighth Avenue between 50th and 51st Street",
+   "side": "east side",
+   "lat": 40.762265,
+   "lon": -73.985739,
+   "status": "Available",
+   "squareFeet": 1650,
+   "rent": {
+    "monthly": 31900,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-06-16",
+   "note": "Corner unit, vented."
+  },
+  {
+   "id": "8A-02",
+   "observationId": "69",
+   "blockfront": "Eighth Avenue between 50th and 51st Street",
+   "side": "west side",
+   "lat": 40.762895,
+   "lon": -73.986059,
+   "status": "Available",
+   "squareFeet": 3100,
+   "rent": {
+    "monthly": 50650,
+    "basis": "Asking rent",
+    "provenance": "demo"
+   },
+   "listedOn": "2026-04-09",
+   "note": "Large floor plate, needs full build-out."
+  }
+ ]
+}
