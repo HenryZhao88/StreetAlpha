@@ -40,7 +40,8 @@ function parseSeasons(row) {
     const [, month, yy, rawPeriod] = m;
     const period = rawPeriod === 'p_m' ? 'pm' : rawPeriod;
     const id = `20${yy}-${month}`;
-    seasons[id] ??= { id, label: `${month === 'sept' ? 'sep' : month} 20${yy}`, am: null, pm: null, md: null };
+    const monthLabel = { may: 'May', sept: 'Sept', june: 'June', oct: 'Oct' }[month];
+    seasons[id] ??= { id, label: `${monthLabel} 20${yy}`, am: null, pm: null, md: null };
     const n = Number(value);
     seasons[id][period] = Number.isFinite(n) ? n : null;
   }

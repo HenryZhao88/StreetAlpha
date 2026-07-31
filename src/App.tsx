@@ -1,0 +1,253 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { CompareView } from './components/CompareView';
+import { DetailPanel } from './components/DetailPanel';
+import { MapView } from './components/MapView';
+import { ResultsList } from './components/ResultsList';
+import { Sidebar } from './components/Sidebar';
+import { SourcesPanel } from './components/SourcesPanel';
+import { PILOT_NAME, applyUserRents, loadUserRents, observationById, saveUserRents } from './lib/data';
+import { PROFILES, WINDOWS } from './lib/profiles';
+import { MISSING_COLOR, RAMP } from './lib/scale';
+import { applyFilters, buildRows, observationTraffic, sortRows } from './lib/rows';
+import type { Filters, SortKey } from './lib/rows';
+import type { UserRent } from './lib/data';
+import type { WindowId } from './lib/types';
+
+const DEFAULT_FILTERS: Filters = {
+  maxRent: null,
+  minSqft: null,
+  availableOnly: false,
+  keepMissingRent: true,
+};
+
+const DEMO = {
+  profileId: 'coffee',
+  filters: { ...DEFAULT_FILTERS, availableOnly: true },
+  compare: ['3A-01', 'LX-02', '5A-01'],
+};
+
+export default function App() {
+  const [profileId, setProfileId] = useState('coffee');
+  const [weights, setWeights] = useState<Record<WindowId, number>>(PROFILES[0].weights);
+  const [enabled, setEnabled] = useState<Record<WindowId, boolean>>({ am: true, pm: true, sat: true });
+  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [sort, setSort] = useState<SortKey>('footfall');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [showCompare, setShowCompare] = useState(false);
+  const [showSources, setShowSources] = useState(false);
+  const [showCitywide, setShowCitywide] = useState(false);
+  const [showTransit, setShowTransit] = useState(true);
+  const [userRents, setUserRents] = useState<Record<string, UserRent>>(() => loadUserRents());
+  const [mobileView, setMobileView] = useState<'filters' | 'map' | 'list'>('map');
+  const [fitToken, setFitToken] = useState(0);
+
+  useEffect(() => saveUserRents(userRents), [userRents]);
+
+  const listings = useMemo(() => applyUserRents(userRents), [userRents]);
+  const allRows = useMemo(
+    () => buildRows(listings, observationById, weights, enabled),
+    [listings, weights, enabled],
+  );
+  const rows = useMemo(
+    () => sortRows(applyFilters(allRows, filters), sort),
+    [allRows, filters, sort],
+  );
+  const obsTraffic = useMemo(
+    () => observationTraffic(observationById, weights, enabled),
+    [weights, enabled],
+  );
+
+  const scaleMax = useMemo(() => {
+    const perHour = allRows.flatMap((r) => r.metrics.windows.map((w) => w.perHour ?? 0));
+    return Math.max(1, ...perHour);
+  }, [allRows]);
+
+  const selected = rows.find((r) => r.listing.id === selectedId) ?? null;
+  const compareRows = compareIds
+    .map((id) => allRows.find((r) => r.listing.id === id))
+    .filter((r): r is NonNullable<typeof r> => Boolean(r));
+
+  const chooseProfile = (id: string) => {
+    setProfileId(id);
+    const p = PROFILES.find((x) => x.id === id);
+    if (p) setWeights(p.weights);
+  };
+
+  const onSelect = useCallback((id: string) => {
+    setSelectedId(id);
+    setMobileView((v) => (v === 'filters' ? 'list' : v));
+  }, []);
+
+  const toggleCompare = (id: string) =>
+    setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? ids : [...ids, id]));
+
+  const runDemo = () => {
+    chooseProfile(DEMO.profileId);
+    setEnabled({ am: true, pm: true, sat: true });
+    setFilters(DEMO.filters);
+    setSort('footfall');
+    setCompareIds(DEMO.compare);
+    setSelectedId(DEMO.compare[0]);
+    setShowCompare(true);
+    setFitToken((t) => t + 1);
+  };
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <b>StreetAlpha</b>
+          <span>{PILOT_NAME}</span>
+        </div>
+        <div className="spacer" />
+        <button className="linkbtn" onClick={runDemo}>
+          Run the demo
+        </button>
+        <button className="linkbtn" onClick={() => setShowSources(true)}>
+          Data and sources
+        </button>
+      </header>
+
+      <div className="notice">
+        <b>Pedestrian counts are real.</b>
+        <span>
+          They come from NYC DOT and are bundled with the app. The storefronts and rents are synthetic
+          demo data, invented to show the workflow. No rent here is a real quote.
+        </span>
+      </div>
+
+      <div className="mobile-tabs">
+        {(['filters', 'map', 'list'] as const).map((v) => (
+          <button key={v} className={mobileView === v ? 'active' : ''} onClick={() => setMobileView(v)}>
+            {v === 'filters' ? 'Filters' : v === 'map' ? 'Map' : 'Storefronts'}
+          </button>
+        ))}
+      </div>
+
+      <div className="main" data-view={mobileView}>
+        <aside className="col left">
+          <Sidebar
+            profileId={profileId}
+            onProfile={chooseProfile}
+            weights={weights}
+            onWeight={(id, value) => setWeights((w) => ({ ...w, [id]: value }))}
+            enabled={enabled}
+            onEnabled={(id, value) => setEnabled((e) => ({ ...e, [id]: value }))}
+            filters={filters}
+            onFilters={setFilters}
+            showCitywide={showCitywide}
+            onCitywide={setShowCitywide}
+            showTransit={showTransit}
+            onTransit={setShowTransit}
+            onReset={() => {
+              setFilters(DEFAULT_FILTERS);
+              setEnabled({ am: true, pm: true, sat: true });
+              chooseProfile(profileId);
+            }}
+          />
+        </aside>
+
+        <div className="mapwrap">
+          <MapView
+            rows={rows}
+            obsTraffic={obsTraffic}
+            selectedId={selectedId}
+            compareIds={compareIds}
+            onSelect={onSelect}
+            showCitywide={showCitywide}
+            showTransit={showTransit}
+            fitToken={fitToken}
+          />
+          <div className="maptools">
+            <button className="linkbtn" onClick={() => setFitToken((t) => t + 1)}>
+              Back to the pilot corridor
+            </button>
+          </div>
+          <Legend />
+        </div>
+
+        <aside className="col right">
+          {selected ? (
+            <div className="scroll">
+              <DetailPanel
+                row={selected}
+                scaleMax={scaleMax}
+                onBack={() => setSelectedId(null)}
+                inCompare={compareIds.includes(selected.listing.id)}
+                onCompare={() => toggleCompare(selected.listing.id)}
+                userRent={userRents[selected.listing.id]}
+                onUserRent={(entry) =>
+                  setUserRents((r) => {
+                    const next = { ...r };
+                    if (entry === null) delete next[selected.listing.id];
+                    else next[selected.listing.id] = entry;
+                    return next;
+                  })
+                }
+              />
+            </div>
+          ) : (
+            <ResultsList
+              rows={rows}
+              total={allRows.length}
+              sort={sort}
+              onSort={setSort}
+              selectedId={selectedId}
+              onSelect={onSelect}
+            />
+          )}
+          <div className="tray">
+            <div className="items">
+              {compareIds.length === 0 && <span className="muted">Add storefronts to compare them side by side.</span>}
+              {compareRows.map((r) => (
+                <span className="tray-item" key={r.listing.id}>
+                  {r.listing.id}
+                  <button onClick={() => toggleCompare(r.listing.id)} aria-label={`Remove ${r.listing.id}`}>
+                    x
+                  </button>
+                </span>
+              ))}
+            </div>
+            <button className="btn" disabled={compareRows.length < 2} onClick={() => setShowCompare(true)}>
+              Compare {compareRows.length > 0 ? compareRows.length : ''}
+            </button>
+          </div>
+        </aside>
+      </div>
+
+      {showCompare && compareRows.length > 0 && (
+        <CompareView rows={compareRows} onClose={() => setShowCompare(false)} onRemove={toggleCompare} />
+      )}
+      {showSources && <SourcesPanel onClose={() => setShowSources(false)} />}
+    </div>
+  );
+}
+
+function Legend() {
+  return (
+    <div className="legend">
+      <h4>Footfall per $1,000 of rent</h4>
+      <div className="ramp">
+        {RAMP.map((c) => (
+          <i key={c} style={{ background: c }} />
+        ))}
+      </div>
+      <div className="ends">
+        <span>less traffic per dollar</span>
+        <span>more</span>
+      </div>
+      <div className="legend-item">
+        <span className="swatch" style={{ background: MISSING_COLOR }} />
+        No rent data, so no ratio
+      </div>
+      <div className="legend-item">
+        <span className="swatch" style={{ background: 'rgba(14,115,96,0.25)', borderColor: '#0e7360' }} />
+        Count location, sized by relevant traffic
+      </div>
+      <div className="legend-item muted" style={{ marginTop: 6 }}>
+        {WINDOWS.length} counted windows: {WINDOWS.map((w) => w.clock).join(', ')}.
+      </div>
+    </div>
+  );
+}

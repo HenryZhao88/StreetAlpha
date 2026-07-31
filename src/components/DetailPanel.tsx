@@ -1,0 +1,292 @@
+import { useState } from 'react';
+import { DayStrip } from './DayStrip';
+import { NO_DATA, money, num, shortDate, sqft } from '../lib/format';
+import { listingsData, nearestStations, pedestrian } from '../lib/data';
+import type { Row } from '../lib/rows';
+import type { UserRent } from '../lib/data';
+
+type Props = {
+  row: Row;
+  scaleMax: number;
+  onBack: () => void;
+  inCompare: boolean;
+  onCompare: () => void;
+  userRent: UserRent | undefined;
+  onUserRent: (entry: UserRent | null) => void;
+};
+
+const Value = ({ children }: { children: React.ReactNode }) =>
+  children === null || children === undefined ? <span className="none">{NO_DATA}</span> : <>{children}</>;
+
+export function DetailPanel({ row, scaleMax, onBack, inCompare, onCompare, userRent, onUserRent }: Props) {
+  const { listing, obs, metrics } = row;
+  const [editing, setEditing] = useState(false);
+  const stations = nearestStations(listing, 3);
+  const contributing = metrics.windows.filter((w) => w.enabled && w.count !== null);
+  const skipped = metrics.windows.filter((w) => w.enabled && w.count === null);
+
+  return (
+    <div className="detail">
+      <button className="back" onClick={onBack}>
+        Back to list
+      </button>
+      <h2>{listing.blockfront}</h2>
+      <p className="sub">
+        Unit {listing.id}, {listing.side}. {listing.status}.
+      </p>
+      <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
+        <button className="btn" onClick={onCompare}>
+          {inCompare ? 'Remove from comparison' : 'Add to comparison'}
+        </button>
+      </div>
+      {listing.note && <p className="muted" style={{ marginTop: 10 }}>{listing.note}</p>}
+
+      <h3 className="section-title">The storefront</h3>
+      <dl className="kv">
+        <dt>Address</dt>
+        <dd className="text">
+          {listing.blockfront}, {listing.side}
+        </dd>
+        <dt>Unit</dt>
+        <dd>{listing.id}</dd>
+        <dt>Status</dt>
+        <dd className="text">{listing.status}</dd>
+        <dt>Monthly asking rent</dt>
+        <dd>
+          <Value>{metrics.monthlyRent === null ? null : money(metrics.monthlyRent)}</Value>{' '}
+          {listing.rent && (
+            <span className={`chip ${listing.rent.provenance}`}>
+              {listing.rent.provenance === 'user' ? 'You entered this' : 'Demo data'}
+            </span>
+          )}
+        </dd>
+        <dt>Square feet</dt>
+        <dd>
+          <Value>{listing.squareFeet === null ? null : sqft(listing.squareFeet)}</Value>
+        </dd>
+        <dt>Annual rent per sq ft</dt>
+        <dd>
+          <Value>{metrics.annualPsf === null ? null : `${money(metrics.annualPsf)} per sq ft`}</Value>
+        </dd>
+        <dt>Listing date</dt>
+        <dd>
+          <Value>{listing.listedOn === null ? null : shortDate(listing.listedOn)}</Value>
+        </dd>
+        <dt>Rent source</dt>
+        <dd className="text">
+          {listing.rent === null ? (
+            <span className="none">{NO_DATA}</span>
+          ) : listing.rent.provenance === 'user' ? (
+            'Entered by you in this browser'
+          ) : (
+            'StreetAlpha bundled demo listing, synthetic'
+          )}
+        </dd>
+      </dl>
+
+      {editing ? (
+        <RentForm
+          initial={userRent ?? { monthly: metrics.monthlyRent, squareFeet: listing.squareFeet, enteredOn: '' }}
+          onCancel={() => setEditing(false)}
+          onSave={(entry) => {
+            onUserRent(entry);
+            setEditing(false);
+          }}
+        />
+      ) : (
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="linkbtn" onClick={() => setEditing(true)}>
+            {userRent ? 'Edit the rent you entered' : 'Enter a rent you have verified'}
+          </button>
+          {userRent && (
+            <button className="linkbtn" onClick={() => onUserRent(null)}>
+              Clear
+            </button>
+          )}
+        </div>
+      )}
+
+      <h3 className="section-title">Pedestrian traffic</h3>
+      {obs ? (
+        <>
+          <p className="muted" style={{ marginTop: 0 }}>
+            Counted on {obs.street} between {obs.fromStreet} and {obs.toStreet}, about{' '}
+            {distanceLabel(row)} from this storefront.
+          </p>
+          <DayStrip windows={metrics.windows} scaleMax={scaleMax} />
+          <p className="calc-note">
+            Filled blocks are counted hours. Hatched blocks are hours NYC DOT does not count at this
+            location, so there is no figure for them.
+          </p>
+          <dl className="kv">
+            <dt>Relevant traffic</dt>
+            <dd>
+              <Value>
+                {metrics.relevantWeekly === null ? null : `${num(metrics.relevantWeekly)} per week`}
+              </Value>
+            </dd>
+            <dt>Busiest counted window</dt>
+            <dd className="text">
+              <Value>
+                {metrics.peak === null
+                  ? null
+                  : `${metrics.peak.label}, about ${num(metrics.peak.perHour)} people per hour`}
+              </Value>
+            </dd>
+            <dt>Footfall per $1,000</dt>
+            <dd>
+              <Value>{metrics.footfallPer1000 === null ? null : num(metrics.footfallPer1000)}</Value>
+            </dd>
+            <dt>Data type</dt>
+            <dd className="text">
+              <span className="chip observed">Directly observed</span> counts, with a{' '}
+              <span className="chip calc">calculated</span> weekly total
+            </dd>
+            <dt>Data source</dt>
+            <dd className="text">
+              <a href={pedestrian.source.url} target="_blank" rel="noreferrer">
+                {pedestrian.source.name}
+              </a>
+            </dd>
+            <dt>Last count round</dt>
+            <dd className="text">
+              <Value>{metrics.season}</Value>
+            </dd>
+            <dt>Retrieved</dt>
+            <dd>{shortDate(pedestrian.source.retrieved)}</dd>
+            <dt>Data quality</dt>
+            <dd className="text">
+              {metrics.quality.level}. {metrics.quality.notes.join('; ')}.
+            </dd>
+          </dl>
+
+          <h3 className="section-title">How relevant traffic is calculated</h3>
+          <div className="calc">
+            {contributing.map((w) => (
+              <div className="calc-line" key={w.id}>
+                <span className="label">
+                  {w.label} ({w.clock})
+                </span>
+                <span>
+                  {num(w.count)} x {w.weeklyOccurrences} {w.weeklyOccurrences === 1 ? 'day' : 'days'} x{' '}
+                  {w.weight.toFixed(1)} ={' '}
+                  {num(Math.round(w.weightedWeekly ?? 0))}
+                </span>
+              </div>
+            ))}
+            {skipped.map((w) => (
+              <div className="calc-line" key={w.id}>
+                <span className="label">{w.label}</span>
+                <span className="none">not counted here</span>
+              </div>
+            ))}
+            {contributing.length === 0 && (
+              <p className="none" style={{ margin: 0 }}>
+                No counted window is selected, so there is nothing to total.
+              </p>
+            )}
+            {contributing.length > 0 && (
+              <div className="calc-line total">
+                <span className="label">Relevant pedestrians per week</span>
+                <span>{num(metrics.relevantWeekly)}</span>
+              </div>
+            )}
+            {metrics.monthlyRent !== null && metrics.relevantWeekly !== null && (
+              <div className="calc-line total">
+                <span className="label">Divided by rent in thousands</span>
+                <span>
+                  {num(metrics.relevantWeekly)} / {(metrics.monthlyRent / 1000).toFixed(1)} ={' '}
+                  {num(metrics.footfallPer1000)}
+                </span>
+              </div>
+            )}
+            <p className="calc-note">
+              Each count is one day of counting. Multiplying by the number of days in the week assumes
+              the counted day is typical of the others. That assumption is ours, not the city's.
+            </p>
+          </div>
+        </>
+      ) : (
+        <p className="none">No pedestrian count location is matched to this storefront.</p>
+      )}
+
+      <h3 className="section-title">Nearby subway</h3>
+      <dl className="kv">
+        {stations.map((s) => (
+          <div key={s.id} style={{ display: 'contents' }}>
+            <dt>{s.name}</dt>
+            <dd className="text">
+              {s.routes.join(', ')} lines, {s.meters} m walk
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="calc-note">
+        Straight-line distance from MTA station coordinates, not walking directions.
+      </p>
+
+      <h3 className="section-title">Listing source</h3>
+      <p className="muted">{listingsData.source.notice}</p>
+    </div>
+  );
+}
+
+function distanceLabel(row: Row) {
+  if (!row.obs) return NO_DATA;
+  const dLat = (row.obs.lat - row.listing.lat) * 111000;
+  const dLon = (row.obs.lon - row.listing.lon) * 84000;
+  return `${Math.round(Math.sqrt(dLat * dLat + dLon * dLon))} m`;
+}
+
+function RentForm({
+  initial,
+  onSave,
+  onCancel,
+}: {
+  initial: UserRent;
+  onSave: (entry: UserRent) => void;
+  onCancel: () => void;
+}) {
+  const [monthly, setMonthly] = useState(initial.monthly?.toString() ?? '');
+  const [feet, setFeet] = useState(initial.squareFeet?.toString() ?? '');
+
+  return (
+    <div className="calc" style={{ marginTop: 10 }}>
+      <div className="field">
+        <label htmlFor="user-rent">Monthly rent you have verified</label>
+        <input
+          id="user-rent"
+          type="number"
+          min={0}
+          value={monthly}
+          onChange={(e) => setMonthly(e.target.value)}
+          placeholder="Leave blank to keep it unknown"
+        />
+      </div>
+      <div className="field">
+        <label htmlFor="user-sqft">Square feet</label>
+        <input id="user-sqft" type="number" min={0} value={feet} onChange={(e) => setFeet(e.target.value)} />
+      </div>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button
+          className="btn"
+          onClick={() =>
+            onSave({
+              monthly: monthly === '' ? null : Number(monthly),
+              squareFeet: feet === '' ? null : Number(feet),
+              enteredOn: new Date().toISOString().slice(0, 10),
+            })
+          }
+        >
+          Save
+        </button>
+        <button className="btn ghost" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+      <p className="calc-note">
+        Saved in this browser only and labelled as your figure wherever it appears.
+      </p>
+    </div>
+  );
+}

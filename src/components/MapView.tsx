@@ -1,0 +1,216 @@
+import { LngLatBounds, Map as MlMap, Marker, NavigationControl } from 'maplibre-gl';
+import { useEffect, useRef, useState } from 'react';
+import type { ErrorEvent, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
+import { observations, subway } from '../lib/data';
+import { MISSING_COLOR, RAMP } from '../lib/scale';
+import type { Row } from '../lib/rows';
+
+const BASEMAP = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
+
+// maplibre mutates the style it is given, so build a fresh one per map instance.
+function baseStyle(): StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      basemap: {
+        type: 'raster',
+        tiles: [BASEMAP],
+        tileSize: 256,
+        maxzoom: 19,
+        attribution:
+          '<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, <a href="https://carto.com/attributions">CARTO</a>',
+      },
+    },
+    layers: [
+      { id: 'bg', type: 'background', paint: { 'background-color': '#eceae4' } },
+      { id: 'basemap', type: 'raster', source: 'basemap', paint: { 'raster-opacity': 0.82 } },
+    ],
+  };
+}
+
+type Props = {
+  rows: Row[];
+  obsTraffic: Map<string, number | null>;
+  selectedId: string | null;
+  compareIds: string[];
+  onSelect: (id: string) => void;
+  showCitywide: boolean;
+  showTransit: boolean;
+  fitToken: number;
+};
+
+export function MapView(props: Props) {
+  const { rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken } = props;
+  const container = useRef<HTMLDivElement>(null);
+  const map = useRef<MlMap | null>(null);
+  const markers = useRef<Marker[]>([]);
+  const [ready, setReady] = useState(false);
+  const [styled, setStyled] = useState(false);
+  const [tilesFailed, setTilesFailed] = useState(false);
+
+  useEffect(() => {
+    if (!container.current) return;
+    const m = new MlMap({
+      container: container.current,
+      style: baseStyle(),
+      center: [-73.977, 40.7585],
+      zoom: 14.1,
+      minZoom: 9,
+      maxZoom: 18,
+      attributionControl: { compact: true },
+    });
+    m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    m.on('error', (e: ErrorEvent) => {
+      if (String(e?.error?.message ?? '').includes('tile')) setTilesFailed(true);
+    });
+    m.on('style.load', () => {
+      m.addSource('citywide', {
+        type: 'geojson',
+        data: featureCollection(
+          observations
+            .filter((o) => !o.pilot)
+            .map((o) => point([o.lon, o.lat], { id: o.id, street: o.street })),
+        ),
+      });
+      m.addLayer({
+        id: 'citywide',
+        type: 'circle',
+        source: 'citywide',
+        paint: {
+          'circle-radius': 3.5,
+          'circle-color': '#6f7b80',
+          'circle-opacity': 0.65,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+      m.addSource('obs', { type: 'geojson', data: featureCollection([]) });
+      m.addLayer({
+        id: 'obs-halo',
+        type: 'circle',
+        source: 'obs',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'scaled'], 0, 9, 1, 44],
+          'circle-color': '#0e7360',
+          'circle-opacity': 0.13,
+          'circle-stroke-width': 1,
+          'circle-stroke-color': '#0e7360',
+          'circle-stroke-opacity': 0.35,
+        },
+      });
+      m.addLayer({
+        id: 'obs-dot',
+        type: 'circle',
+        source: 'obs',
+        paint: { 'circle-radius': 3, 'circle-color': '#0e7360' },
+      });
+      setStyled(true);
+    });
+    map.current = m;
+    setReady(true);
+    return () => {
+      m.remove();
+      map.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styled) return;
+    m.setLayoutProperty('citywide', 'visibility', showCitywide ? 'visible' : 'none');
+  }, [showCitywide, styled]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styled) return;
+    const pilot = observations.filter((o) => o.pilot);
+    const values = pilot.map((o) => obsTraffic.get(o.id) ?? 0);
+    const max = Math.max(1, ...values);
+    const src = m.getSource('obs') as GeoJSONSource | undefined;
+    src?.setData(
+      featureCollection(
+        pilot.map((o) =>
+          point([o.lon, o.lat], { id: o.id, scaled: Math.sqrt((obsTraffic.get(o.id) ?? 0) / max) }),
+        ),
+      ),
+    );
+  }, [obsTraffic, styled]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    for (const marker of markers.current) marker.remove();
+    markers.current = [];
+
+    const finite = rows.map((r) => r.metrics.footfallPer1000).filter((v): v is number => v !== null);
+    const max = finite.length ? Math.max(...finite) : 0;
+
+    for (const row of rows) {
+      const el = document.createElement('button');
+      el.type = 'button';
+      const value = row.metrics.footfallPer1000;
+      el.className = [
+        'm-listing',
+        selectedId === row.listing.id ? 'sel' : '',
+        compareIds.includes(row.listing.id) ? 'cmp' : '',
+        value === null ? 'nodata' : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+      el.style.background =
+        value === null ? MISSING_COLOR : RAMP[Math.min(RAMP.length - 1, Math.floor((value / (max || 1)) * RAMP.length))];
+      el.title = `${row.listing.blockfront}, unit ${row.listing.id}`;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        onSelect(row.listing.id);
+      });
+      markers.current.push(new Marker({ element: el }).setLngLat([row.listing.lon, row.listing.lat]).addTo(m));
+    }
+
+    if (showTransit) {
+      for (const s of subway.stations) {
+        const el = document.createElement('div');
+        el.className = 'm-subway';
+        el.textContent = s.routes.join('');
+        el.title = `${s.name} (${s.routes.join(' ')})`;
+        markers.current.push(new Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(m));
+      }
+    }
+  }, [rows, selectedId, compareIds, showTransit, ready, onSelect]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready) return;
+    const pilot = observations.filter((o) => o.pilot);
+    const bounds = new LngLatBounds();
+    for (const o of pilot) bounds.extend([o.lon, o.lat]);
+    m.fitBounds(bounds, { padding: 70, duration: 600, maxZoom: 15.4 });
+  }, [fitToken, ready]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready || !selectedId) return;
+    const row = rows.find((r) => r.listing.id === selectedId);
+    if (row) m.easeTo({ center: [row.listing.lon, row.listing.lat], duration: 450 });
+  }, [selectedId, ready, rows]);
+
+  return (
+    <>
+      <div ref={container} style={{ position: 'absolute', inset: 0 }} />
+      {tilesFailed && (
+        <div className="map-fallback">
+          Base map tiles did not load, so the street background is missing. The count locations and
+          storefronts below are bundled with the app and still work.
+        </div>
+      )}
+    </>
+  );
+}
+
+function point(coordinates: [number, number], properties: Record<string, unknown>) {
+  return { type: 'Feature' as const, geometry: { type: 'Point' as const, coordinates }, properties };
+}
+
+function featureCollection(features: ReturnType<typeof point>[]) {
+  return { type: 'FeatureCollection' as const, features };
+}
