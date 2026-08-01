@@ -26,7 +26,16 @@ export function detectApi() {
           // app present a stopped collector as live.
           const age = Math.round((Date.now() - new Date(body.status.lastCycleAt).getTime()) / 1000);
           body.status.ageSeconds = age;
-          body.status.stale = age > Math.max(180, body.status.intervalSeconds * 3);
+          // A full sweep takes minutes, so liveness comes from the heartbeat rather
+          // than from when data last landed.
+          const beat = await readFile(new URL('../data/heartbeat.json', import.meta.url), 'utf8')
+            .then((b) => JSON.parse(b))
+            .catch(() => null);
+          const beatAge = beat ? Math.round((Date.now() - new Date(beat.at).getTime()) / 1000) : null;
+          body.status.heartbeatAgeSeconds = beatAge;
+          body.status.sweeping = Boolean(beat?.sweeping);
+          body.status.sweepProgress = beat ? { done: beat.done, target: beat.target } : null;
+          body.status.stale = beatAge === null || beatAge > 180;
           res.statusCode = 200;
           res.setHeader('content-type', 'application/json');
           res.setHeader('cache-control', 'no-store');

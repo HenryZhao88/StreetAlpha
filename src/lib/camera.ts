@@ -81,6 +81,9 @@ export type LiveSummary = {
     threshold: number;
     cameras: number;
     ageSeconds: number;
+    heartbeatAgeSeconds: number | null;
+    sweeping: boolean;
+    sweepProgress: { done: number; target: number } | null;
     stale: boolean;
   };
   cameras: Record<string, { last: { t: string; n: number | null } | null; stats: CameraStats | null }>;

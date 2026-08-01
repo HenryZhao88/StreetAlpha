@@ -33,6 +33,7 @@ const DATA = new URL('../data/', import.meta.url);
 const DETAIL = new URL('detail/', DATA);
 const LOG = new URL('samples.jsonl', DATA);
 const ROLLUP = new URL('rollup.json', DATA);
+const HEARTBEAT = new URL('heartbeat.json', DATA);
 const FRAME_DIR = new URL('../public/camera-frames/', import.meta.url);
 
 const imageUrl = (id) => `https://webcams.nyctmc.org/api/cameras/${id}/image`;
@@ -160,6 +161,16 @@ async function keepFrames(cam, bytes, people, at) {
   }
 }
 
+let beatState = null;
+async function beat(extra = {}) {
+  if (!beatState) return;
+  try {
+    await writeFile(HEARTBEAT, JSON.stringify({ at: new Date().toISOString(), ...beatState, ...extra }));
+  } catch {
+    // A failed heartbeat must never stop collection.
+  }
+}
+
 async function sampleCamera(detector, cam, at) {
   try {
     const res = await fetch(imageUrl(cam.id), { signal: AbortSignal.timeout(20000) });
@@ -252,8 +263,19 @@ async function main() {
     const fullSweep = passStart - lastSweep >= SWEEP_SECONDS * 1000;
     const targets = fullSweep ? CAMERAS : PRIORITY_CAMERAS;
 
+    beatState = { sweeping: fullSweep, target: targets.length, done: 0 };
+    await beat();
     try {
-      const batch = await pool(targets, (cam) => sampleCamera(detector, cam, at));
+      let done = 0;
+      const batch = await pool(targets, async (cam) => {
+        const out = await sampleCamera(detector, cam, at);
+        done += 1;
+        beatState.done = done;
+        // Cheap enough to write every few cameras, and it keeps liveness honest
+        // during a sweep that takes minutes.
+        if (done % 10 === 0) await beat();
+        return out;
+      });
       for (const s of batch) {
         record(s);
         if (s.n === null) failures += 1;
