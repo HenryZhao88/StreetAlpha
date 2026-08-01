@@ -23,6 +23,7 @@ import { MODEL, THRESHOLD, countPeople } from './detect.mjs';
 import { CAMERAS, PRIORITY_CAMERAS } from './cameras.mjs';
 import { createQueue } from './queue.mjs';
 import { buildMask, remember } from './static-mask.mjs';
+import { fitHeights, observe } from './height-model.mjs';
 
 env.allowLocalModels = false;
 
@@ -38,6 +39,7 @@ const STOP_AT = process.env.STOP_AT ? new Date(process.env.STOP_AT).getTime() : 
 const DATA = new URL('../data/', import.meta.url);
 const DETAIL = new URL('detail/', DATA);
 const MASKS = new URL('masks/', DATA);
+const HEIGHTS = new URL('heights/', DATA);
 const LOG = new URL('samples.jsonl', DATA);
 const ROLLUP = new URL('rollup.json', DATA);
 const HEARTBEAT = new URL('heartbeat.json', DATA);
@@ -50,7 +52,7 @@ const hourKey = (iso) => iso.slice(0, 13);
 const state = new Map(
   CAMERAS.map((c) => [
     c.id,
-    { samples: [], hourly: new Map(), best: 0, dirty: true, history: [], mask: [] },
+    { samples: [], hourly: new Map(), best: 0, dirty: true, history: [], mask: [], rows: {}, heights: null },
   ]),
 );
 
@@ -233,6 +235,21 @@ async function updateMask(cam, rawBoxes) {
   }
 }
 
+/** Learns how tall a person looks in each part of this camera's picture. */
+async function updateHeights(cam, boxes, frameHeight) {
+  const entry = state.get(cam.id);
+  if (!entry || !boxes.length) return;
+  observe(entry.rows, boxes, frameHeight);
+  const model = fitHeights(entry.rows, frameHeight);
+  if (!model) return;
+  entry.heights = model;
+  try {
+    await writeFile(new URL(`${cam.id}.json`, HEIGHTS), JSON.stringify(model));
+  } catch {
+    // Rebuilt next time round.
+  }
+}
+
 async function sampleCamera(detector, cam, at) {
   try {
     const res = await fetch(imageUrl(cam.id), { signal: AbortSignal.timeout(20000) });
@@ -339,6 +356,7 @@ async function main() {
   await mkdir(DATA, { recursive: true });
   await mkdir(DETAIL, { recursive: true });
   await mkdir(MASKS, { recursive: true });
+  await mkdir(HEIGHTS, { recursive: true });
   await mkdir(FRAME_DIR, { recursive: true });
 
   const pidFile = new URL('service.pid', DATA);

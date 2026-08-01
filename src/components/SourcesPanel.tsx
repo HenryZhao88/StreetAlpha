@@ -87,6 +87,22 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             because the bollards were already being counted confidently.
           </p>
           <p>
+            Each camera also learns how tall a person looks in each part of its picture. The ground
+            is a plane, so someone further away sits higher in the frame and appears smaller, and
+            that fall off is predictable once you have watched a camera for a while. Boxes that are
+            the wrong size for where they sit, a fragment of a person or a box stretched over a rider
+            and their bike, are dropped. This is the standard post-processing step for a fixed
+            surveillance camera, though at 352x240 it only catches clear outliers.
+          </p>
+          <p>
+            One thing we deliberately do not claim. Agencies that count pedestrians properly do not
+            count detections in a frame at all: they track each person across continuous video and
+            count them once, when they cross a line. That is immune to double counting, and it is not
+            available here, because these cameras give a still image rather than a video stream.
+            Published accuracy for frame based counting runs from about 30 to 90 percent and is worst
+            in crowds, which matches what we see.
+          </p>
+          <p>
             The cost is that in a genuinely packed crowd, two people shoulder to shoulder can be
             merged into one, so the busiest frames read low. We would rather undercount a crush than
             report one person four times.

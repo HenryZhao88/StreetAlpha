@@ -85,7 +85,13 @@ export function detectApi() {
           if (bytes.length < 2000) return send(502, { error: 'camera sent no usable frame' });
 
           const detector = await getDetector();
-          const found = await countPeople(detector, bytes);
+          const heights = await readFile(new URL(`../data/heights/${id}.json`, import.meta.url), 'utf8')
+            .then((h) => JSON.parse(h))
+            .catch(() => null);
+          const mask = await readFile(new URL(`../data/masks/${id}.json`, import.meta.url), 'utf8')
+            .then((m) => JSON.parse(m).mask)
+            .catch(() => null);
+          const found = await countPeople(detector, bytes, { mask, heights });
 
           send(200, {
             at: new Date().toISOString(),

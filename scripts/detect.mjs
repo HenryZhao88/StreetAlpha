@@ -6,6 +6,7 @@
 // of a crowd. It does not find all of one: see `saturated`.
 import { RawImage } from '@huggingface/transformers';
 import { applyMask } from './static-mask.mjs';
+import { plausibleHeight } from './height-model.mjs';
 
 export const MODEL = 'Xenova/detr-resnet-50';
 export const THRESHOLD = Number(process.env.THRESHOLD ?? 0.55);
@@ -128,7 +129,7 @@ async function people(detector, image, offsetX = 0, offsetY = 0, scale = 1) {
  * Returns the merged boxes, the whole-frame count for comparison, and whether the
  * scene looks too dense to have been counted fully.
  */
-export async function countPeople(detector, bytes, { tile = true, mask = null } = {}) {
+export async function countPeople(detector, bytes, { tile = true, mask = null, heights = null } = {}) {
   const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
   const whole = await people(detector, image);
   if (!tile) {
