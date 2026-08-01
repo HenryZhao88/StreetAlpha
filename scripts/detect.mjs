@@ -8,7 +8,7 @@ import { RawImage } from '@huggingface/transformers';
 import { applyMask } from './static-mask.mjs';
 
 export const MODEL = 'Xenova/detr-resnet-50';
-export const THRESHOLD = Number(process.env.THRESHOLD ?? 0.7);
+export const THRESHOLD = Number(process.env.THRESHOLD ?? 0.55);
 
 // A dark, rainy frame makes the model confident about people that are not there: it
 // boxes parked cars, bollards and lens flare. Two cheap sanity checks throw most of
@@ -41,6 +41,11 @@ function plausiblePerson(box, frameHeight) {
 const TILES = Number(process.env.TILES ?? 2);
 const OVERLAP = 0.2;
 const NMS_IOU = 0.55;
+// The model often draws both a torso box and a whole body box on one person. Their
+// overlap is too small for plain suppression to notice, so a single person can be
+// counted three or four times. Measured on a Central Park frame: 51 detections became
+// 30 once boxes largely sitting inside a better one were folded in.
+const NMS_CONTAINMENT = 0.6;
 
 // The model's processor resizes every input to 800px on the short edge. These frames
 // are 240px tall, so that upscales them by more than three times, which costs a lot of
@@ -65,10 +70,23 @@ function iou(a, b) {
   return inter / (areaA + areaB - inter);
 }
 
+/** How much of the smaller box lies inside the larger one. */
+function containment(a, b) {
+  const x1 = Math.max(a.xmin, b.xmin);
+  const y1 = Math.max(a.ymin, b.ymin);
+  const x2 = Math.min(a.xmax, b.xmax);
+  const y2 = Math.min(a.ymax, b.ymax);
+  const inter = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+  if (inter <= 0) return 0;
+  const areaA = (a.xmax - a.xmin) * (a.ymax - a.ymin);
+  const areaB = (b.xmax - b.xmin) * (b.ymax - b.ymin);
+  return inter / Math.min(areaA, areaB);
+}
+
 function nms(boxes) {
   const kept = [];
   for (const b of [...boxes].sort((x, y) => y.score - x.score)) {
-    if (!kept.some((k) => iou(k, b) > NMS_IOU)) kept.push(b);
+    if (!kept.some((k) => iou(k, b) > NMS_IOU || containment(k, b) > NMS_CONTAINMENT)) kept.push(b);
   }
   return kept;
 }

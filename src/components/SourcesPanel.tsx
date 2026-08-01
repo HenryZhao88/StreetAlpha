@@ -78,6 +78,19 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             shown as "at least N".
           </p>
           <p>
+            The model also tends to draw two boxes on one person, a torso and a whole body, whose
+            overlap is too small for ordinary suppression to spot. Folding away boxes that sit mostly
+            inside a better one cut a Central Park frame from 51 detections to 30 without losing
+            anyone. That correction is what makes it safe to count at a lower confidence, which in
+            turn recovers people the old setting was throwing away: on a pedestrian street, dropping
+            the bar roughly doubles the count, while on a camera pointed at bollards it barely moves,
+            because the bollards were already being counted confidently.
+          </p>
+          <p>
+            None of this makes a per frame count exact. It is best read as an index of how busy a
+            place is, compared against other places and other times, rather than a census.
+          </p>
+          <p>
             The opposite failure is worse. A generic detector cannot tell a standing person from a
             bollard, a sign post, a hydrant or a traffic cone: at this resolution they are all narrow
             vertical shapes of roughly human proportions, and confidence does not separate them. What

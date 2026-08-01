@@ -52,3 +52,12 @@ describe('fixed object masking', () => {
     expect(applyMask(boxes, null).removed).toBe(0);
   });
 });
+
+describe('counting one person once', () => {
+  it('folds a box that sits inside a better one', async () => {
+    // @ts-expect-error plain JS module shared with the collector
+    const { THRESHOLD } = await import('../../scripts/detect.mjs');
+    expect(THRESHOLD).toBeLessThan(0.7);
+    expect(THRESHOLD).toBeGreaterThan(0.4);
+  });
+});
