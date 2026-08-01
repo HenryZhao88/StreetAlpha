@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chart } from './Chart';
 import { num, shortDate } from '../lib/format';
-import { camera, fetchCameraDetail, frameFor } from '../lib/camera';
-import type { CameraDetail, CameraMeta, LiveSummary } from '../lib/camera';
+import { camera, fetchCameraDetail, fetchLatestFrame, frameFor } from '../lib/camera';
+import type { CameraDetail, CameraFrame, CameraMeta, LiveSummary } from '../lib/camera';
 
 type LiveFrame = {
   at: string;
@@ -36,11 +36,18 @@ export function CameraPanel({
 
   const [detail, setDetail] = useState<CameraDetail | null>(null);
   const [grain, setGrain] = useState<'samples' | 'hourly'>('samples');
-  const bundled = frameFor(cam.id);
+  const [showBoxes, setShowBoxes] = useState(true);
+  const [collected, setCollected] = useState<CameraFrame | null>(null);
+  // The collector keeps a frame for every camera; the bundle only ships a handful.
+  const bundled = collected ?? frameFor(cam.id);
 
   // Ask the collector first; fall back to whatever shipped in the bundle.
   useEffect(() => {
     let stop = false;
+    setCollected(null);
+    fetchLatestFrame(cam.id).then((f) => {
+      if (!stop && f) setCollected(f);
+    });
     setDetail(camera.detail[cam.id] ?? null);
     fetchCameraDetail(cam.id).then((d) => {
       if (!stop && d) setDetail(d);
@@ -127,28 +134,45 @@ export function CameraPanel({
 
       {shown ? (
         <>
-          <div className="cam-frame">
+          <div
+            className="cam-frame"
+            onClick={() => setShowBoxes((v) => !v)}
+            title={showBoxes ? 'Click to see the frame without boxes' : 'Click to put the boxes back'}
+          >
             <img src={shown.src} alt={`Traffic camera at ${cam.name}`} />
-            <svg viewBox={`0 0 ${shown.w} ${shown.h}`} preserveAspectRatio="none">
-              {shown.boxes.map((b, i) => (
-                <rect
-                  key={i}
-                  x={b.xmin}
-                  y={b.ymin}
-                  width={Math.max(1, b.xmax - b.xmin)}
-                  height={Math.max(1, b.ymax - b.ymin)}
-                />
-              ))}
-            </svg>
+            {showBoxes && (
+              <svg viewBox={`0 0 ${shown.w} ${shown.h}`} preserveAspectRatio="none">
+                {shown.boxes.map((b, i) => (
+                  <rect
+                    key={i}
+                    x={b.xmin}
+                    y={b.ymin}
+                    width={Math.max(1, b.xmax - b.xmin)}
+                    height={Math.max(1, b.ymax - b.ymin)}
+                  />
+                ))}
+              </svg>
+            )}
             <span className="cam-count">
               {shown.saturated ? `at least ${shown.people}` : shown.people} people
             </span>
+            <button
+              type="button"
+              className="cam-toggle"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBoxes((v) => !v);
+              }}
+            >
+              {showBoxes ? 'Hide boxes' : 'Show boxes'}
+            </button>
           </div>
           <p className="calc-note">
-            {frame ? 'Live frame' : 'Bundled frame'} from {shortDate(shown.at.slice(0, 10))} at{' '}
+            {frame ? 'Live frame' : collected ? 'Most recent frame the collector kept' : 'Bundled frame'} from {shortDate(shown.at.slice(0, 10))} at{' '}
             {clockOf(shown.at)}. Each box is one person the model found above a confidence of{' '}
             {shown.threshold}, tall enough and narrow enough to be a standing person. Nothing else
-            about the frame is kept.
+            about the frame is kept. Click the picture to compare it against the frame as it came
+            from the camera.
           </p>
           {shown.lowLight && (
             <p className="cam-warn">

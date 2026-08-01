@@ -101,6 +101,18 @@ export async function fetchLiveSummary(): Promise<LiveSummary | null> {
   }
 }
 
+/** The most recent frame the collector kept for a camera, if it is still on disk. */
+export async function fetchLatestFrame(id: string): Promise<CameraFrame | null> {
+  try {
+    const res = await fetch(`/camera-frames/${id}-latest.json`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const meta = (await res.json()) as Omit<CameraFrame, 'file'>;
+    return { ...meta, file: `camera-frames/${id}-latest.jpg` };
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchCameraDetail(id: string): Promise<CameraDetail | null> {
   try {
     const res = await fetch(`/api/camera-detail?camera=${encodeURIComponent(id)}`, { cache: 'no-store' });

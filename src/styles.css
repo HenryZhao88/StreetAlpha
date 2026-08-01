@@ -1520,3 +1520,25 @@ details.block[open] > summary::before {
 details.block > summary:hover {
   color: var(--ink);
 }
+
+.cam-frame {
+  cursor: zoom-in;
+}
+
+.cam-toggle {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  background: rgba(21, 24, 27, 0.82);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+.cam-toggle:hover {
+  background: rgba(21, 24, 27, 0.95);
+  border-color: rgba(255, 255, 255, 0.5);
+}
