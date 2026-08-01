@@ -11,9 +11,10 @@
     "test": "vitest run",
     "collect": "node scripts/camera-service.mjs",
     "collect:bg": "node scripts/collect-bg.mjs",
-    "collect:stop": "kill \"$(cat data/service.pid)\" 2>/dev/null && rm -f data/service.pid && echo stopped || echo \"not running\"",
+    "collect:stop": "node scripts/collect-stop.mjs",
     "collect:status": "node scripts/camera-status.mjs",
-    "collect:snapshot": "node scripts/camera-snapshot.mjs"
+    "collect:snapshot": "node scripts/camera-snapshot.mjs",
+    "collect:until": "node scripts/collect-supervisor.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

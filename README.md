@@ -21,14 +21,17 @@ datasets.
 
 A long running service samples the traffic cameras and counts the people in each frame.
 
-    npm run collect:bg         start it in the background
-    npm run collect:status     is it alive, and how far behind
+    npm run collect:bg               start it in the background
+    npm run collect:until 2026-08-04 run under a supervisor until a date
+    npm run collect:status           is it alive, and how far behind
     npm run collect:stop
-    npm run collect:snapshot   fold what it gathered into the bundled demo data
+    npm run collect:snapshot         fold what it gathered into the bundled demo data
 
 It writes an append-only log to `data/samples.jsonl` and a rolled up
 `data/rollup.json`, both outside the repo. Restarting replays the log, so history
-survives. The app polls the rollup and falls back to the bundled snapshot when the
+survives. Under `collect:until` a supervisor restarts the collector if it dies, backing
+off up to five minutes, and stops everything at the deadline. A failed cycle is logged
+and skipped rather than ending the run. The app polls the rollup and falls back to the bundled snapshot when the
 collector is not running, saying which of the two it is showing. Any camera panel can
 also count a fresh frame on demand.
 

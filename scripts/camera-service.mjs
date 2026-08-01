@@ -23,6 +23,7 @@ const THRESHOLD = 0.5;
 const INTERVAL_SECONDS = Number(process.env.INTERVAL_SECONDS ?? 60);
 const KEEP_SAMPLES = 720; // per camera, roughly 12 hours at one a minute
 const KEEP_HOURS = 24 * 90;
+const STOP_AT = process.env.STOP_AT ? new Date(process.env.STOP_AT).getTime() : null;
 
 const DATA = new URL('../data/', import.meta.url);
 const LOG = new URL('samples.jsonl', DATA);
@@ -111,6 +112,14 @@ async function writeRollup(status) {
   await rename(ROLLUP_TMP, ROLLUP); // atomic, so a reader never sees half a file
 }
 
+// A single bad cycle must never end the run. Log and carry on; the supervisor is the
+// backstop if the process itself dies.
+for (const event of ['uncaughtException', 'unhandledRejection']) {
+  process.on(event, (err) => {
+    console.error(`${new Date().toISOString()} ${event}:`, err?.message ?? err);
+  });
+}
+
 async function main() {
   await mkdir(DATA, { recursive: true });
 
@@ -150,10 +159,15 @@ async function main() {
   }
 
   while (running) {
+    if (STOP_AT && Date.now() >= STOP_AT) {
+      console.log('deadline reached, stopping');
+      break;
+    }
     const cycleStart = Date.now();
     const at = new Date().toISOString();
     const batch = [];
 
+    try {
     for (const cam of CAMERAS) {
       let sample = { t: at, cam: cam.id, n: null, s: null };
       try {
@@ -200,6 +214,10 @@ async function main() {
     console.log(
       `${at.slice(11, 19)} cycle ${cycles}: ${total} people across ${counted.length}/${CAMERAS.length} cameras`,
     );
+    } catch (err) {
+      failures += 1;
+      console.error(`${at.slice(11, 19)} cycle failed, continuing: ${err.message}`);
+    }
 
     if (!running) break;
     const wait = Math.max(0, INTERVAL_SECONDS * 1000 - (Date.now() - cycleStart));
