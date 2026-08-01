@@ -2,8 +2,9 @@
 
 Compares NYC storefronts on pedestrian traffic against what the space costs, so a
 small business can see which location gives the most relevant foot traffic per dollar
-of rent. Pilot area: the avenues between 50th and 51st Street in Midtown Manhattan,
-where NYC DOT counts pedestrians at eleven points.
+of rent. Search or click anywhere on the map to get the nearest measured point, its
+history, and the storefronts around it. Pilot area: the avenues between 50th and 51st
+Street in Midtown Manhattan, where NYC DOT counts pedestrians at eleven points.
 
 ## Run it
 
@@ -31,15 +32,24 @@ Socrata APIs.
 
 ## Data limitations
 
-- Pedestrian counts are real: NYC DOT Bi-Annual Pedestrian Counts, retrieved Jul 31 2026.
-  They cover only three windows: weekdays 7-9 am, weekdays 4-7 pm, and Saturday 12-2 pm.
-  Every other hour is uncounted at these locations and the app shows it as uncounted.
+- Sidewalk pedestrian counts are real: NYC DOT Bi-Annual Pedestrian Counts, retrieved
+  Jul 31 2026. They cover only three windows: weekdays 7-9 am, weekdays 4-7 pm, and
+  Saturday 12-2 pm, twice a year. Every other hour is uncounted and the app shows it so.
+- The hour-by-hour charts are MTA Subway Hourly Ridership, station entries at the seven
+  stations serving the corridor since January 2025. That is people entering a station,
+  not people walking past a storefront. It is shown separately and never mixed into the
+  footfall figures.
+- No daily or hourly sidewalk count exists for any NYC street. NYC DOT's automated
+  pedestrian counters sit on park paths, average a few hundred people a day, and publish
+  unvalidated data with months that read a hundred times their own median, so they are
+  not used.
+- No camera analysis. NYC traffic cameras publish a live snapshot and keep no archive,
+  so no history of past weeks can be derived from them.
 - Weekly totals, footfall per $1,000 of rent, and rent per square foot are calculated
   from those counts. Weekly totals assume the one counted day represents the whole week.
   Each storefront panel shows the arithmetic.
 - Storefronts and rents are synthetic demo data. The blockfronts are real; the units,
   sizes, and rents are invented. No rent here is a real quote. Fields with no value show
   "No data available" rather than an estimate.
-- No camera analysis of any kind is used.
 - Storefront coverage is the pilot corridor only. The citywide map layer shows the other
   DOT count locations with no storefront data attached.

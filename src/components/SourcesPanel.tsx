@@ -1,8 +1,6 @@
-import { counters, listingsData, pedestrian, subway } from '../lib/data';
+import { listingsData, pedestrian, subway } from '../lib/data';
 import { shortDate } from '../lib/format';
-import { rampColor } from '../lib/scale';
-
-const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+import { timeseries } from '../lib/timeseries';
 
 export function SourcesPanel({ onClose }: { onClose: () => void }) {
   return (
@@ -66,45 +64,32 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             from {subway.source.publisher}, retrieved {shortDate(subway.source.retrieved)}.
           </p>
 
-          <h3 className="section-title">What continuous counting looks like</h3>
+          <h3 className="section-title">Hourly activity, MTA subway ridership</h3>
           <p>
-            NYC DOT runs automated pedestrian counters at a handful of sites, none of them on this
-            corridor. Their real 15-minute counts are shown below, summed to hour of day by day of
-            week over {counters.source.window}. This is what the pilot corridor does not have.
-          </p>
-          {counters.sites.map((site) => {
-            const max = Math.max(...site.grid.flat());
-            return (
-              <div key={site.id} style={{ marginBottom: 18 }}>
-                <h4 style={{ fontSize: 12.5, marginBottom: 6 }}>{site.name}</h4>
-                <div className="heat">
-                  {site.grid.map((hours, day) => (
-                    <div key={day} style={{ display: 'contents' }}>
-                      <span className="lab">{DAY_LABELS[day]}</span>
-                      {hours.map((v, hour) => (
-                        <i
-                          key={hour}
-                          style={{ background: rampColor(v, max) }}
-                          title={`${DAY_LABELS[day]} ${hour}:00, ${v.toLocaleString('en-US')} over the period`}
-                        />
-                      ))}
-                    </div>
-                  ))}
-                  <span className="lab" />
-                  {Array.from({ length: 24 }, (_, h) => (
-                    <span key={h} className="lab" style={{ textAlign: 'center' }}>
-                      {h % 6 === 0 ? h : ''}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            );
-          })}
-          <p className="muted">
-            <a href={counters.source.url} target="_blank" rel="noreferrer">
-              {counters.source.name}
+            <a href={timeseries.source.url} target="_blank" rel="noreferrer">
+              {timeseries.source.name}
             </a>
-            , retrieved {shortDate(counters.source.retrieved)}. {counters.source.granularity}.
+            , {timeseries.source.publisher}, retrieved {shortDate(timeseries.source.retrieved)}. Hourly
+            entries at the seven stations serving this corridor, from January 2025 onward.
+          </p>
+          <p>
+            This is the only dense, validated, hourly measure of activity that exists for this corridor,
+            which is why the time range charts use it. {timeseries.source.measure} It is shown on its own
+            and is never added to, averaged with, or substituted for the sidewalk counts.
+          </p>
+
+          <h3 className="section-title">What we deliberately do not use</h3>
+          <p>
+            NYC DOT runs a handful of automated pedestrian counters, but they sit on park paths and
+            greenways, not retail streets, they average a few hundred people a day, and the feed is
+            published unvalidated. One month of the Emmons Avenue record reads about a hundred times its
+            own median, including sustained counts at three in the morning. We left that data out rather
+            than clean it with a rule of our own invention.
+          </p>
+          <p>
+            There is also no camera analysis here. NYC traffic cameras publish a live snapshot and keep
+            no archive, so no amount of processing produces a history of past weeks. Building that would
+            mean running a collector forward for months before the first chart existed.
           </p>
 
           <h3 className="section-title">Coverage</h3>

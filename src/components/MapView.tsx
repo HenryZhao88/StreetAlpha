@@ -2,6 +2,7 @@ import { LngLatBounds, Map as MlMap, Marker, NavigationControl } from 'maplibre-
 import { useEffect, useRef, useState } from 'react';
 import type { ErrorEvent, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { observations, subway } from '../lib/data';
+import { stationSites } from '../lib/timeseries';
 import { primaryPer1000 } from '../lib/metrics';
 import { MISSING_COLOR, RAMP } from '../lib/scale';
 import type { RankMode } from '../lib/metrics';
@@ -40,10 +41,20 @@ type Props = {
   showTransit: boolean;
   fitToken: number;
   mode: RankMode;
+  onPickObservation: (id: string) => void;
+  onPickStation: (id: string) => void;
+  onPickPoint: (lngLat: { lng: number; lat: number }) => void;
+  selectedObservationId: string | null;
+  flyTo: { lat: number; lon: number; token: number } | null;
 };
 
 export function MapView(props: Props) {
-  const { rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken, mode } = props;
+  const {
+    rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken, mode,
+    onPickObservation, onPickStation, onPickPoint, selectedObservationId, flyTo,
+  } = props;
+  const handlers = useRef({ onPickObservation, onPickStation, onPickPoint });
+  handlers.current = { onPickObservation, onPickStation, onPickPoint };
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Marker[]>([]);
@@ -106,6 +117,40 @@ export function MapView(props: Props) {
         type: 'circle',
         source: 'obs',
         paint: { 'circle-radius': 3, 'circle-color': '#0e7360' },
+      });
+      m.addLayer({
+        id: 'obs-selected',
+        type: 'circle',
+        source: 'obs',
+        filter: ['==', ['get', 'id'], '__none__'],
+        paint: {
+          'circle-radius': 13,
+          'circle-color': 'transparent',
+          'circle-stroke-width': 3,
+          'circle-stroke-color': '#15181b',
+        },
+      });
+      m.on('click', 'obs-halo', (e) => {
+        const id = e.features?.[0]?.properties?.id;
+        if (typeof id === 'string') {
+          e.preventDefault();
+          handlers.current.onPickObservation(id);
+        }
+      });
+      m.on('click', 'citywide', (e) => {
+        const id = e.features?.[0]?.properties?.id;
+        if (typeof id === 'string') {
+          e.preventDefault();
+          handlers.current.onPickObservation(id);
+        }
+      });
+      for (const layer of ['obs-halo', 'citywide']) {
+        m.on('mouseenter', layer, () => (m.getCanvas().style.cursor = 'pointer'));
+        m.on('mouseleave', layer, () => (m.getCanvas().style.cursor = ''));
+      }
+      m.on('click', (e) => {
+        if (e.defaultPrevented) return;
+        handlers.current.onPickPoint(e.lngLat);
       });
       setStyled(true);
     });
@@ -171,7 +216,21 @@ export function MapView(props: Props) {
     }
 
     if (showTransit) {
+      const measured = new Set(stationSites.map((s) => `${s.lat.toFixed(3)},${s.lon.toFixed(3)}`));
+      for (const site of stationSites) {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'm-station';
+        el.textContent = site.name;
+        el.title = `${site.fullName}, hourly riders`;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handlers.current.onPickStation(site.id);
+        });
+        markers.current.push(new Marker({ element: el }).setLngLat([site.lon, site.lat]).addTo(m));
+      }
       for (const s of subway.stations) {
+        if (measured.has(`${s.lat.toFixed(3)},${s.lon.toFixed(3)}`)) continue;
         const el = document.createElement('div');
         el.className = 'm-subway';
         el.textContent = s.routes.join('');
@@ -196,6 +255,18 @@ export function MapView(props: Props) {
     const row = rows.find((r) => r.listing.id === selectedId);
     if (row) m.easeTo({ center: [row.listing.lon, row.listing.lat], duration: 450 });
   }, [selectedId, ready, rows]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styled) return;
+    m.setFilter('obs-selected', ['==', ['get', 'id'], selectedObservationId ?? '__none__']);
+  }, [selectedObservationId, styled]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !ready || !flyTo) return;
+    m.easeTo({ center: [flyTo.lon, flyTo.lat], zoom: Math.max(m.getZoom(), 15.5), duration: 700 });
+  }, [flyTo, ready]);
 
   return (
     <>

@@ -5,7 +5,18 @@ import { MapView } from './components/MapView';
 import { ResultsList } from './components/ResultsList';
 import { Sidebar } from './components/Sidebar';
 import { SourcesPanel } from './components/SourcesPanel';
-import { PILOT_NAME, applyUserRents, loadUserRents, observationById, saveUserRents } from './lib/data';
+import { ObservationPanel, StationPanel } from './components/LocationPanel';
+import { SearchBox, type Hit } from './components/SearchBox';
+import { stationById, stationSites } from './lib/timeseries';
+import {
+  PILOT_NAME,
+  applyUserRents,
+  loadUserRents,
+  metersBetween,
+  observationById,
+  observations,
+  saveUserRents,
+} from './lib/data';
 import { MODE_LABELS } from './lib/metrics';
 import { PROFILES, WINDOWS } from './lib/profiles';
 import { MISSING_COLOR, RAMP } from './lib/scale';
@@ -46,6 +57,10 @@ export default function App() {
   const [userRents, setUserRents] = useState<Record<string, UserRent>>(() => loadUserRents());
   const [mobileView, setMobileView] = useState<'filters' | 'map' | 'list'>('map');
   const [fitToken, setFitToken] = useState(0);
+  const [observationId, setObservationId] = useState<string | null>(null);
+  const [stationId, setStationId] = useState<string | null>(null);
+  const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; token: number } | null>(null);
+  const [nearNote, setNearNote] = useState<string | null>(null);
 
   useEffect(() => saveUserRents(userRents), [userRents]);
 
@@ -83,8 +98,53 @@ export default function App() {
 
   const onSelect = useCallback((id: string) => {
     setSelectedId(id);
+    setObservationId(null);
+    setStationId(null);
+    setNearNote(null);
     setMobileView((v) => (v === 'filters' ? 'list' : v));
   }, []);
+
+  const pickObservation = useCallback((id: string) => {
+    setObservationId(id);
+    setStationId(null);
+    setSelectedId(null);
+    setNearNote(null);
+    setMobileView((v) => (v === 'filters' ? 'list' : v));
+  }, []);
+
+  const pickStation = useCallback((id: string) => {
+    setStationId(id);
+    setObservationId(null);
+    setSelectedId(null);
+    setNearNote(null);
+    setMobileView((v) => (v === 'filters' ? 'list' : v));
+  }, []);
+
+  // Clicking bare map picks whichever measured point is closest, and says how far away it is.
+  const pickPoint = useCallback((lngLat: { lng: number; lat: number }) => {
+    const here = { lat: lngLat.lat, lon: lngLat.lng };
+    const nearestObs = observations
+      .map((o) => ({ o, m: metersBetween(here, o) }))
+      .sort((a, b) => a.m - b.m)[0];
+    const nearestStation = stationSites
+      .map((c) => ({ c, m: metersBetween(here, c) }))
+      .sort((a, b) => a.m - b.m)[0];
+
+    if (nearestStation && nearestStation.m < nearestObs.m) {
+      pickStation(nearestStation.c.id);
+      setNearNote(`Nearest measured point to where you clicked, about ${nearestStation.m} m away.`);
+      return;
+    }
+    pickObservation(nearestObs.o.id);
+    setNearNote(`Nearest sidewalk count to where you clicked, about ${nearestObs.m} m away.`);
+  }, [pickStation, pickObservation]);
+
+  const pickHit = useCallback((hit: Hit) => {
+    setFlyTo({ lat: hit.lat, lon: hit.lon, token: Date.now() });
+    if (hit.kind === 'listing') onSelect(hit.id);
+    else if (hit.kind === 'observation') pickObservation(hit.id);
+    else pickStation(hit.id);
+  }, [onSelect, pickStation, pickObservation]);
 
   const toggleCompare = (id: string) =>
     setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? ids : [...ids, id]));
@@ -171,7 +231,13 @@ export default function App() {
             showTransit={showTransit}
             fitToken={fitToken}
             mode={mode}
+            onPickObservation={pickObservation}
+            onPickStation={pickStation}
+            onPickPoint={pickPoint}
+            selectedObservationId={observationId}
+            flyTo={flyTo}
           />
+          <SearchBox onPick={pickHit} />
           <div className="maptools">
             <button className="linkbtn" onClick={() => setFitToken((t) => t + 1)}>
               Back to the pilot corridor
@@ -181,7 +247,20 @@ export default function App() {
         </div>
 
         <aside className="col right">
-          {selected ? (
+          {stationId && stationById.get(stationId) ? (
+            <div className="scroll">
+              {nearNote && <p className="near-note">{nearNote}</p>}
+              <StationPanel site={stationById.get(stationId)!} onBack={() => setStationId(null)} />
+            </div>
+          ) : observationId && observationById.get(observationId) ? (
+            <div className="scroll">
+              {nearNote && <p className="near-note">{nearNote}</p>}
+              <ObservationPanel
+                obs={observationById.get(observationId)!}
+                onBack={() => setObservationId(null)}
+              />
+            </div>
+          ) : selected ? (
             <div className="scroll">
               <DetailPanel
                 row={selected}

@@ -958,3 +958,208 @@ td.win {
   font-size: 12px;
   margin: 6px 0 0;
 }
+
+/* Search, charts and location panels */
+
+.search {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 330px;
+  max-width: calc(100% - 24px);
+  z-index: 4;
+}
+
+.search input {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 1px 4px rgba(21, 24, 27, 0.12);
+  font: inherit;
+}
+
+.search-results {
+  margin-top: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(21, 24, 27, 0.14);
+}
+
+.search-results button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--line-2);
+  padding: 8px 11px;
+}
+
+.search-results button:hover {
+  background: var(--accent-soft);
+}
+
+.search-results b {
+  display: block;
+  font-weight: 500;
+}
+
+.search-results span {
+  color: var(--ink-3);
+  font-size: 12px;
+}
+
+.search-results .none {
+  margin: 0;
+  padding: 10px 11px;
+  font-size: 12px;
+}
+
+.near-note {
+  margin: 0;
+  padding: 9px 14px;
+  background: var(--accent-soft);
+  border-bottom: 1px solid #cfe2dc;
+  color: #12594c;
+  font-size: 12px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.controls select {
+  width: auto;
+  padding: 5px 7px;
+}
+
+.seg-small {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.seg-small button {
+  border: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 5px 9px;
+  font-size: 12px;
+}
+
+.seg-small button + button {
+  border-left: 1px solid var(--line);
+}
+
+.seg-small button.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.chart svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+.chart .grid {
+  stroke: var(--line-2);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart .axis {
+  fill: var(--ink-3);
+  font-size: 10px;
+  font-family: var(--mono);
+}
+
+.chart .bar {
+  fill: var(--accent);
+}
+
+.chart .bar.plain {
+  fill: var(--r2, #74b0a0);
+}
+
+.chart .line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart .cursor {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart-read {
+  font-size: 12px;
+  color: var(--ink-2);
+  padding-top: 4px;
+  min-height: 18px;
+}
+
+.chart-read.idle {
+  color: var(--ink-3);
+}
+
+.window-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.window-cell {
+  border: 1px solid var(--line-2);
+  border-radius: 6px;
+  padding: 9px 10px;
+}
+
+.window-cell .k {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.window-cell .v {
+  display: block;
+  font-size: 19px;
+  margin: 3px 0 2px;
+}
+
+.window-cell .c {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-3);
+}
+
+.m-station {
+  background: #4b4176;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 2px 5px;
+  white-space: nowrap;
+  box-shadow: 0 0 0 1px rgba(21, 24, 27, 0.3);
+  cursor: pointer;
+}
+
+.m-station:hover {
+  background: #372f57;
+}
