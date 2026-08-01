@@ -12,6 +12,7 @@ type LiveFrame = {
   whole: number;
   saturated: boolean;
   lowLight: boolean;
+  fixedObjects: number;
   image: string;
   model: string;
   threshold: number;
@@ -94,6 +95,7 @@ export function CameraPanel({
         people: frame.people,
         saturated: frame.saturated,
         lowLight: frame.lowLight,
+        fixedObjects: frame.fixedObjects,
         threshold: frame.threshold,
         at: frame.at,
         w: frame.width,
@@ -106,6 +108,7 @@ export function CameraPanel({
           people: bundled.people,
           saturated: Boolean(bundled.saturated),
           lowLight: Boolean(bundled.lowLight),
+          fixedObjects: bundled.fixedObjects ?? 0,
           threshold: camera.source.threshold,
           at: bundled.at,
           w: 352,
@@ -174,6 +177,13 @@ export function CameraPanel({
             about the frame is kept. Click the picture to compare it against the frame as it came
             from the camera.
           </p>
+          {shown.fixedObjects > 0 && (
+            <p className="calc-note">
+              {shown.fixedObjects} detection{shown.fixedObjects === 1 ? '' : 's'} on this frame sat
+              exactly where this camera has produced one all day, so {shown.fixedObjects === 1 ? 'it was' : 'they were'}{' '}
+              treated as a fixed object rather than a person and left out of the count.
+            </p>
+          )}
           {shown.lowLight && (
             <p className="cam-warn">
               This frame is dark. At night, in rain, headlights and wet road throw the model off, and

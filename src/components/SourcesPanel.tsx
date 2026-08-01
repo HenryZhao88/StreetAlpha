@@ -78,8 +78,14 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             shown as "at least N".
           </p>
           <p>
-            The opposite failure is worse. On a dark, wet street the model will confidently box parked
-            cars, bollards and lens flare as people. We only count detections above a confidence of{' '}
+            The opposite failure is worse. A generic detector cannot tell a standing person from a
+            bollard, a sign post, a hydrant or a traffic cone: at this resolution they are all narrow
+            vertical shapes of roughly human proportions, and confidence does not separate them. What
+            does is time. A pole occupies the same few pixels in every frame all day, so we keep a
+            short history per camera and treat a spot that keeps producing a detection as a fixed
+            object rather than a stream of different people. It is tuned so that a genuinely busy
+            pavement loses nothing, which means some street furniture still gets counted. On a dark,
+            wet street the model will also box parked cars and lens flare as people. We only count detections above a confidence of{' '}
             {camera.source.threshold} that are taller than they are wide and a sensible size for a
             person, and we mark frames that are simply too dark to trust. A count from a rainy night
             is worth far less than one taken in daylight, and the app says so rather than quietly

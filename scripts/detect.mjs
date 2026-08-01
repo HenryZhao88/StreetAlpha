@@ -5,6 +5,7 @@
 // into overlapping tiles gives every tile its own budget, which finds noticeably more
 // of a crowd. It does not find all of one: see `saturated`.
 import { RawImage } from '@huggingface/transformers';
+import { applyMask } from './static-mask.mjs';
 
 export const MODEL = 'Xenova/detr-resnet-50';
 export const THRESHOLD = Number(process.env.THRESHOLD ?? 0.7);
@@ -91,15 +92,18 @@ async function people(detector, image, offsetX = 0, offsetY = 0, scale = 1) {
  * Returns the merged boxes, the whole-frame count for comparison, and whether the
  * scene looks too dense to have been counted fully.
  */
-export async function countPeople(detector, bytes, { tile = true } = {}) {
+export async function countPeople(detector, bytes, { tile = true, mask = null } = {}) {
   const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
   const whole = await people(detector, image);
   if (!tile) {
     const merged = nms(whole.filter((b) => plausiblePerson(b, image.height)));
     const brightness = Math.round(meanBrightness(image));
+    const { kept, removed } = applyMask(merged, mask);
     return {
-      boxes: merged,
-      whole: merged.length,
+      boxes: kept,
+      raw: merged,
+      fixedObjects: removed,
+      whole: kept.length,
       saturated: false,
       lowLight: brightness < DARK_BELOW,
       brightness,
@@ -122,13 +126,17 @@ export async function countPeople(detector, bytes, { tile = true } = {}) {
     }
   }
 
-  const boxes = nms(all.filter((b) => plausiblePerson(b, image.height)));
-  const wholeCount = nms(whole.filter((b) => plausiblePerson(b, image.height))).length;
+  const raw = nms(all.filter((b) => plausiblePerson(b, image.height)));
+  const { kept: boxes, removed: fixedObjects } = applyMask(raw, mask);
+  const wholeRaw = nms(whole.filter((b) => plausiblePerson(b, image.height)));
+  const wholeCount = applyMask(wholeRaw, mask).kept.length;
   // If looking closer keeps finding more people, we have not found them all.
   const saturated = boxes.length >= 20 && boxes.length > wholeCount * 1.25;
   const brightness = Math.round(meanBrightness(image));
   return {
     boxes,
+    raw,
+    fixedObjects,
     whole: wholeCount,
     saturated,
     lowLight: brightness < DARK_BELOW,

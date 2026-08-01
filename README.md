@@ -92,7 +92,10 @@ Socrata APIs.
   keeps finding more, the reading is labelled "at least N". Only detections above a
   confidence of 0.7 that are taller than they are wide and a plausible size are counted,
   because on a dark wet street the model will otherwise box parked cars and lens flare as
-  people. Frames too dark to trust are flagged in the app.
+  people. Frames too dark to trust are flagged in the app. Detections that keep
+  appearing in the same few pixels across frames taken minutes apart are treated as
+  street furniture rather than people, since a pole does not move and a pedestrian does;
+  the threshold is set so a busy pavement loses nothing, so some furniture still counts.
 - The cameras keep no archive, only a live snapshot, so camera history starts when the
   collector is switched on. Run `npm run collect` to gather more.
 - Weekly totals, footfall per $1,000 of rent, and rent per square foot are calculated

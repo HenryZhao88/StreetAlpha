@@ -22,6 +22,7 @@ import { pipeline, env } from '@huggingface/transformers';
 import { MODEL, THRESHOLD, countPeople } from './detect.mjs';
 import { CAMERAS, PRIORITY_CAMERAS } from './cameras.mjs';
 import { createQueue } from './queue.mjs';
+import { buildMask, remember } from './static-mask.mjs';
 
 env.allowLocalModels = false;
 
@@ -36,6 +37,7 @@ const STOP_AT = process.env.STOP_AT ? new Date(process.env.STOP_AT).getTime() : 
 
 const DATA = new URL('../data/', import.meta.url);
 const DETAIL = new URL('detail/', DATA);
+const MASKS = new URL('masks/', DATA);
 const LOG = new URL('samples.jsonl', DATA);
 const ROLLUP = new URL('rollup.json', DATA);
 const HEARTBEAT = new URL('heartbeat.json', DATA);
@@ -46,7 +48,10 @@ const byId = new Map(CAMERAS.map((c) => [c.id, c]));
 const hourKey = (iso) => iso.slice(0, 13);
 
 const state = new Map(
-  CAMERAS.map((c) => [c.id, { samples: [], hourly: new Map(), best: 0, dirty: true }]),
+  CAMERAS.map((c) => [
+    c.id,
+    { samples: [], hourly: new Map(), best: 0, dirty: true, history: [], mask: [] },
+  ]),
 );
 
 for (const event of ['uncaughtException', 'unhandledRejection']) {
@@ -158,6 +163,7 @@ async function keepFrames(cam, bytes, found, at) {
     people: boxes.length,
     saturated: found.saturated,
     lowLight: found.lowLight,
+    fixedObjects: found.fixedObjects,
     boxes,
   };
   await writeFile(new URL(`${cam.id}-latest.jpg`, FRAME_DIR), bytes);
@@ -209,13 +215,31 @@ async function beat(extra = {}) {
   }
 }
 
+/** Learns where this camera's fixed objects are, and keeps the mask on disk. */
+async function updateMask(cam, rawBoxes) {
+  const entry = state.get(cam.id);
+  if (!entry) return;
+  const before = entry.history.length;
+  remember(entry.history, rawBoxes);
+  if (entry.history.length === before) return; // too soon to be independent evidence
+  const mask = buildMask(entry.history);
+  entry.mask = mask;
+  try {
+    await writeFile(new URL(`${cam.id}.json`, MASKS), JSON.stringify({ at: new Date().toISOString(), frames: entry.history.length, mask }));
+  } catch {
+    // A mask that fails to save is rebuilt next time round.
+  }
+}
+
 async function sampleCamera(detector, cam, at) {
   try {
     const res = await fetch(imageUrl(cam.id), { signal: AbortSignal.timeout(20000) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bytes = Buffer.from(await res.arrayBuffer());
     if (bytes.length < 2000) throw new Error('no usable frame');
-    const found = await countPeople(detector, bytes);
+    const entry = state.get(cam.id);
+    const found = await countPeople(detector, bytes, { mask: entry?.mask ?? null });
+    await updateMask(cam, found.raw);
     await keepFrames(cam, bytes, found, at);
     return {
       t: at,
@@ -224,6 +248,7 @@ async function sampleCamera(detector, cam, at) {
       w: found.whole,
       sat: found.saturated ? 1 : 0,
       dark: found.lowLight ? 1 : 0,
+      fx: found.fixedObjects,
       s: found.boxes.length
         ? Number((found.boxes.reduce((a, b) => a + b.score, 0) / found.boxes.length).toFixed(3))
         : null,
@@ -311,6 +336,7 @@ function startWorkServer(token) {
 async function main() {
   await mkdir(DATA, { recursive: true });
   await mkdir(DETAIL, { recursive: true });
+  await mkdir(MASKS, { recursive: true });
   await mkdir(FRAME_DIR, { recursive: true });
 
   const pidFile = new URL('service.pid', DATA);
