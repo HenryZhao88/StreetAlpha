@@ -26,6 +26,7 @@ export type CameraFrame = {
 export type CameraStats = {
   samples: number;
   unavailable: number;
+  dark?: number;
   mean: number;
   median: number;
   max: number;

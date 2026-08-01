@@ -101,6 +101,7 @@ function record(sample, isNew = true) {
 function statsFor(entry) {
   const counted = entry.samples.filter((s) => s.n !== null);
   if (!counted.length) return null;
+  const dark = counted.filter((s) => s.dark).length;
   const values = counted.map((s) => s.n);
   const sorted = [...values].sort((a, b) => a - b);
   return {
@@ -109,6 +110,7 @@ function statsFor(entry) {
     mean: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
     median: sorted[Math.floor(sorted.length / 2)],
     max: Math.max(...values),
+    dark,
     from: counted[0].t,
     to: counted.at(-1).t,
   };

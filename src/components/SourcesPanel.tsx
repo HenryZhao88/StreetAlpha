@@ -84,8 +84,15 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             does is time. A pole occupies the same few pixels in every frame all day, so we keep a
             short history per camera and treat a spot that keeps producing a detection as a fixed
             object rather than a stream of different people. It is tuned so that a genuinely busy
-            pavement loses nothing, which means some street furniture still gets counted. On a dark,
-            wet street the model will also box parked cars and lens flare as people. We only count detections above a confidence of{' '}
+            pavement loses nothing, which means some street furniture still gets counted.
+          </p>
+          <p>
+            At night this method reaches its limit and we say so rather than dress it up. Measured on
+            these frames, real pedestrians score between 0.47 and 0.60 while poles and barriers score
+            as high as 0.92, so no confidence threshold separates them; the frames are also too noisy
+            for frame to frame movement to help. Counts taken from dark frames are marked in the app
+            and should be read as indicative. The daylight hours, which are the ones a shop actually
+            trades in, are where these counts are worth something. We only count detections above a confidence of{' '}
             {camera.source.threshold} that are taller than they are wide and a sensible size for a
             person, and we mark frames that are simply too dark to trust. A count from a rainy night
             is worth far less than one taken in daylight, and the app says so rather than quietly

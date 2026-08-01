@@ -186,9 +186,11 @@ export function CameraPanel({
           )}
           {shown.lowLight && (
             <p className="cam-warn">
-              This frame is dark. At night, in rain, headlights and wet road throw the model off, and
-              a count from a frame like this is worth much less than one taken in daylight. Treat it
-              as a rough floor.
+              This frame is too dark to count reliably, so treat the number as indicative only. In the
+              dark a person and a bollard are both a narrow smudge a few pixels wide. We measured it:
+              real people in night frames score between 0.47 and 0.60 while street furniture scores up
+              to 0.92, so confidence cannot tell them apart, and the frame is too noisy for movement
+              to separate them either. Daylight frames are a different matter.
             </p>
           )}
           {shown.saturated && (
@@ -246,6 +248,14 @@ export function CameraPanel({
           <dd className="text">
             {clockOf(stats.from)} and {clockOf(stats.to)}
           </dd>
+          {typeof stats.dark === 'number' && stats.dark > 0 && (
+            <>
+              <dt>From dark frames</dt>
+              <dd className="text">
+                {num(stats.dark)} of {num(stats.samples)}, counted less reliably
+              </dd>
+            </>
+          )}
           {stats.unavailable > 0 && (
             <>
               <dt>Frames unavailable</dt>
