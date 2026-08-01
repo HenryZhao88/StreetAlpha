@@ -39,6 +39,8 @@ export function CameraPanel({
   const [grain, setGrain] = useState<'samples' | 'hourly'>('samples');
   const [showBoxes, setShowBoxes] = useState(true);
   const [collected, setCollected] = useState<CameraFrame | null>(null);
+  const judgement =
+    (collector?.reliability ?? camera.reliability)?.cameras?.[cam.id] ?? null;
   // The collector keeps a frame for every camera; the bundle only ships a handful.
   const bundled = collected ?? frameFor(cam.id);
 
@@ -126,6 +128,15 @@ export function CameraPanel({
         NYC DOT traffic camera. People counted in the frame by StreetAlpha.
       </p>
       <span className="chip calc">Camera-derived, counted by a model</span>
+      {judgement && judgement.agreement !== null && judgement.agreement < 0.3 && (
+        <p className="cam-warn" style={{ marginTop: 12 }}>
+          This camera does not appear to be counting pedestrians. Its readings do not follow the daily
+          rhythm the rest of Manhattan shows, scoring {judgement.agreement.toFixed(2)} where a busy
+          pavement scores above 0.9. Cameras pointed at a motorway, a bridge deck or a line of
+          bollards produce numbers like this: the model reads fixed objects as people and no
+          confidence threshold separates them. Treat the count here as unusable.
+        </p>
+      )}
 
       <div className="controls" style={{ marginTop: 14 }}>
         <button className="btn" onClick={refresh} disabled={busy}>

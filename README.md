@@ -96,6 +96,9 @@ Socrata APIs.
   appearing in the same few pixels across frames taken minutes apart are treated as
   street furniture rather than people, since a pole does not move and a pedestrian does;
   the threshold is set so a busy pavement loses nothing, so some furniture still counts.
+- Cameras are scored on whether their own daily rhythm matches Manhattan's. One pointed at
+  a motorway or a line of bollards does not, and is marked unusable rather than averaged
+  in. `npm run collect:reliability` recomputes it; all nine pilot corridor cameras pass.
 - The cameras keep no archive, only a live snapshot, so camera history starts when the
   collector is switched on. Run `npm run collect` to gather more.
 - Weekly totals, footfall per $1,000 of rent, and rent per square foot are calculated

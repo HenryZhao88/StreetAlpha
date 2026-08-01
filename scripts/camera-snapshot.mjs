@@ -14,6 +14,9 @@ const OUT = new URL('../src/data/camera.json', import.meta.url);
 const DETAIL_CAMERAS = 24;
 
 const rollup = JSON.parse(await readFile(new URL('rollup.json', DATA), 'utf8'));
+const reliability = await readFile(new URL('reliability.json', DATA), 'utf8')
+  .then((r) => JSON.parse(r))
+  .catch(() => null);
 await mkdir(SNAP_FRAMES, { recursive: true });
 
 const ranked = [...CAMERAS].sort((a, b) => {
@@ -69,6 +72,7 @@ await writeFile(
     frames,
     summary: rollup.cameras,
     detail,
+    reliability,
   }),
 );
 

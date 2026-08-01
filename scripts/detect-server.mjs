@@ -27,6 +27,9 @@ export function detectApi() {
           body.status.ageSeconds = age;
           // A full sweep takes minutes, so liveness comes from the heartbeat rather
           // than from when data last landed.
+          body.reliability = await readFile(new URL('../data/reliability.json', import.meta.url), 'utf8')
+            .then((r) => JSON.parse(r))
+            .catch(() => null);
           const beat = await readFile(new URL('../data/heartbeat.json', import.meta.url), 'utf8')
             .then((b) => JSON.parse(b))
             .catch(() => null);

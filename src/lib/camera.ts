@@ -64,11 +64,19 @@ export const camera = cameraRaw as unknown as {
   frames: CameraFrame[];
   summary: Record<string, { last: { t: string; n: number | null } | null; stats: CameraStats | null }>;
   detail: Record<string, CameraDetail>;
+  reliability: Reliability | null;
 };
 
 export const frameFor = (id: string) => camera.frames.find((f) => f.camera === id) ?? null;
 export const camerasForObservation = (obsId: string) =>
   cameras.filter((c) => c.observationId === obsId);
+
+export type Reliability = {
+  computedAt: string;
+  hoursOfData: number;
+  note: string;
+  cameras: Record<string, { agreement: number | null; hours: number; verdict: string }>;
+};
 
 export type LiveSummary = {
   status: {
@@ -91,6 +99,7 @@ export type LiveSummary = {
     stale: boolean;
   };
   cameras: Record<string, { last: { t: string; n: number | null } | null; stats: CameraStats | null }>;
+  reliability: Reliability | null;
 };
 
 export async function fetchLiveSummary(): Promise<LiveSummary | null> {

@@ -87,6 +87,16 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             pavement loses nothing, which means some street furniture still gets counted.
           </p>
           <p>
+            Some cameras are not counting people at all. A camera pointed at a motorway, a bridge
+            deck or a line of bollards produces detections that no filter can clean up, because at
+            eight pixels wide a bollard genuinely does look like a person. Those cameras give
+            themselves away by the clock: real pedestrian traffic across Manhattan is quiet at four in
+            the morning and busy at midday, so we score every camera on how well its own daily shape
+            matches the city's. Fifth Avenue at 42nd, 49th and 57th score 0.97. The West Side Highway
+            at 49th scores below zero. Cameras that fail this test are marked in the app as unusable
+            rather than quietly averaged in. All nine cameras on the pilot corridor pass.
+          </p>
+          <p>
             At night this method reaches its limit and we say so rather than dress it up. Measured on
             these frames, real pedestrians score between 0.47 and 0.60 while poles and barriers score
             as high as 0.92, so no confidence threshold separates them; the frames are also too noisy
