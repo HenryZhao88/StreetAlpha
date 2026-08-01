@@ -55,4 +55,5 @@ export type Profile = {
   label: string;
   note: string;
   weights: Record<WindowId, number>;
+  fitWeights: Record<WindowId, number>;
 };

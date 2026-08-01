@@ -2,7 +2,9 @@ import { LngLatBounds, Map as MlMap, Marker, NavigationControl } from 'maplibre-
 import { useEffect, useRef, useState } from 'react';
 import type { ErrorEvent, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { observations, subway } from '../lib/data';
+import { primaryPer1000 } from '../lib/metrics';
 import { MISSING_COLOR, RAMP } from '../lib/scale';
+import type { RankMode } from '../lib/metrics';
 import type { Row } from '../lib/rows';
 
 const BASEMAP = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
@@ -37,10 +39,11 @@ type Props = {
   showCitywide: boolean;
   showTransit: boolean;
   fitToken: number;
+  mode: RankMode;
 };
 
 export function MapView(props: Props) {
-  const { rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken } = props;
+  const { rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken, mode } = props;
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Marker[]>([]);
@@ -142,13 +145,13 @@ export function MapView(props: Props) {
     for (const marker of markers.current) marker.remove();
     markers.current = [];
 
-    const finite = rows.map((r) => r.metrics.footfallPer1000).filter((v): v is number => v !== null);
+    const finite = rows.map((r) => primaryPer1000(r.metrics, mode)).filter((v): v is number => v !== null);
     const max = finite.length ? Math.max(...finite) : 0;
 
     for (const row of rows) {
       const el = document.createElement('button');
       el.type = 'button';
-      const value = row.metrics.footfallPer1000;
+      const value = primaryPer1000(row.metrics, mode);
       el.className = [
         'm-listing',
         selectedId === row.listing.id ? 'sel' : '',
@@ -176,7 +179,7 @@ export function MapView(props: Props) {
         markers.current.push(new Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(m));
       }
     }
-  }, [rows, selectedId, compareIds, showTransit, ready, onSelect]);
+  }, [rows, selectedId, compareIds, showTransit, ready, onSelect, mode]);
 
   useEffect(() => {
     const m = map.current;

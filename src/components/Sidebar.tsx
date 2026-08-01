@@ -1,14 +1,21 @@
+import { useEffect, useState } from 'react';
+import { FIT_WEIGHT_TOTAL, MODES, fitWeightsTotal } from '../lib/metrics';
 import { PROFILES, WINDOWS } from '../lib/profiles';
+import type { RankMode } from '../lib/metrics';
 import type { Filters } from '../lib/rows';
 import type { WindowId } from '../lib/types';
 
 type Props = {
+  mode: RankMode;
+  onMode: (m: RankMode) => void;
   profileId: string;
   onProfile: (id: string) => void;
   weights: Record<WindowId, number>;
   onWeight: (id: WindowId, value: number) => void;
   enabled: Record<WindowId, boolean>;
   onEnabled: (id: WindowId, value: boolean) => void;
+  fitWeights: Record<WindowId, number>;
+  onFitWeights: (next: Record<WindowId, number>) => void;
   filters: Filters;
   onFilters: (next: Filters) => void;
   showCitywide: boolean;
@@ -19,11 +26,23 @@ type Props = {
 };
 
 export function Sidebar(props: Props) {
-  const { profileId, onProfile, weights, onWeight, enabled, onEnabled, filters, onFilters } = props;
+  const { mode, onMode, profileId, onProfile, weights, onWeight, enabled, onEnabled, filters, onFilters } = props;
   const profile = PROFILES.find((p) => p.id === profileId);
 
   return (
     <div>
+      <div className="group">
+        <h3>Ranking</h3>
+        <div className="segmented">
+          {MODES.map((m) => (
+            <button key={m.id} className={mode === m.id ? 'active' : ''} onClick={() => onMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="profile-note">{MODES.find((m) => m.id === mode)?.question}</p>
+      </div>
+
       <div className="group">
         <h3>Business type</h3>
         <select value={profileId} onChange={(e) => onProfile(e.target.value)}>
@@ -36,44 +55,54 @@ export function Sidebar(props: Props) {
         {profile && <p className="profile-note">{profile.note}</p>}
       </div>
 
-      <div className="group">
-        <h3>Hours that matter to you</h3>
-        {WINDOWS.map((w) => (
-          <div key={w.id} className={`window-row${enabled[w.id] ? '' : ' off'}`}>
-            <div className="window-head">
-              <input
-                id={`win-${w.id}`}
-                type="checkbox"
-                checked={enabled[w.id]}
-                onChange={(e) => onEnabled(w.id, e.target.checked)}
-              />
-              <label htmlFor={`win-${w.id}`}>
-                {w.label}
-                <span className="clock">
-                  {w.clock}, {w.days}
-                </span>
-              </label>
+      {mode === 'weekly' ? (
+        <div className="group">
+          <h3>Hours that matter to you</h3>
+          {WINDOWS.map((w) => (
+            <div key={w.id} className={`window-row${enabled[w.id] ? '' : ' off'}`}>
+              <div className="window-head">
+                <input
+                  id={`win-${w.id}`}
+                  type="checkbox"
+                  checked={enabled[w.id]}
+                  onChange={(e) => onEnabled(w.id, e.target.checked)}
+                />
+                <label htmlFor={`win-${w.id}`}>
+                  {w.label}
+                  <span className="clock">
+                    {w.clock}, {w.days}
+                  </span>
+                </label>
+              </div>
+              <div className="weight-row">
+                <span>Weight</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.1}
+                  value={weights[w.id]}
+                  disabled={!enabled[w.id]}
+                  onChange={(e) => onWeight(w.id, Number(e.target.value))}
+                />
+                <span className="mono">{weights[w.id].toFixed(1)}</span>
+              </div>
             </div>
-            <div className="weight-row">
-              <span>Weight</span>
-              <input
-                type="range"
-                min={0}
-                max={1}
-                step={0.1}
-                value={weights[w.id]}
-                disabled={!enabled[w.id]}
-                onChange={(e) => onWeight(w.id, Number(e.target.value))}
-              />
-              <span className="mono">{weights[w.id].toFixed(1)}</span>
-            </div>
-          </div>
-        ))}
-        <p className="profile-note">
-          These three windows are the only ones NYC DOT counts here. Hours outside them are not
-          measured at these locations.
-        </p>
-      </div>
+          ))}
+          <p className="profile-note">
+            Counts are multiplied by the days each window happens in a week: five weekday mornings,
+            five weekday evenings, one Saturday.
+          </p>
+        </div>
+      ) : (
+        <FitWeightEditor
+          key={profileId}
+          fitWeights={props.fitWeights}
+          onFitWeights={props.onFitWeights}
+          profileLabel={profile?.label ?? 'this business'}
+          onResetWeights={() => profile && props.onFitWeights({ ...profile.fitWeights })}
+        />
+      )}
 
       <div className="group">
         <h3>Budget and space</h3>
@@ -147,3 +176,86 @@ export function Sidebar(props: Props) {
     </div>
   );
 }
+
+// Edits are held locally so a part-finished total does not restate the rankings.
+function FitWeightEditor({
+  fitWeights,
+  onFitWeights,
+  profileLabel,
+  onResetWeights,
+}: {
+  fitWeights: Record<WindowId, number>;
+  onFitWeights: (next: Record<WindowId, number>) => void;
+  profileLabel: string;
+  onResetWeights: () => void;
+}) {
+  const [draft, setDraft] = useState<Record<WindowId, string>>(() => toDraft(fitWeights));
+
+  useEffect(() => setDraft(toDraft(fitWeights)), [fitWeights]);
+
+  const parsed = {
+    am: Number(draft.am),
+    pm: Number(draft.pm),
+    sat: Number(draft.sat),
+  } as Record<WindowId, number>;
+  const anyBlank = WINDOWS.some((w) => draft[w.id].trim() === '' || Number.isNaN(parsed[w.id]));
+  const total = anyBlank ? null : fitWeightsTotal(parsed);
+  const valid = total === FIT_WEIGHT_TOTAL;
+
+  const change = (id: WindowId, raw: string) => {
+    const next = { ...draft, [id]: raw };
+    setDraft(next);
+    const numbers = {
+      am: Number(next.am),
+      pm: Number(next.pm),
+      sat: Number(next.sat),
+    } as Record<WindowId, number>;
+    const usable = WINDOWS.every((w) => next[w.id].trim() !== '' && !Number.isNaN(numbers[w.id]));
+    if (usable && fitWeightsTotal(numbers) === FIT_WEIGHT_TOTAL) onFitWeights(numbers);
+  };
+
+  return (
+    <div className="group">
+      <h3>Share of the day that matters</h3>
+      {WINDOWS.map((w) => (
+        <div className="fit-row" key={w.id}>
+          <label htmlFor={`fit-${w.id}`}>
+            {w.label}
+            <span className="clock">{w.clock}</span>
+          </label>
+          <div className="fit-input">
+            <input
+              id={`fit-${w.id}`}
+              type="number"
+              min={0}
+              max={100}
+              step={1}
+              value={draft[w.id]}
+              onChange={(e) => change(w.id, e.target.value)}
+            />
+            <span>%</span>
+          </div>
+        </div>
+      ))}
+      <div className={`fit-total${valid ? '' : ' bad'}`}>
+        <span>Total</span>
+        <span className="mono">{total === null ? '--' : `${total}%`}</span>
+      </div>
+      {!valid && (
+        <p className="fit-warning">
+          The three shares have to add up to 100. Rankings are still using the last valid set.
+        </p>
+      )}
+      <button className="linkbtn" style={{ marginTop: 8 }} onClick={onResetWeights}>
+        Reset to {profileLabel} defaults
+      </button>
+      <p className="profile-note">
+        Each count is turned into people per hour first, so a two hour window and a three hour window
+        can be compared. The shares say how much each hour matters to you.
+      </p>
+    </div>
+  );
+}
+
+const toDraft = (w: Record<WindowId, number>) =>
+  ({ am: String(w.am), pm: String(w.pm), sat: String(w.sat) }) as Record<WindowId, string>;

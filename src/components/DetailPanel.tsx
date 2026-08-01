@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { DayStrip } from './DayStrip';
 import { NO_DATA, money, num, shortDate, sqft } from '../lib/format';
+import { MODE_LABELS, primaryPer1000, primaryValue } from '../lib/metrics';
 import { listingsData, nearestStations, pedestrian } from '../lib/data';
+import type { RankMode } from '../lib/metrics';
 import type { Row } from '../lib/rows';
 import type { UserRent } from '../lib/data';
 
 type Props = {
   row: Row;
   scaleMax: number;
+  mode: RankMode;
   onBack: () => void;
   inCompare: boolean;
   onCompare: () => void;
@@ -18,12 +21,17 @@ type Props = {
 const Value = ({ children }: { children: React.ReactNode }) =>
   children === null || children === undefined ? <span className="none">{NO_DATA}</span> : <>{children}</>;
 
-export function DetailPanel({ row, scaleMax, onBack, inCompare, onCompare, userRent, onUserRent }: Props) {
+export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare, userRent, onUserRent }: Props) {
   const { listing, obs, metrics } = row;
   const [editing, setEditing] = useState(false);
   const stations = nearestStations(listing, 3);
+  const labels = MODE_LABELS[mode];
+  const primary = primaryValue(metrics, mode);
+  const perThousand = primaryPer1000(metrics, mode);
   const contributing = metrics.windows.filter((w) => w.enabled && w.count !== null);
   const skipped = metrics.windows.filter((w) => w.enabled && w.count === null);
+  const fitCounted = metrics.windows.filter((w) => w.count !== null);
+  const fitMissing = metrics.windows.filter((w) => w.count === null && w.fitWeight > 0);
 
   return (
     <div className="detail">
@@ -119,11 +127,9 @@ export function DetailPanel({ row, scaleMax, onBack, inCompare, onCompare, userR
             location, so there is no figure for them.
           </p>
           <dl className="kv">
-            <dt>Relevant traffic</dt>
+            <dt>{labels.primary}</dt>
             <dd>
-              <Value>
-                {metrics.relevantWeekly === null ? null : `${num(metrics.relevantWeekly)} per week`}
-              </Value>
+              <Value>{primary === null ? null : `${num(primary)} ${labels.unit}`}</Value>
             </dd>
             <dt>Busiest counted window</dt>
             <dd className="text">
@@ -133,9 +139,9 @@ export function DetailPanel({ row, scaleMax, onBack, inCompare, onCompare, userR
                   : `${metrics.peak.label}, about ${num(metrics.peak.perHour)} people per hour`}
               </Value>
             </dd>
-            <dt>Footfall per $1,000</dt>
+            <dt>{labels.per1000}</dt>
             <dd>
-              <Value>{metrics.footfallPer1000 === null ? null : num(metrics.footfallPer1000)}</Value>
+              <Value>{perThousand === null ? null : num(perThousand)}</Value>
             </dd>
             <dt>Data type</dt>
             <dd className="text">
@@ -160,7 +166,51 @@ export function DetailPanel({ row, scaleMax, onBack, inCompare, onCompare, userR
             </dd>
           </dl>
 
-          <h3 className="section-title">How relevant traffic is calculated</h3>
+          <h3 className="section-title">How {labels.primary.toLowerCase()} is calculated</h3>
+          {mode === 'fit' ? (
+            <div className="calc">
+              {fitCounted.map((w) => (
+                <div className="calc-line" key={w.id}>
+                  <span className="label">
+                    {w.label} ({w.clock})
+                  </span>
+                  <span>
+                    {num(w.count)} / {w.hours} h = {num(w.perHour)} per hour x {w.fitWeight}% ={' '}
+                    {num(Math.round(w.fitShare ?? 0))}
+                  </span>
+                </div>
+              ))}
+              {fitMissing.map((w) => (
+                <div className="calc-line" key={w.id}>
+                  <span className="label">{w.label}</span>
+                  <span className="none">not counted here</span>
+                </div>
+              ))}
+              {metrics.fit === null ? (
+                <p className="none" style={{ margin: 0 }}>
+                  A window this business relies on was not counted here, so there is no fit to report.
+                </p>
+              ) : (
+                <div className="calc-line total">
+                  <span className="label">Business-hour fit</span>
+                  <span>{num(metrics.fit)} weighted people per hour</span>
+                </div>
+              )}
+              {metrics.monthlyRent !== null && metrics.fit !== null && (
+                <div className="calc-line total">
+                  <span className="label">Divided by rent in thousands</span>
+                  <span>
+                    {num(metrics.fit)} / {(metrics.monthlyRent / 1000).toFixed(1)} ={' '}
+                    {num(metrics.fitPer1000)}
+                  </span>
+                </div>
+              )}
+              <p className="calc-note">
+                Each count is turned into people per hour, then the three rates are averaged using the
+                shares you set. The result is a rate, not a weekly headcount.
+              </p>
+            </div>
+          ) : (
           <div className="calc">
             {contributing.map((w) => (
               <div className="calc-line" key={w.id}>
@@ -205,6 +255,7 @@ export function DetailPanel({ row, scaleMax, onBack, inCompare, onCompare, userR
               the counted day is typical of the others. That assumption is ours, not the city's.
             </p>
           </div>
+          )}
         </>
       ) : (
         <p className="none">No pedestrian count location is matched to this storefront.</p>

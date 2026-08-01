@@ -6,9 +6,11 @@ import { ResultsList } from './components/ResultsList';
 import { Sidebar } from './components/Sidebar';
 import { SourcesPanel } from './components/SourcesPanel';
 import { PILOT_NAME, applyUserRents, loadUserRents, observationById, saveUserRents } from './lib/data';
+import { MODE_LABELS } from './lib/metrics';
 import { PROFILES, WINDOWS } from './lib/profiles';
 import { MISSING_COLOR, RAMP } from './lib/scale';
 import { applyFilters, buildRows, observationTraffic, sortRows } from './lib/rows';
+import type { RankMode } from './lib/metrics';
 import type { Filters, SortKey } from './lib/rows';
 import type { UserRent } from './lib/data';
 import type { WindowId } from './lib/types';
@@ -22,16 +24,19 @@ const DEFAULT_FILTERS: Filters = {
 
 const DEMO = {
   profileId: 'coffee',
+  mode: 'fit' as RankMode,
   filters: { ...DEFAULT_FILTERS, availableOnly: true },
   compare: ['3A-01', 'LX-02', '5A-01'],
 };
 
 export default function App() {
+  const [mode, setMode] = useState<RankMode>('weekly');
   const [profileId, setProfileId] = useState('coffee');
   const [weights, setWeights] = useState<Record<WindowId, number>>(PROFILES[0].weights);
+  const [fitWeights, setFitWeights] = useState<Record<WindowId, number>>(PROFILES[0].fitWeights);
   const [enabled, setEnabled] = useState<Record<WindowId, boolean>>({ am: true, pm: true, sat: true });
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
-  const [sort, setSort] = useState<SortKey>('footfall');
+  const [sort, setSort] = useState<SortKey>('value');
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompare, setShowCompare] = useState(false);
@@ -46,16 +51,16 @@ export default function App() {
 
   const listings = useMemo(() => applyUserRents(userRents), [userRents]);
   const allRows = useMemo(
-    () => buildRows(listings, observationById, weights, enabled),
-    [listings, weights, enabled],
+    () => buildRows(listings, observationById, weights, enabled, fitWeights),
+    [listings, weights, enabled, fitWeights],
   );
   const rows = useMemo(
-    () => sortRows(applyFilters(allRows, filters), sort),
-    [allRows, filters, sort],
+    () => sortRows(applyFilters(allRows, filters), sort, mode),
+    [allRows, filters, sort, mode],
   );
   const obsTraffic = useMemo(
-    () => observationTraffic(observationById, weights, enabled),
-    [weights, enabled],
+    () => observationTraffic(observationById, weights, enabled, fitWeights, mode),
+    [weights, enabled, fitWeights, mode],
   );
 
   const scaleMax = useMemo(() => {
@@ -71,7 +76,9 @@ export default function App() {
   const chooseProfile = (id: string) => {
     setProfileId(id);
     const p = PROFILES.find((x) => x.id === id);
-    if (p) setWeights(p.weights);
+    if (!p) return;
+    setWeights(p.weights);
+    setFitWeights({ ...p.fitWeights });
   };
 
   const onSelect = useCallback((id: string) => {
@@ -84,9 +91,10 @@ export default function App() {
 
   const runDemo = () => {
     chooseProfile(DEMO.profileId);
+    setMode(DEMO.mode);
     setEnabled({ am: true, pm: true, sat: true });
     setFilters(DEMO.filters);
-    setSort('footfall');
+    setSort('value');
     setCompareIds(DEMO.compare);
     setSelectedId(DEMO.compare[0]);
     setShowCompare(true);
@@ -128,12 +136,16 @@ export default function App() {
       <div className="main" data-view={mobileView}>
         <aside className="col left">
           <Sidebar
+            mode={mode}
+            onMode={setMode}
             profileId={profileId}
             onProfile={chooseProfile}
             weights={weights}
             onWeight={(id, value) => setWeights((w) => ({ ...w, [id]: value }))}
             enabled={enabled}
             onEnabled={(id, value) => setEnabled((e) => ({ ...e, [id]: value }))}
+            fitWeights={fitWeights}
+            onFitWeights={setFitWeights}
             filters={filters}
             onFilters={setFilters}
             showCitywide={showCitywide}
@@ -158,13 +170,14 @@ export default function App() {
             showCitywide={showCitywide}
             showTransit={showTransit}
             fitToken={fitToken}
+            mode={mode}
           />
           <div className="maptools">
             <button className="linkbtn" onClick={() => setFitToken((t) => t + 1)}>
               Back to the pilot corridor
             </button>
           </div>
-          <Legend />
+          <Legend mode={mode} />
         </div>
 
         <aside className="col right">
@@ -173,6 +186,7 @@ export default function App() {
               <DetailPanel
                 row={selected}
                 scaleMax={scaleMax}
+                mode={mode}
                 onBack={() => setSelectedId(null)}
                 inCompare={compareIds.includes(selected.listing.id)}
                 onCompare={() => toggleCompare(selected.listing.id)}
@@ -195,6 +209,7 @@ export default function App() {
               onSort={setSort}
               selectedId={selectedId}
               onSelect={onSelect}
+              mode={mode}
             />
           )}
           <div className="tray">
@@ -217,17 +232,22 @@ export default function App() {
       </div>
 
       {showCompare && compareRows.length > 0 && (
-        <CompareView rows={compareRows} onClose={() => setShowCompare(false)} onRemove={toggleCompare} />
+        <CompareView
+          rows={compareRows}
+          mode={mode}
+          onClose={() => setShowCompare(false)}
+          onRemove={toggleCompare}
+        />
       )}
       {showSources && <SourcesPanel onClose={() => setShowSources(false)} />}
     </div>
   );
 }
 
-function Legend() {
+function Legend({ mode }: { mode: RankMode }) {
   return (
     <div className="legend">
-      <h4>Footfall per $1,000 of rent</h4>
+      <h4>{MODE_LABELS[mode].per1000}</h4>
       <div className="ramp">
         {RAMP.map((c) => (
           <i key={c} style={{ background: c }} />
@@ -243,7 +263,7 @@ function Legend() {
       </div>
       <div className="legend-item">
         <span className="swatch" style={{ background: 'rgba(14,115,96,0.25)', borderColor: '#0e7360' }} />
-        Count location, sized by relevant traffic
+        Count location, sized by {MODE_LABELS[mode].primary.toLowerCase()}
       </div>
       <div className="legend-item muted" style={{ marginTop: 6 }}>
         {WINDOWS.length} counted windows: {WINDOWS.map((w) => w.clock).join(', ')}.

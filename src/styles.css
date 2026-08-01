@@ -9,6 +9,7 @@
   --accent: #0e7360;
   --accent-soft: #e3efeb;
   --missing: #94908a;
+  --alert: #a8442a;
   --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
 }
 
@@ -877,4 +878,83 @@ td.win {
   padding: 0 3px;
   border-radius: 2px;
   white-space: nowrap;
+}
+
+/* Ranking mode and fit weights */
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.segmented button {
+  flex: 1;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 7px 6px;
+  font-size: 12px;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line);
+}
+
+.segmented button.active {
+  background: var(--ink);
+  color: #fff;
+  font-weight: 500;
+}
+
+.fit-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.fit-row label {
+  flex: 1;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.fit-row .clock {
+  display: block;
+  font-weight: 400;
+  color: var(--ink-3);
+  font-size: 11.5px;
+}
+
+.fit-input {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink-3);
+}
+
+.fit-input input {
+  width: 62px;
+  text-align: right;
+  font-family: var(--mono);
+}
+
+.fit-total {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--line-2);
+  padding-top: 7px;
+  color: var(--ink-2);
+}
+
+.fit-total.bad {
+  color: var(--alert);
+}
+
+.fit-warning {
+  color: var(--alert);
+  font-size: 12px;
+  margin: 6px 0 0;
 }

@@ -13,7 +13,16 @@ where NYC DOT counts pedestrians at eleven points.
 Then open http://localhost:5173. All data is bundled, so the demo works offline apart
 from the base map tiles. Click "Run the demo" for a worked example.
 
-`npm run build:data` refetches the public datasets into `src/data`.
+`npm test` runs the calculation tests. `npm run build:data` refetches the public
+datasets into `src/data`.
+
+## Two ways to rank
+
+Weekly opportunity counts pedestrians during the counted windows in a typical week
+(5 x weekday morning + 5 x weekday evening + 1 x Saturday). Business-hour fit turns each
+window into people per hour and weights those rates by the share of the day a business
+trades in, so it is a rate rather than a headcount. Both are divided by monthly rent in
+thousands, and both show their arithmetic in the storefront panel.
 
 ## Built with
 

@@ -1,6 +1,6 @@
-import { computeMetrics } from './metrics';
+import { MODE_LABELS, computeMetrics, primaryPer1000, primaryValue } from './metrics';
 import { WINDOWS } from './profiles';
-import type { Metrics } from './metrics';
+import type { Metrics, RankMode } from './metrics';
 import type { Listing, Observation, WindowId } from './types';
 
 export type Row = { listing: Listing; obs: Observation | undefined; metrics: Metrics };
@@ -12,24 +12,27 @@ export type Filters = {
   keepMissingRent: boolean;
 };
 
-export type SortKey = 'footfall' | 'traffic' | 'rent' | 'psf';
+export type SortKey = 'value' | 'traffic' | 'rent' | 'psf';
 
-export const SORTS: { key: SortKey; label: string }[] = [
-  { key: 'footfall', label: 'Footfall per $1,000 rent' },
-  { key: 'traffic', label: 'Relevant traffic' },
-  { key: 'rent', label: 'Monthly rent, lowest first' },
-  { key: 'psf', label: 'Annual rent per sq ft, lowest first' },
-];
+export function sortsFor(mode: RankMode): { key: SortKey; label: string }[] {
+  return [
+    { key: 'value', label: MODE_LABELS[mode].per1000 },
+    { key: 'traffic', label: MODE_LABELS[mode].primary },
+    { key: 'rent', label: 'Monthly rent, lowest first' },
+    { key: 'psf', label: 'Annual rent per sq ft, lowest first' },
+  ];
+}
 
 export function buildRows(
   listings: Listing[],
   observationById: Map<string, Observation>,
   weights: Record<WindowId, number>,
   enabled: Record<WindowId, boolean>,
+  fitWeights: Record<WindowId, number>,
 ): Row[] {
   return listings.map((listing) => {
     const obs = observationById.get(listing.observationId);
-    return { listing, obs, metrics: computeMetrics(listing, obs, weights, enabled) };
+    return { listing, obs, metrics: computeMetrics(listing, obs, weights, enabled, fitWeights) };
   });
 }
 
@@ -44,12 +47,12 @@ export function applyFilters(rows: Row[], f: Filters): Row[] {
   });
 }
 
-export function sortRows(rows: Row[], key: SortKey): Row[] {
+export function sortRows(rows: Row[], key: SortKey, mode: RankMode): Row[] {
   const value = (r: Row) =>
-    key === 'footfall'
-      ? r.metrics.footfallPer1000
+    key === 'value'
+      ? primaryPer1000(r.metrics, mode)
       : key === 'traffic'
-        ? r.metrics.relevantWeekly
+        ? primaryValue(r.metrics, mode)
         : key === 'rent'
           ? r.metrics.monthlyRent
           : r.metrics.annualPsf;
@@ -69,6 +72,8 @@ export function observationTraffic(
   observationById: Map<string, Observation>,
   weights: Record<WindowId, number>,
   enabled: Record<WindowId, boolean>,
+  fitWeights: Record<WindowId, number>,
+  mode: RankMode,
 ): Map<string, number | null> {
   const out = new Map<string, number | null>();
   for (const [id, obs] of observationById) {
@@ -80,8 +85,13 @@ export function observationTraffic(
     let total: number | null = null;
     for (const w of WINDOWS) {
       const count = latest[w.field];
-      if (count === null || !enabled[w.id]) continue;
-      total = (total ?? 0) + count * w.daysPerWeek * weights[w.id];
+      if (count === null) continue;
+      if (mode === 'weekly') {
+        if (!enabled[w.id]) continue;
+        total = (total ?? 0) + count * w.daysPerWeek * weights[w.id];
+      } else {
+        total = (total ?? 0) + (count / w.hours) * (fitWeights[w.id] / 100);
+      }
     }
     out.set(id, total === null ? null : Math.round(total));
   }

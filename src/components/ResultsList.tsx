@@ -1,7 +1,9 @@
 import { NO_DATA, money, num } from '../lib/format';
+import { MODE_LABELS, primaryPer1000, primaryValue } from '../lib/metrics';
 import { MISSING_COLOR, RAMP } from '../lib/scale';
+import type { RankMode } from '../lib/metrics';
 import type { Row, SortKey } from '../lib/rows';
-import { SORTS } from '../lib/rows';
+import { sortsFor } from '../lib/rows';
 
 type Props = {
   rows: Row[];
@@ -10,10 +12,12 @@ type Props = {
   onSort: (k: SortKey) => void;
   selectedId: string | null;
   onSelect: (id: string) => void;
+  mode: RankMode;
 };
 
-export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect }: Props) {
-  const finite = rows.map((r) => r.metrics.footfallPer1000).filter((v): v is number => v !== null);
+export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect, mode }: Props) {
+  const labels = MODE_LABELS[mode];
+  const finite = rows.map((r) => primaryPer1000(r.metrics, mode)).filter((v): v is number => v !== null);
   const max = finite.length ? Math.max(...finite) : 0;
 
   return (
@@ -23,7 +27,7 @@ export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect }:
           {rows.length} of {total} storefronts
         </h2>
         <select value={sort} onChange={(e) => onSort(e.target.value as SortKey)} aria-label="Sort by">
-          {SORTS.map((s) => (
+          {sortsFor(mode).map((s) => (
             <option key={s.key} value={s.key}>
               {s.label}
             </option>
@@ -39,7 +43,8 @@ export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect }:
         )}
         {rows.map((row) => {
           const { listing, metrics } = row;
-          const value = metrics.footfallPer1000;
+          const value = primaryPer1000(metrics, mode);
+          const primary = primaryValue(metrics, mode);
           const color =
             value === null
               ? MISSING_COLOR
@@ -62,15 +67,15 @@ export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect }:
               </div>
               <div className="result-stats">
                 <div className="stat">
-                  <span className="k">Footfall per $1k</span>
+                  <span className="k">{labels.per1000Short}</span>
                   <span className={`v${value === null ? ' none' : ''}`}>
                     {value === null ? 'No data' : num(value)}
                   </span>
                 </div>
                 <div className="stat">
-                  <span className="k">Relevant traffic</span>
-                  <span className={`v${metrics.relevantWeekly === null ? ' none' : ''}`}>
-                    {metrics.relevantWeekly === null ? 'No data' : num(metrics.relevantWeekly)}
+                  <span className="k">{labels.primaryShort}</span>
+                  <span className={`v${primary === null ? ' none' : ''}`}>
+                    {primary === null ? 'No data' : num(primary)}
                   </span>
                 </div>
                 <div className="stat">
@@ -85,7 +90,9 @@ export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect }:
         })}
         {rows.length > 0 && (
           <p style={{ padding: '12px 14px' }} className="muted">
-            Footfall per $1,000 divides relevant weekly pedestrians by monthly rent in thousands.
+            {mode === 'weekly'
+              ? 'Footfall per $1,000 divides relevant weekly pedestrians by monthly rent in thousands.'
+              : 'Business-hour fit is a weighted average of people per hour, not a weekly headcount. Per $1,000 divides it by monthly rent in thousands.'}{' '}
             Units showing {NO_DATA.toLowerCase()} are kept in the list rather than dropped.
           </p>
         )}

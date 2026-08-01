@@ -1,5 +1,7 @@
 import { NO_DATA, money, num, shortDate, sqft } from '../lib/format';
+import { MODES, MODE_LABELS, primaryPer1000, primaryValue } from '../lib/metrics';
 import { pedestrian } from '../lib/data';
+import type { RankMode } from '../lib/metrics';
 import type { Row } from '../lib/rows';
 
 type Field = {
@@ -10,19 +12,25 @@ type Field = {
   text?: boolean;
 };
 
-const FIELDS: Field[] = [
+const fieldsFor = (mode: RankMode): Field[] => [
   { label: 'Unit', get: (r) => `${r.listing.id}, ${r.listing.side}`, text: true },
   { label: 'Status', get: (r) => r.listing.status, text: true },
   {
-    label: 'Relevant traffic per week',
-    get: (r) => (r.metrics.relevantWeekly === null ? null : num(r.metrics.relevantWeekly)),
-    value: (r) => r.metrics.relevantWeekly,
+    label: `${MODE_LABELS[mode].primary} (${MODE_LABELS[mode].unit})`,
+    get: (r) => {
+      const v = primaryValue(r.metrics, mode);
+      return v === null ? null : num(v);
+    },
+    value: (r) => primaryValue(r.metrics, mode),
     best: 'high',
   },
   {
-    label: 'Footfall per $1,000 of rent',
-    get: (r) => (r.metrics.footfallPer1000 === null ? null : num(r.metrics.footfallPer1000)),
-    value: (r) => r.metrics.footfallPer1000,
+    label: MODE_LABELS[mode].per1000,
+    get: (r) => {
+      const v = primaryPer1000(r.metrics, mode);
+      return v === null ? null : num(v);
+    },
+    value: (r) => primaryPer1000(r.metrics, mode),
     best: 'high',
   },
   {
@@ -78,7 +86,7 @@ const FIELDS: Field[] = [
         r.metrics.monthlyRent === null && 'rent',
         r.listing.squareFeet === null && 'square feet',
         r.metrics.annualPsf === null && 'rent per sq ft',
-        r.metrics.relevantWeekly === null && 'relevant traffic',
+        primaryValue(r.metrics, mode) === null && MODE_LABELS[mode].primary.toLowerCase(),
       ].filter(Boolean) as string[];
       return missing.length ? missing.join(', ') : 'none';
     },
@@ -86,12 +94,25 @@ const FIELDS: Field[] = [
   },
 ];
 
-export function CompareView({ rows, onClose, onRemove }: { rows: Row[]; onClose: () => void; onRemove: (id: string) => void }) {
+export function CompareView({
+  rows,
+  mode,
+  onClose,
+  onRemove,
+}: {
+  rows: Row[];
+  mode: RankMode;
+  onClose: () => void;
+  onRemove: (id: string) => void;
+}) {
+  const fields = fieldsFor(mode);
   return (
     <div className="overlay" onClick={onClose}>
       <div className="sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
-          <h2>Comparing {rows.length} storefronts</h2>
+          <h2>
+            Comparing {rows.length} storefronts by {MODES.find((m) => m.id === mode)?.label.toLowerCase()}
+          </h2>
           <button className="linkbtn" onClick={onClose}>
             Close
           </button>
@@ -114,7 +135,7 @@ export function CompareView({ rows, onClose, onRemove }: { rows: Row[]; onClose:
               </tr>
             </thead>
             <tbody>
-              {FIELDS.map((f) => {
+              {fields.map((f) => {
                 const values = rows.map((r) => (f.value ? f.value(r) : null));
                 const finite = values.filter((v): v is number => v !== null);
                 const target =
