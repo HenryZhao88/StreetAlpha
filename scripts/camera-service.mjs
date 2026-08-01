@@ -15,15 +15,21 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
+import { createServer } from 'node:http';
+import { randomBytes } from 'node:crypto';
+import { networkInterfaces } from 'node:os';
 import { pipeline, env } from '@huggingface/transformers';
 import { MODEL, THRESHOLD, countPeople } from './detect.mjs';
 import { CAMERAS, PRIORITY_CAMERAS } from './cameras.mjs';
+import { createQueue } from './queue.mjs';
 
 env.allowLocalModels = false;
 
-const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 3600);
-const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 300);
-const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
+const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 1800);
+const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 240);
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 1);
+const PORT = Number(process.env.PORT ?? 5301);
+const LOCAL_WORKER = process.env.LOCAL_WORKER !== 'off';
 const KEEP_SAMPLES = 360;
 const KEEP_HOURS = 24 * 30;
 const STOP_AT = process.env.STOP_AT ? new Date(process.env.STOP_AT).getTime() : null;
@@ -36,6 +42,7 @@ const HEARTBEAT = new URL('heartbeat.json', DATA);
 const FRAME_DIR = new URL('../public/camera-frames/', import.meta.url);
 
 const imageUrl = (id) => `https://webcams.nyctmc.org/api/cameras/${id}/image`;
+const byId = new Map(CAMERAS.map((c) => [c.id, c]));
 const hourKey = (iso) => iso.slice(0, 13);
 
 const state = new Map(
@@ -155,7 +162,30 @@ async function keepFrames(cam, bytes, found, at) {
 }
 
 let runningCount = 0;
+let doneThisPass = 0;
+let failures = 0;
 const pending = [];
+const workers = new Map();
+
+/** Accepts a reading from the local loop or from a machine that joined. */
+async function acceptResult(out, jpeg) {
+  queue.done(out.cam);
+  record(out);
+  doneThisPass += 1;
+  if (out.n === null) failures += 1;
+  else runningCount += out.n;
+  pending.push(out);
+  if (jpeg && out.n !== null) {
+    const cam = byId.get(out.cam);
+    if (cam) await keepFrames(cam, Buffer.from(jpeg, 'base64'), { boxes: out.boxes ?? [], saturated: Boolean(out.sat) }, out.t);
+  }
+  delete out.boxes;
+  if (doneThisPass % 10 === 0) {
+    beatState && (beatState.done = doneThisPass, beatState.counted = runningCount);
+    await beat();
+    await flushPending();
+  }
+}
 async function flushPending() {
   if (!pending.length) return;
   const chunk = pending.splice(0, pending.length);
@@ -210,6 +240,66 @@ async function pool(items, worker) {
   return out;
 }
 
+const queue = createQueue({ leaseSeconds: 120 });
+
+const lanAddress = () =>
+  Object.values(networkInterfaces())
+    .flat()
+    .find((n) => n && n.family === 'IPv4' && !n.internal)?.address ?? 'localhost';
+
+/** Lets other machines pull cameras and hand back counts. */
+function startWorkServer(token) {
+  const readBody = (req) =>
+    new Promise((done, fail) => {
+      const chunks = [];
+      req.on('data', (c) => chunks.push(c));
+      req.on('end', () => done(Buffer.concat(chunks).toString()));
+      req.on('error', fail);
+    });
+
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url ?? '/', 'http://x');
+    const json = (code, body) => {
+      res.writeHead(code, { 'content-type': 'application/json' });
+      res.end(JSON.stringify(body));
+    };
+    if (url.searchParams.get('token') !== token) return json(403, { error: 'bad token' });
+
+    const name = url.searchParams.get('worker') ?? 'unnamed';
+    const w = workers.get(name) ?? { name, done: 0, seen: 0 };
+    w.seen = Date.now();
+    workers.set(name, w);
+
+    try {
+      if (url.pathname === '/work') {
+        const want = Math.min(8, Number(url.searchParams.get('n') ?? 2));
+        const cams = queue.take(name, want);
+        return json(200, {
+          at: queue.at,
+          threshold: THRESHOLD,
+          cameras: cams.map((c) => ({ id: c.id })),
+        });
+      }
+      if (url.pathname === '/result' && req.method === 'POST') {
+        const body = JSON.parse(await readBody(req));
+        for (const r of body.results ?? []) {
+          w.done += 1;
+          await acceptResult(
+            { t: r.t, cam: r.cam, n: r.n, w: r.w, sat: r.sat, s: r.s, boxes: r.boxes },
+            r.jpeg,
+          );
+        }
+        return json(200, { ok: true });
+      }
+      return json(404, { error: 'unknown' });
+    } catch (err) {
+      return json(500, { error: err.message });
+    }
+  });
+  server.listen(PORT, '0.0.0.0');
+  return server;
+}
+
 async function main() {
   await mkdir(DATA, { recursive: true });
   await mkdir(DETAIL, { recursive: true });
@@ -230,6 +320,18 @@ async function main() {
   }
   await writeFile(pidFile, String(process.pid));
 
+  let token = await readFile(new URL('worker-token', DATA), 'utf8').catch(() => null);
+  if (!token) {
+    token = randomBytes(8).toString('hex');
+    await writeFile(new URL('worker-token', DATA), token);
+  }
+  token = token.trim();
+  startWorkServer(token);
+  console.log(
+    `work server on port ${PORT}. Other machines join with:\n` +
+      `  npm run collect:worker -- http://${lanAddress()}:${PORT} ${token}`,
+  );
+
   console.log(`replayed ${await replayLog()} samples from the log`);
   const detector = await pipeline('object-detection', MODEL);
   console.log(
@@ -241,7 +343,6 @@ async function main() {
   const startedAt = new Date().toISOString();
   let sweeps = 0;
   let passes = 0;
-  let failures = 0;
   let lastSweep = 0;
   let lastSweepSeconds = null;
   let running = true;
@@ -264,27 +365,34 @@ async function main() {
     const targets = fullSweep ? CAMERAS : PRIORITY_CAMERAS;
 
     runningCount = 0;
+    doneThisPass = 0;
     beatState = { sweeping: fullSweep, target: targets.length, done: 0, counted: 0 };
+    queue.start(targets, at, fullSweep);
     await beat();
     try {
-      let done = 0;
-      const batch = await pool(targets, async (cam) => {
-        const out = await sampleCamera(detector, cam, at);
-        done += 1;
-        beatState.done = done;
-        record(out);
-        if (out.n === null) failures += 1;
-        else runningCount += out.n;
-        pending.push(out);
-        // A sweep runs for half an hour, so land readings as they arrive rather than
-        // risking the lot on a crash at the end.
-        if (done % 10 === 0) {
-          beatState.counted = runningCount;
-          await beat();
-          await flushPending();
+      // The local loop is just another worker. Remote machines drain the same queue.
+      const local = LOCAL_WORKER
+        ? (async () => {
+            while (queue.queued > 0 && running) {
+              const [cam] = queue.take('local', 1);
+              if (!cam) break;
+              const full = byId.get(cam.id) ?? cam;
+              await acceptResult(await sampleCamera(detector, full, at));
+            }
+          })()
+        : Promise.resolve();
+
+      await local;
+      // Wait for anything handed to other machines, reclaiming abandoned leases.
+      while (running && queue.remaining > 0) {
+        await new Promise((r) => setTimeout(r, 1000));
+        const lost = queue.reclaim();
+        if (lost) console.log(`  requeued ${lost} camera(s) from a worker that went quiet`);
+        if (queue.queued > 0 && LOCAL_WORKER) {
+          const [cam] = queue.take('local', 1);
+          if (cam) await acceptResult(await sampleCamera(detector, byId.get(cam.id) ?? cam, at));
         }
-        return out;
-      });
+      }
       await flushPending();
       passes += 1;
       if (fullSweep) {
@@ -301,6 +409,7 @@ async function main() {
         cycles: passes,
         sweeps,
         failures,
+        workers: [...workers.values()].map((w) => ({ name: w.name, done: w.done, seen: w.seen })),
         intervalSeconds: PRIORITY_SECONDS,
         sweepSeconds: SWEEP_SECONDS,
         model: MODEL,
@@ -308,12 +417,12 @@ async function main() {
         cameras: CAMERAS.length,
       });
 
-      const counted = batch.filter((s) => s.n !== null);
-      const total = counted.reduce((a, b) => a + b.n, 0);
+      const helpers = [...workers.entries()].filter(([, w]) => Date.now() - w.seen < 120000);
       console.log(
         `${at.slice(11, 19)} ${fullSweep ? 'sweep' : 'corridor'} ${sweeps}/${passes}: ` +
-          `${total} people across ${counted.length}/${targets.length} cameras` +
-          (fullSweep ? ` in ${lastSweepSeconds}s` : ''),
+          `${runningCount} people across ${doneThisPass}/${targets.length} cameras` +
+          (fullSweep ? ` in ${lastSweepSeconds}s` : '') +
+          (helpers.length ? `, ${helpers.length} machine(s) helping` : ''),
       );
     } catch (err) {
       failures += 1;

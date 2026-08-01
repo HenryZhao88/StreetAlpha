@@ -20,9 +20,18 @@ datasets.
 ## The camera collector
 
 A long running service sweeps all 377 Manhattan traffic cameras and counts the people in
-each frame. Tiled detection costs about four seconds a camera, so a full sweep takes
-roughly 25 minutes and runs hourly; the nine pilot corridor cameras are sampled every
-five minutes on top of that.
+each frame. Tiled detection costs about four seconds a camera, so one machine takes
+roughly 25 minutes for a full sweep.
+
+Other machines can share the work. The collector serves a queue on port 5301 and prints
+a join command when it starts; run that on any laptop or PC with Node and it will pull
+cameras, count them and report back. Sweeps finish roughly N times faster with N
+machines. A worker that sleeps or disconnects loses nothing: its cameras go back on the
+queue after a two minute lease.
+
+    npm run collect:worker -- http://<coordinator>:5301 <token> [name]
+
+The token is printed at startup and stored in `data/worker-token`.
 
     npm run collect:bg               start it in the background
     npm run collect:until 2026-08-04 run under a supervisor until a date
