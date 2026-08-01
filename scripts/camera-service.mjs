@@ -15,16 +15,15 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
-import { RawImage, pipeline, env } from '@huggingface/transformers';
+import { pipeline, env } from '@huggingface/transformers';
+import { MODEL, THRESHOLD, countPeople } from './detect.mjs';
 import { CAMERAS, PRIORITY_CAMERAS } from './cameras.mjs';
 
 env.allowLocalModels = false;
 
-const MODEL = 'Xenova/detr-resnet-50';
-const THRESHOLD = 0.5;
-const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 600);
-const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 60);
-const CONCURRENCY = Number(process.env.CONCURRENCY ?? 4);
+const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 3600);
+const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 300);
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 3);
 const KEEP_SAMPLES = 360;
 const KEEP_HOURS = 24 * 30;
 const STOP_AT = process.env.STOP_AT ? new Date(process.env.STOP_AT).getTime() : null;
@@ -143,19 +142,13 @@ async function writeDetail() {
   return written;
 }
 
-async function keepFrames(cam, bytes, people, at) {
+async function keepFrames(cam, bytes, found, at) {
   const entry = state.get(cam.id);
-  const boxes = people.map((p) => ({
-    score: Number(p.score.toFixed(3)),
-    xmin: Math.round(p.box.xmin),
-    ymin: Math.round(p.box.ymin),
-    xmax: Math.round(p.box.xmax),
-    ymax: Math.round(p.box.ymax),
-  }));
-  const meta = { camera: cam.id, at, people: people.length, boxes };
+  const boxes = found.boxes;
+  const meta = { camera: cam.id, at, people: boxes.length, saturated: found.saturated, boxes };
   await writeFile(new URL(`${cam.id}-latest.jpg`, FRAME_DIR), bytes);
   await writeFile(new URL(`${cam.id}-latest.json`, FRAME_DIR), JSON.stringify(meta));
-  if (people.length > 0 && people.length >= entry.best) {
+  if (boxes.length > 0 && boxes.length >= entry.best) {
     await writeFile(new URL(`${cam.id}-best.jpg`, FRAME_DIR), bytes);
     await writeFile(new URL(`${cam.id}-best.json`, FRAME_DIR), JSON.stringify(meta));
   }
@@ -177,17 +170,16 @@ async function sampleCamera(detector, cam, at) {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const bytes = Buffer.from(await res.arrayBuffer());
     if (bytes.length < 2000) throw new Error('no usable frame');
-    const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
-    const found = await detector(image, { threshold: THRESHOLD });
-    const people = found.filter((o) => o.label === 'person');
-    const scores = people.map((p) => p.score);
-    await keepFrames(cam, bytes, people, at);
+    const found = await countPeople(detector, bytes);
+    await keepFrames(cam, bytes, found, at);
     return {
       t: at,
       cam: cam.id,
-      n: people.length,
-      s: scores.length
-        ? Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(3))
+      n: found.boxes.length,
+      w: found.whole,
+      sat: found.saturated ? 1 : 0,
+      s: found.boxes.length
+        ? Number((found.boxes.reduce((a, b) => a + b.score, 0) / found.boxes.length).toFixed(3))
         : null,
     };
   } catch {

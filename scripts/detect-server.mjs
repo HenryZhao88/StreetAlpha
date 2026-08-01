@@ -2,12 +2,11 @@
 // and returns the frame with boxes. Detection runs here so the browser does not have
 // to download a model, and because the camera host sends no CORS headers.
 import { readFile } from 'node:fs/promises';
-import { RawImage, pipeline, env } from '@huggingface/transformers';
+import { pipeline, env } from '@huggingface/transformers';
+import { MODEL, THRESHOLD, countPeople } from './detect.mjs';
 
 env.allowLocalModels = false;
 
-const MODEL = 'Xenova/detr-resnet-50';
-const THRESHOLD = 0.5;
 
 let detectorPromise = null;
 const getDetector = () => (detectorPromise ??= pipeline('object-detection', MODEL));
@@ -83,25 +82,19 @@ export function detectApi() {
           if (bytes.length < 2000) return send(502, { error: 'camera sent no usable frame' });
 
           const detector = await getDetector();
-          const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
-          const found = await detector(image, { threshold: THRESHOLD });
-          const people = found.filter((o) => o.label === 'person');
+          const found = await countPeople(detector, bytes);
 
           send(200, {
             at: new Date().toISOString(),
-            width: image.width,
-            height: image.height,
-            people: people.length,
+            width: found.width,
+            height: found.height,
+            people: found.boxes.length,
+            whole: found.whole,
+            saturated: found.saturated,
             model: MODEL,
             threshold: THRESHOLD,
             image: `data:image/jpeg;base64,${bytes.toString('base64')}`,
-            boxes: people.map((p) => ({
-              score: Number(p.score.toFixed(3)),
-              xmin: Math.round(p.box.xmin),
-              ymin: Math.round(p.box.ymin),
-              xmax: Math.round(p.box.xmax),
-              ymax: Math.round(p.box.ymax),
-            })),
+            boxes: found.boxes,
           });
         } catch (err) {
           send(500, { error: err.message });

@@ -9,6 +9,8 @@ type LiveFrame = {
   width: number;
   height: number;
   people: number;
+  whole: number;
+  saturated: boolean;
   image: string;
   model: string;
   threshold: number;
@@ -78,12 +80,21 @@ export function CameraPanel({
   };
 
   const shown = frame
-    ? { src: frame.image, boxes: frame.boxes, people: frame.people, at: frame.at, w: frame.width, h: frame.height }
+    ? {
+        src: frame.image,
+        boxes: frame.boxes,
+        people: frame.people,
+        saturated: frame.saturated,
+        at: frame.at,
+        w: frame.width,
+        h: frame.height,
+      }
     : bundled
       ? {
           src: `/${bundled.file}`,
           boxes: bundled.boxes,
           people: bundled.people,
+          saturated: Boolean(bundled.saturated),
           at: bundled.at,
           w: 352,
           h: 240,
@@ -124,13 +135,22 @@ export function CameraPanel({
                 />
               ))}
             </svg>
-            <span className="cam-count">{shown.people} people</span>
+            <span className="cam-count">
+              {shown.saturated ? `at least ${shown.people}` : shown.people} people
+            </span>
           </div>
           <p className="calc-note">
             {frame ? 'Live frame' : 'Bundled frame'} from {shortDate(shown.at.slice(0, 10))} at{' '}
             {clockOf(shown.at)}. Each box is one person the model found above a confidence of{' '}
             {camera.source.threshold}. Nothing else about the frame is kept.
           </p>
+          {shown.saturated && (
+            <p className="cam-warn">
+              This frame is crowded enough that the count is a floor, not a total. Splitting the frame
+              into tiles kept finding more people, which means some are still missed. At this
+              resolution a person far down the block is a few pixels tall and cannot be counted.
+            </p>
+          )}
         </>
       ) : (
         <p className="none">No frame has been captured for this camera yet.</p>

@@ -70,6 +70,13 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             reproduce it live: open any camera and press the button to pull a fresh frame and count it
             on the spot.
           </p>
+          <p>
+            A 352x240 frame puts someone down the block at a few pixels tall, and on a busy frame the
+            detector runs out of object slots before it runs out of people. We slice each frame into
+            overlapping tiles and upscale them, which gives every tile its own budget and finds
+            noticeably more of a crowd. When that slicing keeps finding more people, the reading is
+            marked as a floor and shown as "at least N".
+          </p>
           <p className="muted">{camera.source.limits}</p>
           <p>
             We count people and nothing else. No faces, no identities, no demographics, no vehicles or

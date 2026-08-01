@@ -17,6 +17,7 @@ export type CameraFrame = {
   file: string;
   at: string;
   people: number;
+  saturated?: boolean;
   boxes: Box[];
 };
 
@@ -30,7 +31,7 @@ export type CameraStats = {
   to: string;
 };
 
-export type Sample = { t: string; cam: string; n: number | null; s: number | null };
+export type Sample = { t: string; cam: string; n: number | null; w?: number; sat?: number; s: number | null };
 export type HourBucket = { hour: string; samples: number; mean: number; max: number };
 
 export type CameraDetail = { samples: Sample[]; hourly: HourBucket[]; stats: CameraStats | null };
