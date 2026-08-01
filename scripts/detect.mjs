@@ -2,16 +2,26 @@
 //
 // A 352x240 frame puts distant pedestrians a few pixels tall, and the detector runs
 // out of object slots on a busy frame before it runs out of people. Slicing the frame
-// into overlapping tiles and upscaling each one gives every tile its own budget, which
-// finds noticeably more of a crowd. It does not find all of one: see `saturated`.
+// into overlapping tiles gives every tile its own budget, which finds noticeably more
+// of a crowd. It does not find all of one: see `saturated`.
 import { RawImage } from '@huggingface/transformers';
 
 export const MODEL = 'Xenova/detr-resnet-50';
 export const THRESHOLD = 0.3;
-const TILES = 2;
-const UPSCALE = 2;
+const TILES = Number(process.env.TILES ?? 2);
 const OVERLAP = 0.2;
 const NMS_IOU = 0.55;
+
+// The model's processor resizes every input to 800px on the short edge. These frames
+// are 240px tall, so that upscales them by more than three times, which costs a lot of
+// compute and finds fewer people than feeding the pixels as they are. Measured on six
+// cameras: native is about eleven times faster and finds roughly twice as many people.
+function useNativeSize(detector, image) {
+  detector.processor.image_processor.size = {
+    shortest_edge: Math.min(image.width, image.height),
+    longest_edge: Math.max(image.width, image.height),
+  };
+}
 
 function iou(a, b) {
   const x1 = Math.max(a.xmin, b.xmin);
@@ -34,6 +44,7 @@ function nms(boxes) {
 }
 
 async function people(detector, image, offsetX = 0, offsetY = 0, scale = 1) {
+  useNativeSize(detector, image);
   const out = await detector(image, { threshold: THRESHOLD });
   return out
     .filter((o) => o.label === 'person')
@@ -69,11 +80,7 @@ export async function countPeople(detector, bytes, { tile = true } = {}) {
       const x2 = Math.min(image.width, Math.round((c + 1) * tw + tw * OVERLAP));
       const y2 = Math.min(image.height, Math.round((r + 1) * th + th * OVERLAP));
       const cropped = await image.clone().crop([x1, y1, x2 - 1, y2 - 1]);
-      const upscaled = await cropped.resize(
-        Math.round((x2 - x1) * UPSCALE),
-        Math.round((y2 - y1) * UPSCALE),
-      );
-      all.push(...(await people(detector, upscaled, x1, y1, UPSCALE)));
+      all.push(...(await people(detector, cropped, x1, y1)));
     }
   }
 

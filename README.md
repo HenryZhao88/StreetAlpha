@@ -20,8 +20,13 @@ datasets.
 ## The camera collector
 
 A long running service sweeps all 377 Manhattan traffic cameras and counts the people in
-each frame. Tiled detection costs about four seconds a camera, so one machine takes
-roughly 25 minutes for a full sweep.
+each frame, about 0.3 seconds a camera, so a full sweep takes roughly two minutes and
+runs every ten. The nine pilot corridor cameras are sampled every minute on top.
+
+Frames are fed to the model at their native 352x240 rather than upscaled to the
+processor default of 800px. Measured across six cameras, native is about eleven times
+faster and finds roughly twice as many people: upscaling a small frame adds no detail
+and costs a great deal of compute. Set `TILES=3` for a slower, slightly higher count.
 
 Other machines can share the work. The collector serves a queue on port 5301 and prints
 a join command when it starts; run that on any laptop or PC with Node and it will pull

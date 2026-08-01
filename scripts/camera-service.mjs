@@ -25,8 +25,8 @@ import { createQueue } from './queue.mjs';
 
 env.allowLocalModels = false;
 
-const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 1800);
-const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 240);
+const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 600);
+const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 60);
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 1);
 const PORT = Number(process.env.PORT ?? 5301);
 const LOCAL_WORKER = process.env.LOCAL_WORKER !== 'off';
