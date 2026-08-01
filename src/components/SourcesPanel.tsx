@@ -95,12 +95,23 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             surveillance camera, though at 352x240 it only catches clear outliers.
           </p>
           <p>
-            One thing we deliberately do not claim. Agencies that count pedestrians properly do not
-            count detections in a frame at all: they track each person across continuous video and
-            count them once, when they cross a line. That is immune to double counting, and it is not
-            available here, because these cameras give a still image rather than a video stream.
-            Published accuracy for frame based counting runs from about 30 to 90 percent and is worst
-            in crowds, which matches what we see.
+            On the corridor cameras we do it the way it is meant to be done. Agencies that count
+            pedestrians properly do not count boxes in a frame at all: they follow each person
+            through video and count them once. These cameras serve stills, but they refresh about
+            every two seconds, so we fetch a burst of a dozen frames and track people through it.
+            Each person is then counted once however many boxes they drew, anything that never moved
+            across the burst is set aside as a fixed object, and detections too brief to believe are
+            dropped. What comes out is a flow, people per minute, which is what a shop cares about
+            rather than how many happened to be in one photograph.
+          </p>
+          <p>
+            The first measurements landed close to the city's own. On a Saturday afternoon the two
+            cameras nearest DOT's Fifth Avenue screenline read 83 and 69 people a minute against the
+            91 a minute DOT counted there. The two are not measuring quite the same thing, since DOT
+            watches one pavement mid-block and a camera sees a whole junction, so cameras at
+            junctions read higher. Away from the corridor, where a burst is too expensive to run,
+            counts are still per frame, and published accuracy for that runs from about 30 to 90
+            percent and is worst in crowds.
           </p>
           <p>
             The cost is that in a genuinely packed crowd, two people shoulder to shoulder can be

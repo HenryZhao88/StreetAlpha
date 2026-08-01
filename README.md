@@ -94,11 +94,15 @@ Socrata APIs.
   on one person; in a packed crowd this can merge neighbours, so the busiest frames read
   low. Each camera also learns the expected pixel height of a person by image row and
   drops boxes that are the wrong size for where they sit.
-- Counting detections in a still frame is not how it is done properly. Agencies track
-  people across continuous video and count line crossings, which cannot double count.
-  These cameras serve stills, not video, so that is unavailable; published accuracy for
-  frame based counting is roughly 30 to 90 percent and worst in crowds. Read the camera
-  numbers as an index of how busy a place is, not a census. Only detections above a
+- On the corridor cameras, people are followed through a burst of a dozen frames taken
+  two seconds apart and counted once each, the way agencies do it. Anything that never
+  moves across the burst is set aside as a fixed object. The result is a flow in people
+  per minute. On a Saturday afternoon the two cameras nearest DOT's Fifth Avenue
+  screenline read 83 and 69 a minute against DOT's 91, though the two measure slightly
+  different things.
+- Elsewhere in Manhattan counts are still per frame, which cannot tell one person from
+  several boxes; published accuracy for that is roughly 30 to 90 percent and worst in
+  crowds. Read those as an index of how busy a place is, not a census. Only detections above a
   confidence of 0.55 that are taller than they are wide and a plausible size are counted,
   because on a dark wet street the model will otherwise box parked cars and lens flare as
   people. Frames too dark to trust are flagged in the app. Detections that keep

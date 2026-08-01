@@ -49,6 +49,26 @@ export function detectApi() {
       });
 
       // Per camera detail, so the browser never loads all 377 at once.
+      // Tracked flow for the corridor cameras.
+      server.middlewares.use('/api/camera-flow', async (req, res) => {
+        const id = new URL(req.url ?? '/', 'http://localhost').searchParams.get('camera');
+        if (!id || !/^[a-f0-9-]{36}$/i.test(id)) {
+          res.statusCode = 400;
+          res.end('{"error":"camera is required"}');
+          return;
+        }
+        try {
+          const body = await readFile(new URL(`../data/flow/${id}.json`, import.meta.url), 'utf8');
+          res.statusCode = 200;
+          res.setHeader('content-type', 'application/json');
+          res.setHeader('cache-control', 'no-store');
+          res.end(body);
+        } catch {
+          res.statusCode = 204;
+          res.end();
+        }
+      });
+
       server.middlewares.use('/api/camera-detail', async (req, res) => {
         const id = new URL(req.url ?? '/', 'http://localhost').searchParams.get('camera');
         if (!id || !/^[a-f0-9-]{36}$/i.test(id)) {

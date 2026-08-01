@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chart } from './Chart';
 import { num, shortDate } from '../lib/format';
-import { camera, fetchCameraDetail, fetchLatestFrame, frameFor } from '../lib/camera';
-import type { CameraDetail, CameraFrame, CameraMeta, LiveSummary } from '../lib/camera';
+import { camera, fetchCameraDetail, fetchCameraFlow, fetchLatestFrame, frameFor } from '../lib/camera';
+import { observationById } from '../lib/data';
+import { WINDOWS } from '../lib/profiles';
+import type { CameraDetail, CameraFrame, CameraMeta, Flow, LiveSummary } from '../lib/camera';
 
 type LiveFrame = {
   at: string;
@@ -39,6 +41,7 @@ export function CameraPanel({
   const [grain, setGrain] = useState<'samples' | 'hourly'>('samples');
   const [showBoxes, setShowBoxes] = useState(true);
   const [collected, setCollected] = useState<CameraFrame | null>(null);
+  const [flow, setFlow] = useState<Flow | null>(null);
   const judgement =
     (collector?.reliability ?? camera.reliability)?.cameras?.[cam.id] ?? null;
   // The collector keeps a frame for every camera; the bundle only ships a handful.
@@ -50,6 +53,10 @@ export function CameraPanel({
     setCollected(null);
     fetchLatestFrame(cam.id).then((f) => {
       if (!stop && f) setCollected(f);
+    });
+    setFlow(null);
+    fetchCameraFlow(cam.id).then((f) => {
+      if (!stop && f?.latest) setFlow(f);
     });
     setDetail(camera.detail[cam.id] ?? null);
     fetchCameraDetail(cam.id).then((d) => {
@@ -214,6 +221,58 @@ export function CameraPanel({
         </>
       ) : (
         <p className="none">No frame has been captured for this camera yet.</p>
+      )}
+
+      {flow && (
+        <>
+          <h3 className="section-title">People walking past</h3>
+          <div className="verdict">
+            <div>
+              <span className="k">Per minute</span>
+              <span className="v">{num(flow.latest.perMinute)}</span>
+            </div>
+            <div>
+              <span className="k">Followed</span>
+              <span className="v">{num(flow.latest.people)}</span>
+            </div>
+            <div>
+              <span className="k">Fixed objects</span>
+              <span className="v">{num(flow.latest.fixed)}</span>
+            </div>
+          </div>
+          <p className="calc-note">
+            Counted by following people through {flow.latest.frames} frames over{' '}
+            {flow.latest.seconds} seconds and counting each one once, however many boxes they drew.
+            Anything that did not move across the whole burst was treated as a fixed object and left
+            out: {flow.latest.fixed} here, plus {flow.latest.fleeting} detections too brief to
+            believe. This is how pedestrians are properly counted, and it is only run on the corridor
+            cameras because it costs half a minute of watching each.
+          </p>
+          {(() => {
+            const obs = cam.observationId ? observationById.get(cam.observationId) : null;
+            const sat = WINDOWS.find((w) => w.id === 'sat');
+            const counted = obs?.latest?.md;
+            if (!obs || !sat || counted === null || counted === undefined) return null;
+            const dotPerMinute = counted / (sat.hours * 60);
+            return (
+              <p className="calc-note">
+                For comparison, NYC DOT counted {num(counted)} people on {obs.street} between{' '}
+                {obs.fromStreet} and {obs.toStreet} during {sat.clock.toLowerCase()} on a Saturday,
+                which is {dotPerMinute.toFixed(0)} a minute. Their count is one screenline on one
+                pavement mid-block; this camera sees a whole junction, so it should read higher, and a
+                camera set back from their line should read lower. The two are measuring different
+                things on the same street rather than checking each other.
+              </p>
+            );
+          })()}
+          {flow.history.length > 2 && (
+            <Chart
+              data={flow.history.map((h) => ({ label: clockOf(h.at), value: h.perMinute }))}
+              kind="line"
+              height={150}
+            />
+          )}
+        </>
       )}
 
       <h3 className="section-title">People per frame</h3>

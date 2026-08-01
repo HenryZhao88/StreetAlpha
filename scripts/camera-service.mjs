@@ -24,12 +24,15 @@ import { CAMERAS, PRIORITY_CAMERAS } from './cameras.mjs';
 import { createQueue } from './queue.mjs';
 import { buildMask, remember } from './static-mask.mjs';
 import { fitHeights, observe } from './height-model.mjs';
+import { burstCount } from './burst.mjs';
 
 env.allowLocalModels = false;
 
 const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 600);
 const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 60);
 const CONCURRENCY = Number(process.env.CONCURRENCY ?? 1);
+const BURST_SECONDS = Number(process.env.BURST_SECONDS ?? 900);
+const BURST_FRAMES = Number(process.env.BURST_FRAMES ?? 12);
 const PORT = Number(process.env.PORT ?? 5301);
 const LOCAL_WORKER = process.env.LOCAL_WORKER !== 'off';
 const KEEP_SAMPLES = 360;
@@ -40,6 +43,7 @@ const DATA = new URL('../data/', import.meta.url);
 const DETAIL = new URL('detail/', DATA);
 const MASKS = new URL('masks/', DATA);
 const HEIGHTS = new URL('heights/', DATA);
+const FLOW = new URL('flow/', DATA);
 const LOG = new URL('samples.jsonl', DATA);
 const ROLLUP = new URL('rollup.json', DATA);
 const HEARTBEAT = new URL('heartbeat.json', DATA);
@@ -357,6 +361,7 @@ async function main() {
   await mkdir(DETAIL, { recursive: true });
   await mkdir(MASKS, { recursive: true });
   await mkdir(HEIGHTS, { recursive: true });
+  await mkdir(FLOW, { recursive: true });
   await mkdir(FRAME_DIR, { recursive: true });
 
   const pidFile = new URL('service.pid', DATA);
@@ -398,6 +403,7 @@ async function main() {
   let sweeps = 0;
   let passes = 0;
   let lastSweep = 0;
+  let lastBurst = 0;
   let lastSweepSeconds = null;
   let running = true;
 
@@ -481,6 +487,42 @@ async function main() {
     } catch (err) {
       failures += 1;
       console.error(`${at.slice(11, 19)} pass failed, continuing: ${err.message}`);
+    }
+
+    // Every so often, follow people through a burst of frames on the corridor cameras.
+    // A count of boxes in one still cannot tell one person from four boxes, nor a
+    // pedestrian from a bollard. Tracking can, and it measures flow rather than a
+    // snapshot, which is what a shop actually cares about.
+    if (running && Date.now() - lastBurst >= BURST_SECONDS * 1000) {
+      lastBurst = Date.now();
+      for (const cam of PRIORITY_CAMERAS) {
+        if (!running) break;
+        try {
+          const flow = await burstCount(detector, cam.id, { frames: BURST_FRAMES });
+          const perMinute = flow.seconds ? Math.round((flow.people / flow.seconds) * 60) : null;
+          const record = {
+            at: new Date().toISOString(),
+            people: flow.people,
+            fixed: flow.fixed,
+            fleeting: flow.fleeting,
+            frames: flow.frames,
+            seconds: flow.seconds,
+            perMinute,
+            perFrameMedian: flow.perFrameMedian,
+          };
+          const file = new URL(`${cam.id}.json`, FLOW);
+          const prior = await readFile(file, 'utf8').then((x) => JSON.parse(x)).catch(() => ({ history: [] }));
+          prior.history = [...(prior.history ?? []), record].slice(-96);
+          prior.latest = record;
+          await writeJson(file, prior);
+          console.log(
+            `  flow ${cam.name}: ${flow.people} people in ${flow.seconds}s (${perMinute}/min), ` +
+              `${flow.fixed} fixed objects ignored`,
+          );
+        } catch (err) {
+          console.error(`  flow ${cam.name} failed: ${err.message}`);
+        }
+      }
     }
 
     if (!running) break;

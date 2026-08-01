@@ -124,6 +124,30 @@ export async function fetchLatestFrame(id: string): Promise<CameraFrame | null> 
   }
 }
 
+export type FlowRecord = {
+  at: string;
+  people: number;
+  fixed: number;
+  fleeting: number;
+  frames: number;
+  seconds: number;
+  perMinute: number | null;
+  perFrameMedian: number;
+};
+
+export type Flow = { latest: FlowRecord; history: FlowRecord[] };
+
+/** Tracked flow, available for the corridor cameras the collector follows closely. */
+export async function fetchCameraFlow(id: string): Promise<Flow | null> {
+  try {
+    const res = await fetch(`/api/camera-flow?camera=${encodeURIComponent(id)}`, { cache: 'no-store' });
+    if (res.status !== 200) return null;
+    return (await res.json()) as Flow;
+  } catch {
+    return null;
+  }
+}
+
 export async function fetchCameraDetail(id: string): Promise<CameraDetail | null> {
   try {
     const res = await fetch(`/api/camera-detail?camera=${encodeURIComponent(id)}`, { cache: 'no-store' });
