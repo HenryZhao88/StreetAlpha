@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { listingsData, observations } from '../lib/data';
 import { stationSites } from '../lib/timeseries';
+import { cameras } from '../lib/camera';
 
 export type Hit = {
-  kind: 'listing' | 'observation' | 'station';
+  kind: 'listing' | 'observation' | 'station' | 'camera';
   id: string;
   title: string;
   detail: string;
@@ -27,6 +28,14 @@ const INDEX: Hit[] = [
     detail: `Count location, ${o.borough}`,
     lat: o.lat,
     lon: o.lon,
+  })),
+  ...cameras.map((c) => ({
+    kind: 'camera' as const,
+    id: c.id,
+    title: c.name,
+    detail: 'Traffic camera, people counted per frame',
+    lat: c.lat,
+    lon: c.lon,
   })),
   ...stationSites.map((c) => ({
     kind: 'station' as const,
@@ -54,7 +63,7 @@ export function SearchBox({ onPick }: { onPick: (hit: Hit) => void }) {
     <div className="search">
       <input
         value={q}
-        placeholder="Search a street, storefront or station"
+        placeholder="Search a street, storefront, camera or station"
         onChange={(e) => {
           setQ(e.target.value);
           setOpen(true);

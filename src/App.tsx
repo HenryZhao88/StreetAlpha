@@ -6,6 +6,8 @@ import { ResultsList } from './components/ResultsList';
 import { Sidebar } from './components/Sidebar';
 import { SourcesPanel } from './components/SourcesPanel';
 import { ObservationPanel, StationPanel } from './components/LocationPanel';
+import { CameraPanel } from './components/CameraPanel';
+import { cameraById, cameras } from './lib/camera';
 import { SearchBox, type Hit } from './components/SearchBox';
 import { stationById, stationSites } from './lib/timeseries';
 import {
@@ -59,6 +61,8 @@ export default function App() {
   const [fitToken, setFitToken] = useState(0);
   const [observationId, setObservationId] = useState<string | null>(null);
   const [stationId, setStationId] = useState<string | null>(null);
+  const [cameraId, setCameraId] = useState<string | null>(null);
+  const [showCameras, setShowCameras] = useState(true);
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; token: number } | null>(null);
   const [nearNote, setNearNote] = useState<string | null>(null);
 
@@ -100,6 +104,7 @@ export default function App() {
     setSelectedId(id);
     setObservationId(null);
     setStationId(null);
+    setCameraId(null);
     setNearNote(null);
     setMobileView((v) => (v === 'filters' ? 'list' : v));
   }, []);
@@ -107,6 +112,7 @@ export default function App() {
   const pickObservation = useCallback((id: string) => {
     setObservationId(id);
     setStationId(null);
+    setCameraId(null);
     setSelectedId(null);
     setNearNote(null);
     setMobileView((v) => (v === 'filters' ? 'list' : v));
@@ -114,6 +120,16 @@ export default function App() {
 
   const pickStation = useCallback((id: string) => {
     setStationId(id);
+    setObservationId(null);
+    setCameraId(null);
+    setSelectedId(null);
+    setNearNote(null);
+    setMobileView((v) => (v === 'filters' ? 'list' : v));
+  }, []);
+
+  const pickCamera = useCallback((id: string) => {
+    setCameraId(id);
+    setStationId(null);
     setObservationId(null);
     setSelectedId(null);
     setNearNote(null);
@@ -126,10 +142,18 @@ export default function App() {
     const nearestObs = observations
       .map((o) => ({ o, m: metersBetween(here, o) }))
       .sort((a, b) => a.m - b.m)[0];
+    const nearestCamera = cameras
+      .map((c) => ({ c, m: metersBetween(here, c) }))
+      .sort((a, b) => a.m - b.m)[0];
     const nearestStation = stationSites
       .map((c) => ({ c, m: metersBetween(here, c) }))
       .sort((a, b) => a.m - b.m)[0];
 
+    if (nearestCamera && nearestCamera.m < nearestObs.m && nearestCamera.m < nearestStation.m) {
+      pickCamera(nearestCamera.c.id);
+      setNearNote(`Nearest camera to where you clicked, about ${nearestCamera.m} m away.`);
+      return;
+    }
     if (nearestStation && nearestStation.m < nearestObs.m) {
       pickStation(nearestStation.c.id);
       setNearNote(`Nearest measured point to where you clicked, about ${nearestStation.m} m away.`);
@@ -137,14 +161,15 @@ export default function App() {
     }
     pickObservation(nearestObs.o.id);
     setNearNote(`Nearest sidewalk count to where you clicked, about ${nearestObs.m} m away.`);
-  }, [pickStation, pickObservation]);
+  }, [pickStation, pickObservation, pickCamera]);
 
   const pickHit = useCallback((hit: Hit) => {
     setFlyTo({ lat: hit.lat, lon: hit.lon, token: Date.now() });
     if (hit.kind === 'listing') onSelect(hit.id);
     else if (hit.kind === 'observation') pickObservation(hit.id);
+    else if (hit.kind === 'camera') pickCamera(hit.id);
     else pickStation(hit.id);
-  }, [onSelect, pickStation, pickObservation]);
+  }, [onSelect, pickStation, pickObservation, pickCamera]);
 
   const toggleCompare = (id: string) =>
     setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? ids : [...ids, id]));
@@ -180,8 +205,9 @@ export default function App() {
       <div className="notice">
         <b>Pedestrian counts are real.</b>
         <span>
-          They come from NYC DOT and are bundled with the app. The storefronts and rents are synthetic
-          demo data, invented to show the workflow. No rent here is a real quote.
+          Sidewalk counts from NYC DOT, hourly riders from the MTA, and live camera counts this app
+          measures itself. The storefronts and rents are synthetic demo data, invented to show the
+          workflow. No rent here is a real quote.
         </span>
       </div>
 
@@ -212,6 +238,8 @@ export default function App() {
             onCitywide={setShowCitywide}
             showTransit={showTransit}
             onTransit={setShowTransit}
+            showCameras={showCameras}
+            onCameras={setShowCameras}
             onReset={() => {
               setFilters(DEFAULT_FILTERS);
               setEnabled({ am: true, pm: true, sat: true });
@@ -233,6 +261,8 @@ export default function App() {
             mode={mode}
             onPickObservation={pickObservation}
             onPickStation={pickStation}
+            onPickCamera={pickCamera}
+            showCameras={showCameras}
             onPickPoint={pickPoint}
             selectedObservationId={observationId}
             flyTo={flyTo}
@@ -247,7 +277,12 @@ export default function App() {
         </div>
 
         <aside className="col right">
-          {stationId && stationById.get(stationId) ? (
+          {cameraId && cameraById.get(cameraId) ? (
+            <div className="scroll">
+              {nearNote && <p className="near-note">{nearNote}</p>}
+              <CameraPanel cam={cameraById.get(cameraId)!} onBack={() => setCameraId(null)} />
+            </div>
+          ) : stationId && stationById.get(stationId) ? (
             <div className="scroll">
               {nearNote && <p className="near-note">{nearNote}</p>}
               <StationPanel site={stationById.get(stationId)!} onBack={() => setStationId(null)} />

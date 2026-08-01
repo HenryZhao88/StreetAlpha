@@ -15,7 +15,8 @@ Then open http://localhost:5173. All data is bundled, so the demo works offline 
 from the base map tiles. Click "Run the demo" for a worked example.
 
 `npm test` runs the calculation tests. `npm run build:data` refetches the public
-datasets into `src/data`.
+datasets. `npm run collect` samples the traffic cameras and counts pedestrians in each
+frame; the app also counts a live frame on demand from any camera panel.
 
 ## Two ways to rank
 
@@ -43,8 +44,14 @@ Socrata APIs.
   pedestrian counters sit on park paths, average a few hundred people a day, and publish
   unvalidated data with months that read a hundred times their own median, so they are
   not used.
-- No camera analysis. NYC traffic cameras publish a live snapshot and keep no archive,
-  so no history of past weeks can be derived from them.
+- Camera counts are measured by this app: an object detection model over stills from
+  public NYC DOT traffic cameras, nine of them on and beside the pilot corridor. Only the
+  number of people per frame is stored. No faces, identities, demographics, vehicles or
+  plates, and no tracking between frames or cameras. Frames are 352x240, so distant
+  pedestrians are missed and darkness or rain lowers the count: each figure is a floor,
+  not a total.
+- The cameras keep no archive, only a live snapshot, so camera history starts when the
+  collector is switched on. Run `npm run collect` to gather more.
 - Weekly totals, footfall per $1,000 of rent, and rent per square foot are calculated
   from those counts. Weekly totals assume the one counted day represents the whole week.
   Each storefront panel shows the arithmetic.

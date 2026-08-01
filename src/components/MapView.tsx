@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ErrorEvent, GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import { observations, subway } from '../lib/data';
 import { stationSites } from '../lib/timeseries';
+import { cameras } from '../lib/camera';
 import { primaryPer1000 } from '../lib/metrics';
 import { MISSING_COLOR, RAMP } from '../lib/scale';
 import type { RankMode } from '../lib/metrics';
@@ -43,6 +44,8 @@ type Props = {
   mode: RankMode;
   onPickObservation: (id: string) => void;
   onPickStation: (id: string) => void;
+  onPickCamera: (id: string) => void;
+  showCameras: boolean;
   onPickPoint: (lngLat: { lng: number; lat: number }) => void;
   selectedObservationId: string | null;
   flyTo: { lat: number; lon: number; token: number } | null;
@@ -51,10 +54,10 @@ type Props = {
 export function MapView(props: Props) {
   const {
     rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken, mode,
-    onPickObservation, onPickStation, onPickPoint, selectedObservationId, flyTo,
+    onPickObservation, onPickStation, onPickCamera, onPickPoint, selectedObservationId, flyTo, showCameras,
   } = props;
-  const handlers = useRef({ onPickObservation, onPickStation, onPickPoint });
-  handlers.current = { onPickObservation, onPickStation, onPickPoint };
+  const handlers = useRef({ onPickObservation, onPickStation, onPickCamera, onPickPoint });
+  handlers.current = { onPickObservation, onPickStation, onPickCamera, onPickPoint };
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MlMap | null>(null);
   const markers = useRef<Marker[]>([]);
@@ -215,6 +218,20 @@ export function MapView(props: Props) {
       markers.current.push(new Marker({ element: el }).setLngLat([row.listing.lon, row.listing.lat]).addTo(m));
     }
 
+    if (showCameras) {
+      for (const cam of cameras) {
+        const el = document.createElement('button');
+        el.type = 'button';
+        el.className = 'm-camera';
+        el.title = `${cam.name}, camera count`;
+        el.addEventListener('click', (e) => {
+          e.stopPropagation();
+          handlers.current.onPickCamera(cam.id);
+        });
+        markers.current.push(new Marker({ element: el }).setLngLat([cam.lon, cam.lat]).addTo(m));
+      }
+    }
+
     if (showTransit) {
       const measured = new Set(stationSites.map((s) => `${s.lat.toFixed(3)},${s.lon.toFixed(3)}`));
       for (const site of stationSites) {
@@ -238,7 +255,7 @@ export function MapView(props: Props) {
         markers.current.push(new Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(m));
       }
     }
-  }, [rows, selectedId, compareIds, showTransit, ready, onSelect, mode]);
+  }, [rows, selectedId, compareIds, showTransit, showCameras, ready, onSelect, mode]);
 
   useEffect(() => {
     const m = map.current;

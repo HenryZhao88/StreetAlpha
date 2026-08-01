@@ -1,6 +1,7 @@
 import { listingsData, pedestrian, subway } from '../lib/data';
 import { shortDate } from '../lib/format';
 import { timeseries } from '../lib/timeseries';
+import { camera } from '../lib/camera';
 
 export function SourcesPanel({ onClose }: { onClose: () => void }) {
   return (
@@ -52,8 +53,26 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
 
           <h3 className="section-title">Camera-derived counts</h3>
           <p>
-            Not used. This build does no camera analysis of any kind, so no storefront shows
-            camera-derived traffic.
+            Stills from{' '}
+            <a href={camera.source.url} target="_blank" rel="noreferrer">
+              public NYC DOT traffic cameras
+            </a>{' '}
+            on and beside the pilot corridor. StreetAlpha runs an object detection model,{' '}
+            {camera.source.model}, over each frame and records how many people it finds above a
+            confidence of {camera.source.threshold}. Nine cameras, one sample every{' '}
+            {camera.source.intervalSeconds} seconds while the collector runs.
+          </p>
+          <p>
+            This is the only street-level pedestrian measure here that updates continuously, and you
+            can reproduce it live: open a camera and press the button to pull a fresh frame and count
+            it on the spot.
+          </p>
+          <p className="muted">{camera.source.limits}</p>
+          <p>
+            We count people and nothing else. No faces, no identities, no demographics, no vehicles or
+            plates, and no attempt to follow anyone between frames or between cameras. Only the number
+            per frame is stored; the frames themselves are kept only as a handful of bundled examples
+            so the demo works without live access.
           </p>
 
           <h3 className="section-title">Transit</h3>
@@ -87,9 +106,9 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             than clean it with a rule of our own invention.
           </p>
           <p>
-            There is also no camera analysis here. NYC traffic cameras publish a live snapshot and keep
-            no archive, so no amount of processing produces a history of past weeks. Building that would
-            mean running a collector forward for months before the first chart existed.
+            NYC traffic cameras also keep no archive, only a live snapshot, so the camera counts start
+            the moment the collector is switched on. What is bundled here is the window we actually
+            recorded, not a reconstruction of past weeks.
           </p>
 
           <h3 className="section-title">Coverage</h3>

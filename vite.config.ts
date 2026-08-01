@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { detectApi } from './scripts/detect-server.mjs';
 
-export default defineConfig({ plugins: [react()], server: { port: 5173 } });
+export default defineConfig({ plugins: [react(), detectApi()], server: { port: 5173 } });

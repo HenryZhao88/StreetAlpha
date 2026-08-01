@@ -22,6 +22,8 @@ type Props = {
   onCitywide: (v: boolean) => void;
   showTransit: boolean;
   onTransit: (v: boolean) => void;
+  showCameras: boolean;
+  onCameras: (v: boolean) => void;
   onReset: () => void;
 };
 
@@ -154,6 +156,10 @@ export function Sidebar(props: Props) {
 
       <div className="group">
         <h3>Map layers</h3>
+        <label className="toggle">
+          <input type="checkbox" checked={props.showCameras} onChange={(e) => props.onCameras(e.target.checked)} />
+          Traffic cameras
+        </label>
         <label className="toggle">
           <input type="checkbox" checked={props.showTransit} onChange={(e) => props.onTransit(e.target.checked)} />
           Subway stations
