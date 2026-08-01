@@ -54,10 +54,26 @@ describe('fixed object masking', () => {
 });
 
 describe('counting one person once', () => {
-  it('folds a box that sits inside a better one', async () => {
+  it('counts at a bar low enough to keep quiet detections', async () => {
     // @ts-expect-error plain JS module shared with the collector
     const { THRESHOLD } = await import('../../scripts/detect.mjs');
     expect(THRESHOLD).toBeLessThan(0.7);
     expect(THRESHOLD).toBeGreaterThan(0.4);
+  });
+
+  it('merges boxes whose centres are closer than people can stand', async () => {
+    // @ts-expect-error plain JS module shared with the collector
+    const { mergeForTest } = await import('../../scripts/detect.mjs');
+    const person = { score: 0.9, xmin: 100, ymin: 100, xmax: 110, ymax: 124 };
+    const duplicate = { score: 0.7, xmin: 103, ymin: 104, xmax: 112, ymax: 126 };
+    expect(mergeForTest([person, duplicate])).toHaveLength(1);
+  });
+
+  it('keeps two people standing side by side', async () => {
+    // @ts-expect-error plain JS module shared with the collector
+    const { mergeForTest } = await import('../../scripts/detect.mjs');
+    const left = { score: 0.9, xmin: 100, ymin: 100, xmax: 110, ymax: 124 };
+    const right = { score: 0.8, xmin: 122, ymin: 100, xmax: 132, ymax: 124 };
+    expect(mergeForTest([left, right])).toHaveLength(2);
   });
 });

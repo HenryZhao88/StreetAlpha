@@ -87,6 +87,11 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             because the bollards were already being counted confidently.
           </p>
           <p>
+            The cost is that in a genuinely packed crowd, two people shoulder to shoulder can be
+            merged into one, so the busiest frames read low. We would rather undercount a crush than
+            report one person four times.
+          </p>
+          <p>
             None of this makes a per frame count exact. It is best read as an index of how busy a
             place is, compared against other places and other times, rather than a census.
           </p>

@@ -46,6 +46,13 @@ const NMS_IOU = 0.55;
 // counted three or four times. Measured on a Central Park frame: 51 detections became
 // 30 once boxes largely sitting inside a better one were folded in.
 const NMS_CONTAINMENT = 0.6;
+// Even that leaves clusters: four boxes on a pair of people, each overlapping the next
+// too little to be suppressed. Measured on such a cluster, boxes belonging to the same
+// person sat 0.4 to 0.9 box widths apart while genuinely separate people were 2.1 widths
+// apart or more. Two people cannot stand with their centres half a body width apart, so
+// boxes that close are treated as one person.
+const SAME_PERSON_WIDTHS = 0.8;
+const SAME_PERSON_HEIGHTS = 0.5;
 
 // The model's processor resizes every input to 800px on the short edge. These frames
 // are 240px tall, so that upscales them by more than three times, which costs a lot of
@@ -83,10 +90,21 @@ function containment(a, b) {
   return inter / Math.min(areaA, areaB);
 }
 
+/** Are these two boxes too close together to be different people? */
+function samePerson(a, b) {
+  const width = ((a.xmax - a.xmin) + (b.xmax - b.xmin)) / 2;
+  const height = ((a.ymax - a.ymin) + (b.ymax - b.ymin)) / 2;
+  const dx = Math.abs((a.xmin + a.xmax) / 2 - (b.xmin + b.xmax) / 2);
+  const dy = Math.abs((a.ymin + a.ymax) / 2 - (b.ymin + b.ymax) / 2);
+  return dx < width * SAME_PERSON_WIDTHS && dy < height * SAME_PERSON_HEIGHTS;
+}
+
 function nms(boxes) {
   const kept = [];
   for (const b of [...boxes].sort((x, y) => y.score - x.score)) {
-    if (!kept.some((k) => iou(k, b) > NMS_IOU || containment(k, b) > NMS_CONTAINMENT)) kept.push(b);
+    if (!kept.some((k) => iou(k, b) > NMS_IOU || containment(k, b) >= NMS_CONTAINMENT || samePerson(k, b))) {
+      kept.push(b);
+    }
   }
   return kept;
 }
@@ -163,3 +181,6 @@ export async function countPeople(detector, bytes, { tile = true, mask = null } 
     height: image.height,
   };
 }
+
+/** Exposed so the merging rules can be tested without running a model. */
+export const mergeForTest = (boxes) => nms(boxes);

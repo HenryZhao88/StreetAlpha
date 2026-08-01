@@ -89,8 +89,10 @@ Socrata APIs.
   pedestrians are missed and darkness or rain lowers the count: each figure is a floor,
   not a total. Frames are sliced into overlapping tiles before detection, which finds
   substantially more of a crowd than one pass over the whole frame; where that slicing
-  keeps finding more, the reading is labelled "at least N". Boxes that sit mostly inside a better box are folded away, since the
-  model often draws both a torso and a whole body on one person. Only detections above a
+  keeps finding more, the reading is labelled "at least N". Boxes that sit mostly inside a better box, or whose centres are closer
+  than two people could stand, are folded away, since the model often draws several boxes
+  on one person; in a packed crowd this can merge neighbours, so the busiest frames read
+  low. Only detections above a
   confidence of 0.55 that are taller than they are wide and a plausible size are counted,
   because on a dark wet street the model will otherwise box parked cars and lens flare as
   people. Frames too dark to trust are flagged in the app. Detections that keep
