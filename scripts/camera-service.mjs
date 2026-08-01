@@ -1,10 +1,12 @@
-// Long running collector. Samples public NYC DOT traffic camera stills on a fixed
-// interval, counts the people in each frame, and keeps the results on disk.
+// Long running collector. Samples public NYC DOT traffic camera stills across
+// Manhattan and counts the people in each frame.
 //
 // Counts people and nothing else. No faces, no identities, no demographics, no
 // vehicles or plates, and no attempt to follow anyone between frames or cameras.
-// Only a count per frame is stored. Frames are kept only as two examples per camera
-// so the app has something real to show without live access.
+// Only a count per frame is stored.
+//
+// Two tiers: every Manhattan camera on a full sweep, and the pilot corridor cameras
+// far more often, because that is where the storefront comparison happens.
 //
 //   npm run collect            foreground
 //   npm run collect:bg         background, logs to data/service.log
@@ -14,30 +16,37 @@ import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises
 import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import { RawImage, pipeline, env } from '@huggingface/transformers';
-import { CAMERAS } from './cameras.mjs';
+import { CAMERAS, PRIORITY_CAMERAS } from './cameras.mjs';
 
 env.allowLocalModels = false;
 
 const MODEL = 'Xenova/detr-resnet-50';
 const THRESHOLD = 0.5;
-const INTERVAL_SECONDS = Number(process.env.INTERVAL_SECONDS ?? 60);
-const KEEP_SAMPLES = 720; // per camera, roughly 12 hours at one a minute
-const KEEP_HOURS = 24 * 90;
+const SWEEP_SECONDS = Number(process.env.SWEEP_SECONDS ?? 600);
+const PRIORITY_SECONDS = Number(process.env.PRIORITY_SECONDS ?? 60);
+const CONCURRENCY = Number(process.env.CONCURRENCY ?? 4);
+const KEEP_SAMPLES = 360;
+const KEEP_HOURS = 24 * 30;
 const STOP_AT = process.env.STOP_AT ? new Date(process.env.STOP_AT).getTime() : null;
 
 const DATA = new URL('../data/', import.meta.url);
+const DETAIL = new URL('detail/', DATA);
 const LOG = new URL('samples.jsonl', DATA);
 const ROLLUP = new URL('rollup.json', DATA);
-const ROLLUP_TMP = new URL('rollup.json.tmp', DATA);
 const FRAME_DIR = new URL('../public/camera-frames/', import.meta.url);
 
 const imageUrl = (id) => `https://webcams.nyctmc.org/api/cameras/${id}/image`;
 const hourKey = (iso) => iso.slice(0, 13);
 
-/** In-memory state, rebuilt from the log on start so restarts do not lose history. */
 const state = new Map(
-  CAMERAS.map((c) => [c.id, { samples: [], hourly: new Map(), best: 0 }]),
+  CAMERAS.map((c) => [c.id, { samples: [], hourly: new Map(), best: 0, dirty: true }]),
 );
+
+for (const event of ['uncaughtException', 'unhandledRejection']) {
+  process.on(event, (err) =>
+    console.error(`${new Date().toISOString()} ${event}:`, err?.message ?? err),
+  );
+}
 
 async function replayLog() {
   let lines = 0;
@@ -46,11 +55,10 @@ async function replayLog() {
     for await (const line of rl) {
       if (!line.trim()) continue;
       try {
-        const s = JSON.parse(line);
-        record(s, false);
+        record(JSON.parse(line), false);
         lines += 1;
       } catch {
-        // A torn final line from a hard kill is expected. Skip it.
+        // A torn final line from a hard kill is expected.
       }
     }
   } catch {
@@ -63,67 +71,139 @@ function record(sample, isNew = true) {
   const entry = state.get(sample.cam);
   if (!entry) return;
   entry.samples.push(sample);
-  if (entry.samples.length > KEEP_SAMPLES) entry.samples.splice(0, entry.samples.length - KEEP_SAMPLES);
+  if (entry.samples.length > KEEP_SAMPLES) {
+    entry.samples.splice(0, entry.samples.length - KEEP_SAMPLES);
+  }
+  entry.dirty = true;
   if (sample.n !== null) {
     const key = hourKey(sample.t);
-    const bucket = entry.hourly.get(key) ?? { n: 0, sum: 0, max: 0 };
-    bucket.n += 1;
-    bucket.sum += sample.n;
-    bucket.max = Math.max(bucket.max, sample.n);
-    entry.hourly.set(key, bucket);
+    const b = entry.hourly.get(key) ?? { n: 0, sum: 0, max: 0 };
+    b.n += 1;
+    b.sum += sample.n;
+    b.max = Math.max(b.max, sample.n);
+    entry.hourly.set(key, b);
     if (isNew && sample.n > entry.best) entry.best = sample.n;
   }
 }
 
-function buildRollup(status) {
+function statsFor(entry) {
+  const counted = entry.samples.filter((s) => s.n !== null);
+  if (!counted.length) return null;
+  const values = counted.map((s) => s.n);
+  const sorted = [...values].sort((a, b) => a - b);
+  return {
+    samples: counted.length,
+    unavailable: entry.samples.length - counted.length,
+    mean: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
+    median: sorted[Math.floor(sorted.length / 2)],
+    max: Math.max(...values),
+    from: counted[0].t,
+    to: counted.at(-1).t,
+  };
+}
+
+const hourlyFor = (entry) =>
+  [...entry.hourly.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .slice(-KEEP_HOURS)
+    .map(([hour, b]) => ({ hour, samples: b.n, mean: Math.round(b.sum / b.n), max: b.max }));
+
+async function writeJson(url, value) {
+  const tmp = new URL(`${url.href.split('/').pop()}.tmp`, url);
+  await writeFile(tmp, JSON.stringify(value));
+  await rename(tmp, url); // atomic, so a reader never sees half a file
+}
+
+/** Small enough for the app to poll: one line per camera, no raw samples. */
+async function writeSummary(status) {
   const cameras = {};
   for (const cam of CAMERAS) {
     const entry = state.get(cam.id);
-    const counted = entry.samples.filter((s) => s.n !== null);
-    const values = counted.map((s) => s.n);
-    const sorted = [...values].sort((a, b) => a - b);
-    const hourly = [...entry.hourly.entries()]
-      .sort(([a], [b]) => (a < b ? -1 : 1))
-      .slice(-KEEP_HOURS)
-      .map(([hour, b]) => ({ hour, samples: b.n, mean: Math.round(b.sum / b.n), max: b.max }));
+    const last = entry.samples.at(-1) ?? null;
+    cameras[cam.id] = { last: last ? { t: last.t, n: last.n } : null, stats: statsFor(entry) };
+  }
+  await writeJson(ROLLUP, { status, cameras });
+}
 
-    cameras[cam.id] = {
-      samples: entry.samples.slice(-KEEP_SAMPLES),
-      hourly,
-      stats: counted.length
-        ? {
-            samples: counted.length,
-            unavailable: entry.samples.length - counted.length,
-            mean: Math.round(values.reduce((a, b) => a + b, 0) / values.length),
-            median: sorted[Math.floor(sorted.length / 2)],
-            max: Math.max(...values),
-            from: counted[0].t,
-            to: counted.at(-1).t,
-          }
+/** Per camera detail, fetched only when a camera panel is opened. */
+async function writeDetail() {
+  let written = 0;
+  for (const cam of CAMERAS) {
+    const entry = state.get(cam.id);
+    if (!entry.dirty) continue;
+    await writeJson(new URL(`${cam.id}.json`, DETAIL), {
+      samples: entry.samples,
+      hourly: hourlyFor(entry),
+      stats: statsFor(entry),
+    });
+    entry.dirty = false;
+    written += 1;
+  }
+  return written;
+}
+
+async function keepFrames(cam, bytes, people, at) {
+  const entry = state.get(cam.id);
+  const boxes = people.map((p) => ({
+    score: Number(p.score.toFixed(3)),
+    xmin: Math.round(p.box.xmin),
+    ymin: Math.round(p.box.ymin),
+    xmax: Math.round(p.box.xmax),
+    ymax: Math.round(p.box.ymax),
+  }));
+  const meta = { camera: cam.id, at, people: people.length, boxes };
+  await writeFile(new URL(`${cam.id}-latest.jpg`, FRAME_DIR), bytes);
+  await writeFile(new URL(`${cam.id}-latest.json`, FRAME_DIR), JSON.stringify(meta));
+  if (people.length > 0 && people.length >= entry.best) {
+    await writeFile(new URL(`${cam.id}-best.jpg`, FRAME_DIR), bytes);
+    await writeFile(new URL(`${cam.id}-best.json`, FRAME_DIR), JSON.stringify(meta));
+  }
+}
+
+async function sampleCamera(detector, cam, at) {
+  try {
+    const res = await fetch(imageUrl(cam.id), { signal: AbortSignal.timeout(20000) });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const bytes = Buffer.from(await res.arrayBuffer());
+    if (bytes.length < 2000) throw new Error('no usable frame');
+    const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
+    const found = await detector(image, { threshold: THRESHOLD });
+    const people = found.filter((o) => o.label === 'person');
+    const scores = people.map((p) => p.score);
+    await keepFrames(cam, bytes, people, at);
+    return {
+      t: at,
+      cam: cam.id,
+      n: people.length,
+      s: scores.length
+        ? Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(3))
         : null,
     };
+  } catch {
+    return { t: at, cam: cam.id, n: null, s: null };
   }
-  return { status, cameras };
 }
 
-async function writeRollup(status) {
-  const body = JSON.stringify(buildRollup(status));
-  await writeFile(ROLLUP_TMP, body);
-  await rename(ROLLUP_TMP, ROLLUP); // atomic, so a reader never sees half a file
-}
-
-// A single bad cycle must never end the run. Log and carry on; the supervisor is the
-// backstop if the process itself dies.
-for (const event of ['uncaughtException', 'unhandledRejection']) {
-  process.on(event, (err) => {
-    console.error(`${new Date().toISOString()} ${event}:`, err?.message ?? err);
-  });
+/** Runs `worker` over the list, at most CONCURRENCY at a time. */
+async function pool(items, worker) {
+  const out = [];
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(CONCURRENCY, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await worker(items[i]);
+      }
+    }),
+  );
+  return out;
 }
 
 async function main() {
   await mkdir(DATA, { recursive: true });
+  await mkdir(DETAIL, { recursive: true });
+  await mkdir(FRAME_DIR, { recursive: true });
 
-  // Refuse to run twice: two collectors would double the sample rate on one log.
   const pidFile = new URL('service.pid', DATA);
   const existing = await readFile(pidFile, 'utf8')
     .then((p) => Number(p.trim()))
@@ -138,22 +218,26 @@ async function main() {
     }
   }
   await writeFile(pidFile, String(process.pid));
-  await mkdir(FRAME_DIR, { recursive: true });
 
-  const replayed = await replayLog();
-  console.log(`replayed ${replayed} samples from the log`);
-
+  console.log(`replayed ${await replayLog()} samples from the log`);
   const detector = await pipeline('object-detection', MODEL);
-  console.log(`model ready, sampling ${CAMERAS.length} cameras every ${INTERVAL_SECONDS}s`);
+  console.log(
+    `model ready. ${CAMERAS.length} Manhattan cameras every ${SWEEP_SECONDS}s, ` +
+      `${PRIORITY_CAMERAS.length} corridor cameras every ${PRIORITY_SECONDS}s, ` +
+      `${CONCURRENCY} at a time`,
+  );
 
   const startedAt = new Date().toISOString();
-  let cycles = 0;
+  let sweeps = 0;
+  let passes = 0;
   let failures = 0;
+  let lastSweep = 0;
+  let lastSweepSeconds = null;
   let running = true;
 
   for (const signal of ['SIGINT', 'SIGTERM']) {
     process.on(signal, () => {
-      console.log(`\n${signal} received, finishing the current cycle then stopping`);
+      console.log(`\n${signal} received, finishing the current pass then stopping`);
       running = false;
     });
   }
@@ -163,89 +247,59 @@ async function main() {
       console.log('deadline reached, stopping');
       break;
     }
-    const cycleStart = Date.now();
+    const passStart = Date.now();
     const at = new Date().toISOString();
-    const batch = [];
+    const fullSweep = passStart - lastSweep >= SWEEP_SECONDS * 1000;
+    const targets = fullSweep ? CAMERAS : PRIORITY_CAMERAS;
 
     try {
-    for (const cam of CAMERAS) {
-      let sample = { t: at, cam: cam.id, n: null, s: null };
-      try {
-        const res = await fetch(imageUrl(cam.id), { signal: AbortSignal.timeout(20000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const bytes = Buffer.from(await res.arrayBuffer());
-        if (bytes.length < 2000) throw new Error('no usable frame');
-
-        const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
-        const found = await detector(image, { threshold: THRESHOLD });
-        const people = found.filter((o) => o.label === 'person');
-        const scores = people.map((p) => p.score);
-        sample = {
-          t: at,
-          cam: cam.id,
-          n: people.length,
-          s: scores.length ? Number((scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(3)) : null,
-        };
-
-        await keepFrames(cam, bytes, people, at);
-      } catch (err) {
-        failures += 1;
-        console.log(`  ${cam.name}: unavailable (${err.message})`);
+      const batch = await pool(targets, (cam) => sampleCamera(detector, cam, at));
+      for (const s of batch) {
+        record(s);
+        if (s.n === null) failures += 1;
       }
-      batch.push(sample);
-      record(sample);
-    }
+      await appendFile(LOG, batch.map((s) => JSON.stringify(s)).join('\n') + '\n');
 
-    await appendFile(LOG, batch.map((s) => JSON.stringify(s)).join('\n') + '\n');
-    cycles += 1;
-    await writeRollup({
-      startedAt,
-      lastCycleAt: at,
-      cycles,
-      failures,
-      intervalSeconds: INTERVAL_SECONDS,
-      model: MODEL,
-      threshold: THRESHOLD,
-      cameras: CAMERAS.length,
-    });
+      passes += 1;
+      if (fullSweep) {
+        sweeps += 1;
+        lastSweep = passStart;
+        lastSweepSeconds = Math.round((Date.now() - passStart) / 1000);
+      }
+      await writeDetail();
+      await writeSummary({
+        startedAt,
+        lastCycleAt: at,
+        lastSweepAt: lastSweep ? new Date(lastSweep).toISOString() : null,
+        lastSweepSeconds,
+        cycles: passes,
+        sweeps,
+        failures,
+        intervalSeconds: PRIORITY_SECONDS,
+        sweepSeconds: SWEEP_SECONDS,
+        model: MODEL,
+        threshold: THRESHOLD,
+        cameras: CAMERAS.length,
+      });
 
-    const counted = batch.filter((s) => s.n !== null);
-    const total = counted.reduce((a, b) => a + b.n, 0);
-    console.log(
-      `${at.slice(11, 19)} cycle ${cycles}: ${total} people across ${counted.length}/${CAMERAS.length} cameras`,
-    );
+      const counted = batch.filter((s) => s.n !== null);
+      const total = counted.reduce((a, b) => a + b.n, 0);
+      console.log(
+        `${at.slice(11, 19)} ${fullSweep ? 'sweep' : 'corridor'} ${sweeps}/${passes}: ` +
+          `${total} people across ${counted.length}/${targets.length} cameras` +
+          (fullSweep ? ` in ${lastSweepSeconds}s` : ''),
+      );
     } catch (err) {
       failures += 1;
-      console.error(`${at.slice(11, 19)} cycle failed, continuing: ${err.message}`);
+      console.error(`${at.slice(11, 19)} pass failed, continuing: ${err.message}`);
     }
 
     if (!running) break;
-    const wait = Math.max(0, INTERVAL_SECONDS * 1000 - (Date.now() - cycleStart));
+    const wait = Math.max(0, PRIORITY_SECONDS * 1000 - (Date.now() - passStart));
     await new Promise((r) => setTimeout(r, wait));
   }
 
   console.log('collector stopped');
-}
-
-/** Keep the newest frame, and the busiest one seen, for each camera. */
-async function keepFrames(cam, bytes, people, at) {
-  const entry = state.get(cam.id);
-  const boxes = people.map((p) => ({
-    score: Number(p.score.toFixed(3)),
-    xmin: Math.round(p.box.xmin),
-    ymin: Math.round(p.box.ymin),
-    xmax: Math.round(p.box.xmax),
-    ymax: Math.round(p.box.ymax),
-  }));
-  const meta = { camera: cam.id, at, people: people.length, boxes };
-
-  await writeFile(new URL(`${cam.id}-latest.jpg`, FRAME_DIR), bytes);
-  await writeFile(new URL(`${cam.id}-latest.json`, FRAME_DIR), JSON.stringify(meta));
-
-  if (people.length > 0 && people.length >= entry.best) {
-    await writeFile(new URL(`${cam.id}-best.jpg`, FRAME_DIR), bytes);
-    await writeFile(new URL(`${cam.id}-best.json`, FRAME_DIR), JSON.stringify(meta));
-  }
 }
 
 main().catch((err) => {

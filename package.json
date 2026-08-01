@@ -14,7 +14,8 @@
     "collect:stop": "node scripts/collect-stop.mjs",
     "collect:status": "node scripts/camera-status.mjs",
     "collect:snapshot": "node scripts/camera-snapshot.mjs",
-    "collect:until": "node scripts/collect-supervisor.mjs"
+    "collect:until": "node scripts/collect-supervisor.mjs",
+    "build:cameras": "node scripts/build-cameras.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

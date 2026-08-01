@@ -7,7 +7,7 @@ import { Sidebar } from './components/Sidebar';
 import { SourcesPanel } from './components/SourcesPanel';
 import { ObservationPanel, StationPanel } from './components/LocationPanel';
 import { CameraPanel } from './components/CameraPanel';
-import { cameraById, cameras } from './lib/camera';
+import { camera as cameraSnapshot, cameraById, cameras } from './lib/camera';
 import { useLiveCamera } from './lib/useLiveCamera';
 import { SearchBox, type Hit } from './components/SearchBox';
 import { stationById, stationSites } from './lib/timeseries';
@@ -65,6 +65,14 @@ export default function App() {
   const [cameraId, setCameraId] = useState<string | null>(null);
   const [showCameras, setShowCameras] = useState(true);
   const liveCamera = useLiveCamera();
+
+  // Latest count per camera, live when the collector is up, otherwise from the bundle.
+  const cameraCounts = useMemo(() => {
+    const summary = liveCamera?.cameras ?? cameraSnapshot.summary;
+    const out = new Map<string, number | null>();
+    for (const cam of cameras) out.set(cam.id, summary?.[cam.id]?.last?.n ?? null);
+    return out;
+  }, [liveCamera]);
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; token: number } | null>(null);
   const [nearNote, setNearNote] = useState<string | null>(null);
 
@@ -265,6 +273,8 @@ export default function App() {
             onPickStation={pickStation}
             onPickCamera={pickCamera}
             showCameras={showCameras}
+            cameraCounts={cameraCounts}
+            selectedCameraId={cameraId}
             onPickPoint={pickPoint}
             selectedObservationId={observationId}
             flyTo={flyTo}
@@ -381,8 +391,19 @@ function Legend({ mode }: { mode: RankMode }) {
         <span className="swatch" style={{ background: 'rgba(14,115,96,0.25)', borderColor: '#0e7360' }} />
         Count location, sized by {MODE_LABELS[mode].primary.toLowerCase()}
       </div>
+      <h4 style={{ marginTop: 10 }}>Camera counts, people per frame</h4>
+      <div className="ramp">
+        {['#d9d3e8', '#b79ad6', '#9b74c4', '#7a4fa8', '#5b2d8e'].map((c) => (
+          <i key={c} style={{ background: c }} />
+        ))}
+      </div>
+      <div className="ends">
+        <span>quieter</span>
+        <span>busier</span>
+      </div>
       <div className="legend-item muted" style={{ marginTop: 6 }}>
-        {WINDOWS.length} counted windows: {WINDOWS.map((w) => w.clock).join(', ')}.
+        {cameras.length} Manhattan traffic cameras. {WINDOWS.length} counted sidewalk windows:{' '}
+        {WINDOWS.map((w) => w.clock).join(', ')}.
       </div>
     </div>
   );

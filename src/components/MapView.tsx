@@ -46,6 +46,8 @@ type Props = {
   onPickStation: (id: string) => void;
   onPickCamera: (id: string) => void;
   showCameras: boolean;
+  cameraCounts: Map<string, number | null>;
+  selectedCameraId: string | null;
   onPickPoint: (lngLat: { lng: number; lat: number }) => void;
   selectedObservationId: string | null;
   flyTo: { lat: number; lon: number; token: number } | null;
@@ -55,6 +57,7 @@ export function MapView(props: Props) {
   const {
     rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken, mode,
     onPickObservation, onPickStation, onPickCamera, onPickPoint, selectedObservationId, flyTo, showCameras,
+    cameraCounts, selectedCameraId,
   } = props;
   const handlers = useRef({ onPickObservation, onPickStation, onPickCamera, onPickPoint });
   handlers.current = { onPickObservation, onPickStation, onPickCamera, onPickPoint };
@@ -64,6 +67,7 @@ export function MapView(props: Props) {
   const [ready, setReady] = useState(false);
   const [styled, setStyled] = useState(false);
   const [tilesFailed, setTilesFailed] = useState(false);
+  const [zoom, setZoom] = useState(14.1);
 
   useEffect(() => {
     if (!container.current) return;
@@ -77,6 +81,7 @@ export function MapView(props: Props) {
       attributionControl: { compact: true },
     });
     m.addControl(new NavigationControl({ showCompass: false }), 'top-right');
+    m.on('zoomend', () => setZoom(m.getZoom()));
     m.on('error', (e: ErrorEvent) => {
       if (String(e?.error?.message ?? '').includes('tile')) setTilesFailed(true);
     });
@@ -101,6 +106,46 @@ export function MapView(props: Props) {
           'circle-stroke-color': '#ffffff',
         },
       });
+      m.addSource('cams', { type: 'geojson', data: featureCollection([]) });
+      m.addLayer({
+        id: 'cams',
+        type: 'circle',
+        source: 'cams',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'scaled'], 0, 4, 1, 15],
+          'circle-color': [
+            'case',
+            ['==', ['get', 'n'], -1],
+            '#b9b4ac',
+            ['interpolate', ['linear'], ['get', 'scaled'], 0, '#d9d3e8', 0.5, '#9b74c4', 1, '#5b2d8e'],
+          ],
+          'circle-opacity': 0.85,
+          'circle-stroke-width': 1.5,
+          'circle-stroke-color': '#ffffff',
+        },
+      });
+      m.addLayer({
+        id: 'cams-selected',
+        type: 'circle',
+        source: 'cams',
+        filter: ['==', ['get', 'id'], '__none__'],
+        paint: {
+          'circle-radius': 17,
+          'circle-color': 'transparent',
+          'circle-stroke-width': 3,
+          'circle-stroke-color': '#15181b',
+        },
+      });
+      m.on('click', 'cams', (e) => {
+        const id = e.features?.[0]?.properties?.id;
+        if (typeof id === 'string') {
+          e.preventDefault();
+          handlers.current.onPickCamera(id);
+        }
+      });
+      m.on('mouseenter', 'cams', () => (m.getCanvas().style.cursor = 'pointer'));
+      m.on('mouseleave', 'cams', () => (m.getCanvas().style.cursor = ''));
+
       m.addSource('obs', { type: 'geojson', data: featureCollection([]) });
       m.addLayer({
         id: 'obs-halo',
@@ -196,7 +241,7 @@ export function MapView(props: Props) {
     const finite = rows.map((r) => primaryPer1000(r.metrics, mode)).filter((v): v is number => v !== null);
     const max = finite.length ? Math.max(...finite) : 0;
 
-    for (const row of rows) {
+    for (const row of zoom >= 12.5 ? rows : []) {
       const el = document.createElement('button');
       el.type = 'button';
       const value = primaryPer1000(row.metrics, mode);
@@ -218,21 +263,7 @@ export function MapView(props: Props) {
       markers.current.push(new Marker({ element: el }).setLngLat([row.listing.lon, row.listing.lat]).addTo(m));
     }
 
-    if (showCameras) {
-      for (const cam of cameras) {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'm-camera';
-        el.title = `${cam.name}, camera count`;
-        el.addEventListener('click', (e) => {
-          e.stopPropagation();
-          handlers.current.onPickCamera(cam.id);
-        });
-        markers.current.push(new Marker({ element: el }).setLngLat([cam.lon, cam.lat]).addTo(m));
-      }
-    }
-
-    if (showTransit) {
+    if (showTransit && zoom >= 13.5) {
       const measured = new Set(stationSites.map((s) => `${s.lat.toFixed(3)},${s.lon.toFixed(3)}`));
       for (const site of stationSites) {
         const el = document.createElement('button');
@@ -255,7 +286,7 @@ export function MapView(props: Props) {
         markers.current.push(new Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(m));
       }
     }
-  }, [rows, selectedId, compareIds, showTransit, showCameras, ready, onSelect, mode]);
+  }, [rows, selectedId, compareIds, showTransit, ready, onSelect, mode, zoom]);
 
   useEffect(() => {
     const m = map.current;
@@ -278,6 +309,39 @@ export function MapView(props: Props) {
     if (!m || !styled) return;
     m.setFilter('obs-selected', ['==', ['get', 'id'], selectedObservationId ?? '__none__']);
   }, [selectedObservationId, styled]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styled) return;
+    m.setLayoutProperty('cams', 'visibility', showCameras ? 'visible' : 'none');
+    m.setLayoutProperty('cams-selected', 'visibility', showCameras ? 'visible' : 'none');
+  }, [showCameras, styled]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styled) return;
+    const values = [...cameraCounts.values()].filter((v): v is number => v !== null);
+    const max = Math.max(1, ...values);
+    const src = m.getSource('cams') as GeoJSONSource | undefined;
+    src?.setData(
+      featureCollection(
+        cameras.map((c) => {
+          const n = cameraCounts.get(c.id) ?? null;
+          return point([c.lon, c.lat], {
+            id: c.id,
+            n: n ?? -1,
+            scaled: n === null ? 0 : Math.sqrt(n / max),
+          });
+        }),
+      ),
+    );
+  }, [cameraCounts, styled]);
+
+  useEffect(() => {
+    const m = map.current;
+    if (!m || !styled) return;
+    m.setFilter('cams-selected', ['==', ['get', 'id'], selectedCameraId ?? '__none__']);
+  }, [selectedCameraId, styled]);
 
   useEffect(() => {
     const m = map.current;

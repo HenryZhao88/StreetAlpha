@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Chart } from './Chart';
 import { num, shortDate } from '../lib/format';
-import { camera, cameraStats, frameFor, observationsFor } from '../lib/camera';
-import type { CameraMeta, LiveRollup } from '../lib/camera';
+import { camera, fetchCameraDetail, frameFor } from '../lib/camera';
+import type { CameraDetail, CameraMeta, LiveSummary } from '../lib/camera';
 
 type LiveFrame = {
   at: string;
@@ -24,28 +24,36 @@ export function CameraPanel({
   onBack,
 }: {
   cam: CameraMeta;
-  collector: LiveRollup | null;
+  collector: LiveSummary | null;
   onBack: () => void;
 }) {
   const [frame, setFrame] = useState<LiveFrame | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const [detail, setDetail] = useState<CameraDetail | null>(null);
+  const [grain, setGrain] = useState<'samples' | 'hourly'>('samples');
   const bundled = frameFor(cam.id);
-  const liveCam = collector?.cameras?.[cam.id] ?? null;
 
-  // The running collector wins when it is there; otherwise the bundled snapshot shows.
-  const stats = useMemo(
-    () => (liveCam?.stats ? { ...liveCam.stats, missed: liveCam.stats.unavailable } : cameraStats(cam.id)),
-    [cam.id, liveCam],
-  );
-  const series = useMemo(
-    () =>
-      liveCam
-        ? liveCam.samples.map((s) => ({ label: clockOf(s.t), value: s.n }))
-        : observationsFor(cam.id).map((o) => ({ label: clockOf(o.at), value: o.people })),
-    [cam.id, liveCam],
-  );
+  // Ask the collector first; fall back to whatever shipped in the bundle.
+  useEffect(() => {
+    let stop = false;
+    setDetail(camera.detail[cam.id] ?? null);
+    fetchCameraDetail(cam.id).then((d) => {
+      if (!stop && d) setDetail(d);
+    });
+    return () => {
+      stop = true;
+    };
+  }, [cam.id]);
+
+  const stats = detail?.stats ?? null;
+  const series = useMemo(() => {
+    if (!detail) return [];
+    return grain === 'hourly'
+      ? detail.hourly.map((h) => ({ label: `${h.hour.slice(11)}:00`, value: h.mean }))
+      : detail.samples.map((s) => ({ label: clockOf(s.t), value: s.n }));
+  }, [detail, grain]);
 
   useEffect(() => {
     setFrame(null);
@@ -74,7 +82,7 @@ export function CameraPanel({
     : bundled
       ? {
           src: `/${bundled.file}`,
-          boxes: bundled.boxes.map((b) => ({ score: b.score, ...b.box })),
+          boxes: bundled.boxes,
           people: bundled.people,
           at: bundled.at,
           w: 352,
@@ -128,7 +136,7 @@ export function CameraPanel({
         <p className="none">No frame has been captured for this camera yet.</p>
       )}
 
-      <h3 className="section-title">People per frame, sampled</h3>
+      <h3 className="section-title">People per frame</h3>
       <p className={collector && !collector.status.stale ? 'collector on' : 'collector off'}>
         {!collector
           ? 'Collector has never run here, so this is the snapshot bundled with the app. Start it with npm run collect:bg.'
@@ -138,10 +146,21 @@ export function CameraPanel({
       </p>
       {series.length > 1 ? (
         <>
+          <div className="controls">
+            <div className="seg-small">
+              <button className={grain === 'samples' ? 'active' : ''} onClick={() => setGrain('samples')}>
+                Recent frames
+              </button>
+              <button className={grain === 'hourly' ? 'active' : ''} onClick={() => setGrain('hourly')}>
+                Hour by hour
+              </button>
+            </div>
+          </div>
           <Chart data={series} kind="line" height={170} />
           <p className="calc-note">
-            One sample every {collector?.status.intervalSeconds ?? camera.source.intervalSeconds} seconds
-            while the collector was running.
+            {grain === 'hourly'
+              ? 'Average people per frame in each hour the collector has covered.'
+              : `One reading per sweep. ${cam.priority ? 'Corridor cameras are sampled every minute.' : 'Every Manhattan camera is swept on a longer cycle.'}`}
           </p>
         </>
       ) : (
@@ -160,10 +179,10 @@ export function CameraPanel({
           <dd className="text">
             {clockOf(stats.from)} and {clockOf(stats.to)}
           </dd>
-          {stats.missed > 0 && (
+          {stats.unavailable > 0 && (
             <>
               <dt>Frames unavailable</dt>
-              <dd>{num(stats.missed)}</dd>
+              <dd>{num(stats.unavailable)}</dd>
             </>
           )}
         </dl>

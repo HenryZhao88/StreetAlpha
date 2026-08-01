@@ -19,20 +19,26 @@ datasets.
 
 ## The camera collector
 
-A long running service samples the traffic cameras and counts the people in each frame.
+A long running service sweeps all 377 Manhattan traffic cameras and counts the people in
+each frame. A full sweep takes about five minutes, so it runs every ten; the nine pilot
+corridor cameras are sampled every minute on top of that.
 
     npm run collect:bg               start it in the background
     npm run collect:until 2026-08-04 run under a supervisor until a date
     npm run collect:status           is it alive, and how far behind
     npm run collect:stop
     npm run collect:snapshot         fold what it gathered into the bundled demo data
+    npm run build:cameras            refresh the Manhattan camera list
+
+Tune the load with `SWEEP_SECONDS`, `PRIORITY_SECONDS` and `CONCURRENCY`.
 
 It writes an append-only log to `data/samples.jsonl` and a rolled up
 `data/rollup.json`, both outside the repo. Restarting replays the log, so history
 survives. Under `collect:until` a supervisor restarts the collector if it dies, backing
 off up to five minutes, and stops everything at the deadline. A failed cycle is logged
-and skipped rather than ending the run. The app polls the rollup and falls back to the bundled snapshot when the
-collector is not running, saying which of the two it is showing. Any camera panel can
+and skipped rather than ending the run. The app polls a small summary and fetches per camera detail only when a
+camera is opened, so it never loads all 377 at once. It falls back to the bundled
+snapshot when the collector is not running, saying which of the two it is showing. Any camera panel can
 also count a fresh frame on demand.
 
 ## Two ways to rank
@@ -62,7 +68,7 @@ Socrata APIs.
   unvalidated data with months that read a hundred times their own median, so they are
   not used.
 - Camera counts are measured by this app: an object detection model over stills from
-  public NYC DOT traffic cameras, nine of them on and beside the pilot corridor. Only the
+  every public NYC DOT traffic camera online in Manhattan, 377 of them. Only the
   number of people per frame is stored. No faces, identities, demographics, vehicles or
   plates, and no tracking between frames or cameras. Frames are 352x240, so distant
   pedestrians are missed and darkness or rain lowers the count: each figure is a floor,

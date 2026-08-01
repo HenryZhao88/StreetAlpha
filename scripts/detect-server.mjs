@@ -37,6 +37,26 @@ export function detectApi() {
         }
       });
 
+      // Per camera detail, so the browser never loads all 377 at once.
+      server.middlewares.use('/api/camera-detail', async (req, res) => {
+        const id = new URL(req.url ?? '/', 'http://localhost').searchParams.get('camera');
+        if (!id || !/^[a-f0-9-]{36}$/i.test(id)) {
+          res.statusCode = 400;
+          res.end('{"error":"camera is required"}');
+          return;
+        }
+        try {
+          const body = await readFile(new URL(`../data/detail/${id}.json`, import.meta.url), 'utf8');
+          res.statusCode = 200;
+          res.setHeader('content-type', 'application/json');
+          res.setHeader('cache-control', 'no-store');
+          res.end(body);
+        } catch {
+          res.statusCode = 204;
+          res.end();
+        }
+      });
+
       server.middlewares.use('/api/detect', async (req, res) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
         const id = url.searchParams.get('camera');

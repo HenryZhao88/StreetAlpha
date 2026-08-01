@@ -1,6 +1,5 @@
-// Promotes what the collector has gathered into the bundled snapshot the app ships
-// with, so the demo shows real camera counts without the service running.
-//
+// Folds what the collector gathered into the bundled snapshot the app ships with,
+// so the demo shows real camera counts without the service running.
 //   npm run collect:snapshot
 import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { CAMERAS } from './cameras.mjs';
@@ -10,14 +9,22 @@ const LIVE_FRAMES = new URL('../public/camera-frames/', import.meta.url);
 const SNAP_FRAMES = new URL('../public/camera-snapshot/', import.meta.url);
 const OUT = new URL('../src/data/camera.json', import.meta.url);
 
-const MAX_SAMPLES_PER_CAMERA = 240;
+// Keep the bundle small: every camera's summary, but detail and stills only for the
+// busiest handful plus the pilot corridor.
+const DETAIL_CAMERAS = 24;
 
 const rollup = JSON.parse(await readFile(new URL('rollup.json', DATA), 'utf8'));
 await mkdir(SNAP_FRAMES, { recursive: true });
 
+const ranked = [...CAMERAS].sort((a, b) => {
+  if (a.priority !== b.priority) return a.priority ? -1 : 1;
+  return (rollup.cameras[b.id]?.stats?.max ?? 0) - (rollup.cameras[a.id]?.stats?.max ?? 0);
+});
+const featured = ranked.slice(0, DETAIL_CAMERAS);
+
 const frames = [];
-for (const cam of CAMERAS) {
-  // Prefer the busiest frame seen, since an empty night frame shows nothing useful.
+const detail = {};
+for (const cam of featured) {
   for (const kind of ['best', 'latest']) {
     try {
       const meta = JSON.parse(await readFile(new URL(`${cam.id}-${kind}.json`, LIVE_FRAMES), 'utf8'));
@@ -29,44 +36,44 @@ for (const cam of CAMERAS) {
       // No frame of that kind yet.
     }
   }
-}
-
-const observations = [];
-for (const cam of CAMERAS) {
-  const entry = rollup.cameras?.[cam.id];
-  for (const s of (entry?.samples ?? []).slice(-MAX_SAMPLES_PER_CAMERA)) {
-    observations.push({ camera: s.cam, at: s.t, people: s.n, meanScore: s.s });
+  try {
+    const d = JSON.parse(await readFile(new URL(`detail/${cam.id}.json`, DATA), 'utf8'));
+    detail[cam.id] = { samples: d.samples.slice(-120), hourly: d.hourly, stats: d.stats };
+  } catch {
+    // No detail yet.
   }
 }
-observations.sort((a, b) => (a.at < b.at ? -1 : 1));
+
+const times = Object.values(rollup.cameras)
+  .map((c) => c.stats)
+  .filter(Boolean);
 
 await writeFile(
   OUT,
-  JSON.stringify(
-    {
-      source: {
-        name: 'NYC DOT traffic cameras, pedestrians counted by StreetAlpha',
-        publisher: 'Camera stills from New York City Department of Transportation',
-        url: 'https://webcams.nyctmc.org/',
-        model: rollup.status?.model ?? 'Xenova/detr-resnet-50',
-        threshold: rollup.status?.threshold ?? 0.5,
-        intervalSeconds: rollup.status?.intervalSeconds ?? 60,
-        measures: 'Number of people visible in a single still frame.',
-        limits:
-          'Frames are 352x240. Distant and small pedestrians are missed, and darkness or rain lowers the count further, so each figure is a floor rather than a total. Nothing is identified or tracked between frames.',
-        capturedFrom: observations[0]?.at ?? null,
-        capturedTo: observations.at(-1)?.at ?? null,
-        retrieved: new Date().toISOString().slice(0, 10),
-      },
-      cameras: CAMERAS,
-      frames,
-      observations,
+  JSON.stringify({
+    source: {
+      name: 'NYC DOT traffic cameras, pedestrians counted by StreetAlpha',
+      publisher: 'Camera stills from New York City Department of Transportation',
+      url: 'https://webcams.nyctmc.org/',
+      model: rollup.status?.model ?? 'Xenova/detr-resnet-50',
+      threshold: rollup.status?.threshold ?? 0.5,
+      intervalSeconds: rollup.status?.intervalSeconds ?? 60,
+      sweepSeconds: rollup.status?.sweepSeconds ?? 600,
+      measures: 'Number of people visible in a single still frame.',
+      limits:
+        'Frames are 352x240. Distant and small pedestrians are missed, and darkness or rain lowers the count further, so each figure is a floor rather than a total. Nothing is identified or tracked between frames.',
+      capturedFrom: times.map((s) => s.from).sort()[0] ?? null,
+      capturedTo: times.map((s) => s.to).sort().at(-1) ?? null,
+      retrieved: new Date().toISOString().slice(0, 10),
     },
-    null,
-    0,
-  ),
+    frames,
+    summary: rollup.cameras,
+    detail,
+  }),
 );
 
+const kb = Math.round(JSON.stringify(rollup.cameras).length / 1024);
 console.log(
-  `snapshot written: ${frames.length} frames, ${observations.length} samples from ${observations[0]?.at ?? 'nothing'} to ${observations.at(-1)?.at ?? ''}`,
+  `snapshot: ${Object.keys(rollup.cameras).length} camera summaries (${kb}KB), ` +
+    `${frames.length} stills, ${Object.keys(detail).length} with detail`,
 );

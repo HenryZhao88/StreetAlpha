@@ -1,7 +1,7 @@
 import { listingsData, pedestrian, subway } from '../lib/data';
 import { shortDate } from '../lib/format';
 import { timeseries } from '../lib/timeseries';
-import { camera } from '../lib/camera';
+import { camera, cameras } from '../lib/camera';
 
 export function SourcesPanel({ onClose }: { onClose: () => void }) {
   return (
@@ -56,16 +56,19 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             Stills from{' '}
             <a href={camera.source.url} target="_blank" rel="noreferrer">
               public NYC DOT traffic cameras
-            </a>{' '}
-            on and beside the pilot corridor. StreetAlpha runs an object detection model,{' '}
-            {camera.source.model}, over each frame and records how many people it finds above a
-            confidence of {camera.source.threshold}. Nine cameras, one sample every{' '}
-            {camera.source.intervalSeconds} seconds while the collector runs.
+            </a>
+            , every one of the {cameras.length} online in Manhattan. StreetAlpha runs an object
+            detection model, {camera.source.model}, over each frame and records how many people it
+            finds above a confidence of {camera.source.threshold}. A long running collector sweeps the
+            whole island every {Math.round(camera.source.sweepSeconds / 60)} minutes and samples the
+            pilot corridor cameras every {camera.source.intervalSeconds} seconds, appending every
+            reading to a log on disk, so the record grows for as long as it is left running.
           </p>
           <p>
-            This is the only street-level pedestrian measure here that updates continuously, and you
-            can reproduce it live: open a camera and press the button to pull a fresh frame and count
-            it on the spot.
+            This is the only street-level pedestrian measure here that updates continuously, and the
+            only one that covers the whole borough rather than a handful of count sites. You can
+            reproduce it live: open any camera and press the button to pull a fresh frame and count it
+            on the spot.
           </p>
           <p className="muted">{camera.source.limits}</p>
           <p>
