@@ -19,5 +19,14 @@ try {
   console.log(`cycles: ${status.cycles}, camera failures: ${status.failures}`);
   console.log(`interval: ${status.intervalSeconds}s across ${status.cameras} cameras`);
 } catch {
-  console.log('collector has not written anything yet. Start it with: npm run collect:bg');
+  // No completed pass yet. The heartbeat still says whether it is working.
+  try {
+    const beat = JSON.parse(await readFile(new URL('heartbeat.json', DATA), 'utf8'));
+    const age = Math.round((Date.now() - new Date(beat.at).getTime()) / 1000);
+    console.log(`collector: running, no pass finished yet (heartbeat ${age}s ago)`);
+    console.log(`progress: ${beat.done} of ${beat.target} cameras${beat.sweeping ? ' on a full sweep' : ''}`);
+    if (typeof beat.counted === 'number') console.log(`people counted so far this pass: ${beat.counted}`);
+  } catch {
+    console.log('collector has not written anything yet. Start it with: npm run collect:bg');
+  }
 }

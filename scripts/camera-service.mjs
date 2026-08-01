@@ -154,6 +154,14 @@ async function keepFrames(cam, bytes, found, at) {
   }
 }
 
+let runningCount = 0;
+const pending = [];
+async function flushPending() {
+  if (!pending.length) return;
+  const chunk = pending.splice(0, pending.length);
+  await appendFile(LOG, chunk.map((x) => JSON.stringify(x)).join('\n') + '\n');
+}
+
 let beatState = null;
 async function beat(extra = {}) {
   if (!beatState) return;
@@ -255,7 +263,8 @@ async function main() {
     const fullSweep = passStart - lastSweep >= SWEEP_SECONDS * 1000;
     const targets = fullSweep ? CAMERAS : PRIORITY_CAMERAS;
 
-    beatState = { sweeping: fullSweep, target: targets.length, done: 0 };
+    runningCount = 0;
+    beatState = { sweeping: fullSweep, target: targets.length, done: 0, counted: 0 };
     await beat();
     try {
       let done = 0;
@@ -263,17 +272,20 @@ async function main() {
         const out = await sampleCamera(detector, cam, at);
         done += 1;
         beatState.done = done;
-        // Cheap enough to write every few cameras, and it keeps liveness honest
-        // during a sweep that takes minutes.
-        if (done % 10 === 0) await beat();
+        record(out);
+        if (out.n === null) failures += 1;
+        else runningCount += out.n;
+        pending.push(out);
+        // A sweep runs for half an hour, so land readings as they arrive rather than
+        // risking the lot on a crash at the end.
+        if (done % 10 === 0) {
+          beatState.counted = runningCount;
+          await beat();
+          await flushPending();
+        }
         return out;
       });
-      for (const s of batch) {
-        record(s);
-        if (s.n === null) failures += 1;
-      }
-      await appendFile(LOG, batch.map((s) => JSON.stringify(s)).join('\n') + '\n');
-
+      await flushPending();
       passes += 1;
       if (fullSweep) {
         sweeps += 1;
