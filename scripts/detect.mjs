@@ -7,7 +7,36 @@
 import { RawImage } from '@huggingface/transformers';
 
 export const MODEL = 'Xenova/detr-resnet-50';
-export const THRESHOLD = 0.3;
+export const THRESHOLD = Number(process.env.THRESHOLD ?? 0.7);
+
+// A dark, rainy frame makes the model confident about people that are not there: it
+// boxes parked cars, bollards and lens flare. Two cheap sanity checks throw most of
+// that out. A standing person seen from a traffic camera is taller than they are wide,
+// and they are neither a couple of pixels tall nor most of the frame.
+const MIN_ASPECT = 1.2;
+const MIN_HEIGHT = 5;
+const MAX_HEIGHT_FRACTION = 0.7;
+
+/** Mean brightness, 0 to 255. A dark frame is one the model should not be trusted on. */
+function meanBrightness(image) {
+  const d = image.data;
+  const step = image.channels * 7; // sample, no need to walk every pixel
+  let sum = 0;
+  let n = 0;
+  for (let i = 0; i + 2 < d.length; i += step) {
+    sum += (d[i] + d[i + 1] + d[i + 2]) / 3;
+    n += 1;
+  }
+  return n ? sum / n : 0;
+}
+
+const DARK_BELOW = 60;
+
+function plausiblePerson(box, frameHeight) {
+  const h = box.ymax - box.ymin;
+  const w = Math.max(1, box.xmax - box.xmin);
+  return h / w >= MIN_ASPECT && h >= MIN_HEIGHT && h <= frameHeight * MAX_HEIGHT_FRACTION;
+}
 const TILES = Number(process.env.TILES ?? 2);
 const OVERLAP = 0.2;
 const NMS_IOU = 0.55;
@@ -66,8 +95,17 @@ export async function countPeople(detector, bytes, { tile = true } = {}) {
   const image = await RawImage.fromBlob(new Blob([bytes], { type: 'image/jpeg' }));
   const whole = await people(detector, image);
   if (!tile) {
-    const merged = nms(whole);
-    return { boxes: merged, whole: merged.length, saturated: false, width: image.width, height: image.height };
+    const merged = nms(whole.filter((b) => plausiblePerson(b, image.height)));
+    const brightness = Math.round(meanBrightness(image));
+    return {
+      boxes: merged,
+      whole: merged.length,
+      saturated: false,
+      lowLight: brightness < DARK_BELOW,
+      brightness,
+      width: image.width,
+      height: image.height,
+    };
   }
 
   const all = [...whole];
@@ -84,9 +122,18 @@ export async function countPeople(detector, bytes, { tile = true } = {}) {
     }
   }
 
-  const boxes = nms(all);
-  const wholeCount = nms(whole).length;
+  const boxes = nms(all.filter((b) => plausiblePerson(b, image.height)));
+  const wholeCount = nms(whole.filter((b) => plausiblePerson(b, image.height))).length;
   // If looking closer keeps finding more people, we have not found them all.
   const saturated = boxes.length >= 20 && boxes.length > wholeCount * 1.25;
-  return { boxes, whole: wholeCount, saturated, width: image.width, height: image.height };
+  const brightness = Math.round(meanBrightness(image));
+  return {
+    boxes,
+    whole: wholeCount,
+    saturated,
+    lowLight: brightness < DARK_BELOW,
+    brightness,
+    width: image.width,
+    height: image.height,
+  };
 }

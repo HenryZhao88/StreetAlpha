@@ -91,6 +91,8 @@ export function detectApi() {
             people: found.boxes.length,
             whole: found.whole,
             saturated: found.saturated,
+            lowLight: found.lowLight,
+            brightness: found.brightness,
             model: MODEL,
             threshold: THRESHOLD,
             image: `data:image/jpeg;base64,${bytes.toString('base64')}`,

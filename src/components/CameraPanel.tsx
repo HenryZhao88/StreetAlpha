@@ -11,6 +11,7 @@ type LiveFrame = {
   people: number;
   whole: number;
   saturated: boolean;
+  lowLight: boolean;
   image: string;
   model: string;
   threshold: number;
@@ -85,6 +86,8 @@ export function CameraPanel({
         boxes: frame.boxes,
         people: frame.people,
         saturated: frame.saturated,
+        lowLight: frame.lowLight,
+        threshold: frame.threshold,
         at: frame.at,
         w: frame.width,
         h: frame.height,
@@ -95,6 +98,8 @@ export function CameraPanel({
           boxes: bundled.boxes,
           people: bundled.people,
           saturated: Boolean(bundled.saturated),
+          lowLight: Boolean(bundled.lowLight),
+          threshold: camera.source.threshold,
           at: bundled.at,
           w: 352,
           h: 240,
@@ -142,8 +147,16 @@ export function CameraPanel({
           <p className="calc-note">
             {frame ? 'Live frame' : 'Bundled frame'} from {shortDate(shown.at.slice(0, 10))} at{' '}
             {clockOf(shown.at)}. Each box is one person the model found above a confidence of{' '}
-            {camera.source.threshold}. Nothing else about the frame is kept.
+            {shown.threshold}, tall enough and narrow enough to be a standing person. Nothing else
+            about the frame is kept.
           </p>
+          {shown.lowLight && (
+            <p className="cam-warn">
+              This frame is dark. At night, in rain, headlights and wet road throw the model off, and
+              a count from a frame like this is worth much less than one taken in daylight. Treat it
+              as a rough floor.
+            </p>
+          )}
           {shown.saturated && (
             <p className="cam-warn">
               This frame is crowded enough that the count is a floor, not a total. Splitting the frame

@@ -87,9 +87,12 @@ Socrata APIs.
   number of people per frame is stored. No faces, identities, demographics, vehicles or
   plates, and no tracking between frames or cameras. Frames are 352x240, so distant
   pedestrians are missed and darkness or rain lowers the count: each figure is a floor,
-  not a total. Frames are sliced into overlapping tiles and upscaled before detection,
-  which finds substantially more of a crowd than one pass over the whole frame; where
-  that slicing keeps finding more, the reading is labelled "at least N".
+  not a total. Frames are sliced into overlapping tiles before detection, which finds
+  substantially more of a crowd than one pass over the whole frame; where that slicing
+  keeps finding more, the reading is labelled "at least N". Only detections above a
+  confidence of 0.7 that are taller than they are wide and a plausible size are counted,
+  because on a dark wet street the model will otherwise box parked cars and lens flare as
+  people. Frames too dark to trust are flagged in the app.
 - The cameras keep no archive, only a live snapshot, so camera history starts when the
   collector is switched on. Run `npm run collect` to gather more.
 - Weekly totals, footfall per $1,000 of rent, and rent per square foot are calculated

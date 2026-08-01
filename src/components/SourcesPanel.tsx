@@ -73,9 +73,17 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
           <p>
             A 352x240 frame puts someone down the block at a few pixels tall, and on a busy frame the
             detector runs out of object slots before it runs out of people. We slice each frame into
-            overlapping tiles and upscale them, which gives every tile its own budget and finds
-            noticeably more of a crowd. When that slicing keeps finding more people, the reading is
-            marked as a floor and shown as "at least N".
+            overlapping tiles so every tile gets its own budget, which finds noticeably more of a
+            crowd. When that slicing keeps finding more people, the reading is marked as a floor and
+            shown as "at least N".
+          </p>
+          <p>
+            The opposite failure is worse. On a dark, wet street the model will confidently box parked
+            cars, bollards and lens flare as people. We only count detections above a confidence of{' '}
+            {camera.source.threshold} that are taller than they are wide and a sensible size for a
+            person, and we mark frames that are simply too dark to trust. A count from a rainy night
+            is worth far less than one taken in daylight, and the app says so rather than quietly
+            reporting a crowd that was never there.
           </p>
           <p className="muted">{camera.source.limits}</p>
           <p>

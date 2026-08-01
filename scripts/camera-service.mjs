@@ -152,7 +152,14 @@ async function writeDetail() {
 async function keepFrames(cam, bytes, found, at) {
   const entry = state.get(cam.id);
   const boxes = found.boxes;
-  const meta = { camera: cam.id, at, people: boxes.length, saturated: found.saturated, boxes };
+  const meta = {
+    camera: cam.id,
+    at,
+    people: boxes.length,
+    saturated: found.saturated,
+    lowLight: found.lowLight,
+    boxes,
+  };
   await writeFile(new URL(`${cam.id}-latest.jpg`, FRAME_DIR), bytes);
   await writeFile(new URL(`${cam.id}-latest.json`, FRAME_DIR), JSON.stringify(meta));
   if (boxes.length > 0 && boxes.length >= entry.best) {
@@ -216,6 +223,7 @@ async function sampleCamera(detector, cam, at) {
       n: found.boxes.length,
       w: found.whole,
       sat: found.saturated ? 1 : 0,
+      dark: found.lowLight ? 1 : 0,
       s: found.boxes.length
         ? Number((found.boxes.reduce((a, b) => a + b.score, 0) / found.boxes.length).toFixed(3))
         : null,
