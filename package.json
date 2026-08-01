@@ -9,7 +9,11 @@
     "preview": "vite preview",
     "build:data": "node scripts/build-data.mjs && node scripts/build-timeseries.mjs",
     "test": "vitest run",
-    "collect": "node scripts/collect-camera.mjs"
+    "collect": "node scripts/camera-service.mjs",
+    "collect:bg": "node scripts/collect-bg.mjs",
+    "collect:stop": "kill \"$(cat data/service.pid)\" 2>/dev/null && rm -f data/service.pid && echo stopped || echo \"not running\"",
+    "collect:status": "node scripts/camera-status.mjs",
+    "collect:snapshot": "node scripts/camera-snapshot.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

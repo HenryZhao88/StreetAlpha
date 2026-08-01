@@ -68,3 +68,46 @@ export function cameraStats(id: string) {
 /** Cameras that sit on the block of a given DOT count location. */
 export const camerasForObservation = (obsId: string) =>
   cameras.filter((c) => c.observationId === obsId);
+
+export type LiveSample = { t: string; cam: string; n: number | null; s: number | null };
+
+export type LiveRollup = {
+  status: {
+    startedAt: string;
+    lastCycleAt: string;
+    cycles: number;
+    failures: number;
+    intervalSeconds: number;
+    model: string;
+    threshold: number;
+    cameras: number;
+    ageSeconds: number;
+    stale: boolean;
+  };
+  cameras: Record<
+    string,
+    {
+      samples: LiveSample[];
+      hourly: { hour: string; samples: number; mean: number; max: number }[];
+      stats: {
+        samples: number;
+        unavailable: number;
+        mean: number;
+        median: number;
+        max: number;
+        from: string;
+        to: string;
+      } | null;
+    }
+  >;
+};
+
+export async function fetchLiveRollup(): Promise<LiveRollup | null> {
+  try {
+    const res = await fetch('/api/camera-live', { cache: 'no-store' });
+    if (res.status !== 200) return null;
+    return (await res.json()) as LiveRollup;
+  } catch {
+    return null;
+  }
+}

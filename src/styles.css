@@ -1230,3 +1230,22 @@ td.win {
   font-size: 12px;
   margin: 8px 0 0;
 }
+
+.collector {
+  font-size: 12px;
+  border-radius: 5px;
+  padding: 7px 10px;
+  margin: 0 0 10px;
+}
+
+.collector.on {
+  background: var(--accent-soft);
+  border: 1px solid #cfe2dc;
+  color: #12594c;
+}
+
+.collector.off {
+  background: #f2f1ef;
+  border: 1px solid var(--line);
+  color: var(--ink-3);
+}

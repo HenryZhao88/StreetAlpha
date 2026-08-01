@@ -1,6 +1,7 @@
 // Vite dev middleware: fetches a live NYC DOT camera still, counts the people in it,
 // and returns the frame with boxes. Detection runs here so the browser does not have
 // to download a model, and because the camera host sends no CORS headers.
+import { readFile } from 'node:fs/promises';
 import { RawImage, pipeline, env } from '@huggingface/transformers';
 
 env.allowLocalModels = false;
@@ -15,6 +16,27 @@ export function detectApi() {
   return {
     name: 'streetalpha-detect-api',
     configureServer(server) {
+      // What the long running collector has gathered. Absent means it is not running,
+      // and the app falls back to the snapshot bundled at build time.
+      server.middlewares.use('/api/camera-live', async (_req, res) => {
+        try {
+          const raw = await readFile(new URL('../data/rollup.json', import.meta.url), 'utf8');
+          const body = JSON.parse(raw);
+          // The file outlives the process, so say how old it is rather than let the
+          // app present a stopped collector as live.
+          const age = Math.round((Date.now() - new Date(body.status.lastCycleAt).getTime()) / 1000);
+          body.status.ageSeconds = age;
+          body.status.stale = age > Math.max(180, body.status.intervalSeconds * 3);
+          res.statusCode = 200;
+          res.setHeader('content-type', 'application/json');
+          res.setHeader('cache-control', 'no-store');
+          res.end(JSON.stringify(body));
+        } catch {
+          res.statusCode = 204;
+          res.end();
+        }
+      });
+
       server.middlewares.use('/api/detect', async (req, res) => {
         const url = new URL(req.url ?? '/', 'http://localhost');
         const id = url.searchParams.get('camera');

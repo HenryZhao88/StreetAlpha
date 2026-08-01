@@ -15,8 +15,22 @@ Then open http://localhost:5173. All data is bundled, so the demo works offline 
 from the base map tiles. Click "Run the demo" for a worked example.
 
 `npm test` runs the calculation tests. `npm run build:data` refetches the public
-datasets. `npm run collect` samples the traffic cameras and counts pedestrians in each
-frame; the app also counts a live frame on demand from any camera panel.
+datasets.
+
+## The camera collector
+
+A long running service samples the traffic cameras and counts the people in each frame.
+
+    npm run collect:bg         start it in the background
+    npm run collect:status     is it alive, and how far behind
+    npm run collect:stop
+    npm run collect:snapshot   fold what it gathered into the bundled demo data
+
+It writes an append-only log to `data/samples.jsonl` and a rolled up
+`data/rollup.json`, both outside the repo. Restarting replays the log, so history
+survives. The app polls the rollup and falls back to the bundled snapshot when the
+collector is not running, saying which of the two it is showing. Any camera panel can
+also count a fresh frame on demand.
 
 ## Two ways to rank
 

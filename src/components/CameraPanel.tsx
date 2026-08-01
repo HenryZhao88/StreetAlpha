@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from 'react';
 import { Chart } from './Chart';
 import { num, shortDate } from '../lib/format';
 import { camera, cameraStats, frameFor, observationsFor } from '../lib/camera';
-import type { CameraMeta } from '../lib/camera';
+import type { CameraMeta, LiveRollup } from '../lib/camera';
 
-type Live = {
+type LiveFrame = {
   at: string;
   width: number;
   height: number;
@@ -18,20 +18,37 @@ type Live = {
 const clockOf = (iso: string) =>
   new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 
-export function CameraPanel({ cam, onBack }: { cam: CameraMeta; onBack: () => void }) {
-  const [live, setLive] = useState<Live | null>(null);
+export function CameraPanel({
+  cam,
+  collector,
+  onBack,
+}: {
+  cam: CameraMeta;
+  collector: LiveRollup | null;
+  onBack: () => void;
+}) {
+  const [frame, setFrame] = useState<LiveFrame | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const bundled = frameFor(cam.id);
-  const stats = useMemo(() => cameraStats(cam.id), [cam.id]);
+  const liveCam = collector?.cameras?.[cam.id] ?? null;
+
+  // The running collector wins when it is there; otherwise the bundled snapshot shows.
+  const stats = useMemo(
+    () => (liveCam?.stats ? { ...liveCam.stats, missed: liveCam.stats.unavailable } : cameraStats(cam.id)),
+    [cam.id, liveCam],
+  );
   const series = useMemo(
-    () => observationsFor(cam.id).map((o) => ({ label: clockOf(o.at), value: o.people })),
-    [cam.id],
+    () =>
+      liveCam
+        ? liveCam.samples.map((s) => ({ label: clockOf(s.t), value: s.n }))
+        : observationsFor(cam.id).map((o) => ({ label: clockOf(o.at), value: o.people })),
+    [cam.id, liveCam],
   );
 
   useEffect(() => {
-    setLive(null);
+    setFrame(null);
     setError(null);
   }, [cam.id]);
 
@@ -42,7 +59,7 @@ export function CameraPanel({ cam, onBack }: { cam: CameraMeta; onBack: () => vo
       const res = await fetch(`/api/detect?camera=${encodeURIComponent(cam.id)}`);
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? `request failed with ${res.status}`);
-      setLive(body as Live);
+      setFrame(body as LiveFrame);
     } catch (err) {
       setError(
         `Live detection is not available: ${(err as Error).message}. The frame below is the one bundled with the app.`,
@@ -52,8 +69,8 @@ export function CameraPanel({ cam, onBack }: { cam: CameraMeta; onBack: () => vo
     }
   };
 
-  const shown = live
-    ? { src: live.image, boxes: live.boxes, people: live.people, at: live.at, w: live.width, h: live.height }
+  const shown = frame
+    ? { src: frame.image, boxes: frame.boxes, people: frame.people, at: frame.at, w: frame.width, h: frame.height }
     : bundled
       ? {
           src: `/${bundled.file}`,
@@ -80,7 +97,7 @@ export function CameraPanel({ cam, onBack }: { cam: CameraMeta; onBack: () => vo
         <button className="btn" onClick={refresh} disabled={busy}>
           {busy ? 'Counting...' : 'Grab a live frame and count'}
         </button>
-        {live && <span className="muted">Counted just now at {clockOf(live.at)}</span>}
+        {frame && <span className="muted">Counted just now at {clockOf(frame.at)}</span>}
       </div>
       {error && <p className="cam-warn">{error}</p>}
 
@@ -102,7 +119,7 @@ export function CameraPanel({ cam, onBack }: { cam: CameraMeta; onBack: () => vo
             <span className="cam-count">{shown.people} people</span>
           </div>
           <p className="calc-note">
-            {live ? 'Live frame' : 'Bundled frame'} from {shortDate(shown.at.slice(0, 10))} at{' '}
+            {frame ? 'Live frame' : 'Bundled frame'} from {shortDate(shown.at.slice(0, 10))} at{' '}
             {clockOf(shown.at)}. Each box is one person the model found above a confidence of{' '}
             {camera.source.threshold}. Nothing else about the frame is kept.
           </p>
@@ -112,11 +129,19 @@ export function CameraPanel({ cam, onBack }: { cam: CameraMeta; onBack: () => vo
       )}
 
       <h3 className="section-title">People per frame, sampled</h3>
+      <p className={collector && !collector.status.stale ? 'collector on' : 'collector off'}>
+        {!collector
+          ? 'Collector has never run here, so this is the snapshot bundled with the app. Start it with npm run collect:bg.'
+          : collector.status.stale
+            ? `Collector is stopped. These are its last samples, ending ${clockOf(collector.status.lastCycleAt)}. Restart it with npm run collect:bg.`
+            : `Collector running. ${collector.status.cycles} cycles, last sample ${collector.status.ageSeconds}s ago, one every ${collector.status.intervalSeconds}s.`}
+      </p>
       {series.length > 1 ? (
         <>
           <Chart data={series} kind="line" height={170} />
           <p className="calc-note">
-            One sample every {camera.source.intervalSeconds} seconds while the collector was running.
+            One sample every {collector?.status.intervalSeconds ?? camera.source.intervalSeconds} seconds
+            while the collector was running.
           </p>
         </>
       ) : (

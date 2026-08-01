@@ -8,6 +8,7 @@ import { SourcesPanel } from './components/SourcesPanel';
 import { ObservationPanel, StationPanel } from './components/LocationPanel';
 import { CameraPanel } from './components/CameraPanel';
 import { cameraById, cameras } from './lib/camera';
+import { useLiveCamera } from './lib/useLiveCamera';
 import { SearchBox, type Hit } from './components/SearchBox';
 import { stationById, stationSites } from './lib/timeseries';
 import {
@@ -63,6 +64,7 @@ export default function App() {
   const [stationId, setStationId] = useState<string | null>(null);
   const [cameraId, setCameraId] = useState<string | null>(null);
   const [showCameras, setShowCameras] = useState(true);
+  const liveCamera = useLiveCamera();
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; token: number } | null>(null);
   const [nearNote, setNearNote] = useState<string | null>(null);
 
@@ -280,7 +282,7 @@ export default function App() {
           {cameraId && cameraById.get(cameraId) ? (
             <div className="scroll">
               {nearNote && <p className="near-note">{nearNote}</p>}
-              <CameraPanel cam={cameraById.get(cameraId)!} onBack={() => setCameraId(null)} />
+              <CameraPanel cam={cameraById.get(cameraId)!} collector={liveCamera} onBack={() => setCameraId(null)} />
             </div>
           ) : stationId && stationById.get(stationId) ? (
             <div className="scroll">
