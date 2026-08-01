@@ -34,19 +34,9 @@ export function Sidebar(props: Props) {
   return (
     <div>
       <div className="group">
-        <h3>Ranking</h3>
-        <div className="segmented">
-          {MODES.map((m) => (
-            <button key={m.id} className={mode === m.id ? 'active' : ''} onClick={() => onMode(m.id)}>
-              {m.label}
-            </button>
-          ))}
-        </div>
-        <p className="profile-note">{MODES.find((m) => m.id === mode)?.question}</p>
-      </div>
-
-      <div className="group">
-        <h3>Business type</h3>
+        <h3>
+          <span className="step">1</span> What are you opening?
+        </h3>
         <select value={profileId} onChange={(e) => onProfile(e.target.value)}>
           {PROFILES.map((p) => (
             <option key={p.id} value={p.id}>
@@ -57,57 +47,10 @@ export function Sidebar(props: Props) {
         {profile && <p className="profile-note">{profile.note}</p>}
       </div>
 
-      {mode === 'weekly' ? (
-        <div className="group">
-          <h3>Hours that matter to you</h3>
-          {WINDOWS.map((w) => (
-            <div key={w.id} className={`window-row${enabled[w.id] ? '' : ' off'}`}>
-              <div className="window-head">
-                <input
-                  id={`win-${w.id}`}
-                  type="checkbox"
-                  checked={enabled[w.id]}
-                  onChange={(e) => onEnabled(w.id, e.target.checked)}
-                />
-                <label htmlFor={`win-${w.id}`}>
-                  {w.label}
-                  <span className="clock">
-                    {w.clock}, {w.days}
-                  </span>
-                </label>
-              </div>
-              <div className="weight-row">
-                <span>Weight</span>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.1}
-                  value={weights[w.id]}
-                  disabled={!enabled[w.id]}
-                  onChange={(e) => onWeight(w.id, Number(e.target.value))}
-                />
-                <span className="mono">{weights[w.id].toFixed(1)}</span>
-              </div>
-            </div>
-          ))}
-          <p className="profile-note">
-            Counts are multiplied by the days each window happens in a week: five weekday mornings,
-            five weekday evenings, one Saturday.
-          </p>
-        </div>
-      ) : (
-        <FitWeightEditor
-          key={profileId}
-          fitWeights={props.fitWeights}
-          onFitWeights={props.onFitWeights}
-          profileLabel={profile?.label ?? 'this business'}
-          onResetWeights={() => profile && props.onFitWeights({ ...profile.fitWeights })}
-        />
-      )}
-
       <div className="group">
-        <h3>Budget and space</h3>
+        <h3>
+          <span className="step">2</span> What can you afford?
+        </h3>
         <div className="field">
           <label htmlFor="maxrent">Most you would pay per month</label>
           <input
@@ -155,7 +98,75 @@ export function Sidebar(props: Props) {
       </div>
 
       <div className="group">
-        <h3>Map layers</h3>
+        <h3>
+          <span className="step">3</span> How should we rank them?
+        </h3>
+        <div className="segmented">
+          {MODES.map((m) => (
+            <button key={m.id} className={mode === m.id ? 'active' : ''} onClick={() => onMode(m.id)}>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="profile-note">{MODES.find((m) => m.id === mode)?.question}</p>
+      </div>
+
+      {mode === 'weekly' ? (
+        <details className="group advanced">
+          <summary>
+            Fine-tune the hours that count
+            <span className="summary-state mono">
+              {WINDOWS.map((w) => (enabled[w.id] ? weights[w.id].toFixed(1) : 'off')).join(' / ')}
+            </span>
+          </summary>
+          {WINDOWS.map((w) => (
+            <div key={w.id} className={`window-row${enabled[w.id] ? '' : ' off'}`}>
+              <div className="window-head">
+                <input
+                  id={`win-${w.id}`}
+                  type="checkbox"
+                  checked={enabled[w.id]}
+                  onChange={(e) => onEnabled(w.id, e.target.checked)}
+                />
+                <label htmlFor={`win-${w.id}`}>
+                  {w.label}
+                  <span className="clock">
+                    {w.clock}, {w.days}
+                  </span>
+                </label>
+              </div>
+              <div className="weight-row">
+                <span>Weight</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.1}
+                  value={weights[w.id]}
+                  disabled={!enabled[w.id]}
+                  onChange={(e) => onWeight(w.id, Number(e.target.value))}
+                />
+                <span className="mono">{weights[w.id].toFixed(1)}</span>
+              </div>
+            </div>
+          ))}
+          <p className="profile-note">
+            Counts are multiplied by the days each window happens in a week: five weekday mornings,
+            five weekday evenings, one Saturday.
+          </p>
+        </details>
+      ) : (
+        <FitWeightEditor
+          key={profileId}
+          fitWeights={props.fitWeights}
+          onFitWeights={props.onFitWeights}
+          profileLabel={profile?.label ?? 'this business'}
+          onResetWeights={() => profile && props.onFitWeights({ ...profile.fitWeights })}
+        />
+      )}
+
+      <details className="group advanced">
+        <summary>Map layers</summary>
         <label className="toggle">
           <input type="checkbox" checked={props.showCameras} onChange={(e) => props.onCameras(e.target.checked)} />
           Traffic cameras
@@ -172,7 +183,7 @@ export function Sidebar(props: Props) {
           Storefront data covers the pilot corridor only. The citywide layer shows where else NYC DOT
           counts pedestrians, with no storefront data attached.
         </p>
-      </div>
+      </details>
 
       <div className="group">
         <button className="linkbtn" onClick={props.onReset}>
@@ -221,8 +232,13 @@ function FitWeightEditor({
   };
 
   return (
-    <div className="group">
-      <h3>Share of the day that matters</h3>
+    <details className="group advanced" open={!valid}>
+      <summary>
+        Fine-tune the hours that count
+        <span className="summary-state mono">
+          {WINDOWS.map((w) => `${fitWeights[w.id]}%`).join(' / ')}
+        </span>
+      </summary>
       {WINDOWS.map((w) => (
         <div className="fit-row" key={w.id}>
           <label htmlFor={`fit-${w.id}`}>
@@ -259,7 +275,7 @@ function FitWeightEditor({
         Each count is turned into people per hour first, so a two hour window and a three hour window
         can be compared. The shares say how much each hour matters to you.
       </p>
-    </div>
+    </details>
   );
 }
 

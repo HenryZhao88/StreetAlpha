@@ -42,6 +42,34 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
       <p className="sub">
         Unit {listing.id}, {listing.side}. {listing.status}.
       </p>
+      <div className="verdict">
+        <div>
+          <span className="k">{labels.per1000Short}</span>
+          <span className={`v${perThousand === null ? ' none' : ''}`}>
+            {perThousand === null ? 'No data' : num(perThousand)}
+          </span>
+        </div>
+        <div>
+          <span className="k">{labels.primaryShort}</span>
+          <span className={`v${primary === null ? ' none' : ''}`}>
+            {primary === null ? 'No data' : num(primary)}
+          </span>
+        </div>
+        <div>
+          <span className="k">Monthly rent</span>
+          <span className={`v${metrics.monthlyRent === null ? ' none' : ''}`}>
+            {metrics.monthlyRent === null ? 'No data' : money(metrics.monthlyRent)}
+          </span>
+        </div>
+      </div>
+      <p className="verdict-note">
+        {perThousand === null
+          ? 'Without a rent we cannot work out what the traffic costs, so this one is shown for its traffic only.'
+          : mode === 'weekly'
+            ? `${num(perThousand)} people walk past for every $1,000 of rent you pay a month.`
+            : `${num(perThousand)} weighted people an hour for every $1,000 of rent you pay a month.`}
+      </p>
+
       <div style={{ display: 'flex', gap: 8, marginBottom: 4 }}>
         <button className="btn" onClick={onCompare}>
           {inCompare ? 'Remove from comparison' : 'Add to comparison'}
@@ -49,7 +77,8 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
       </div>
       {listing.note && <p className="muted" style={{ marginTop: 10 }}>{listing.note}</p>}
 
-      <h3 className="section-title">The storefront</h3>
+      <details className="block">
+        <summary>The storefront, in full</summary>
       <dl className="kv">
         <dt>Address</dt>
         <dd className="text">
@@ -113,6 +142,7 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
           )}
         </div>
       )}
+      </details>
 
       <h3 className="section-title">Pedestrian traffic</h3>
       {obs ? (
@@ -261,7 +291,8 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
         <p className="none">No pedestrian count location is matched to this storefront.</p>
       )}
 
-      <h3 className="section-title">Nearby subway</h3>
+      <details className="block">
+        <summary>Nearby subway</summary>
       <dl className="kv">
         {stations.map((s) => (
           <div key={s.id} style={{ display: 'contents' }}>
@@ -275,9 +306,12 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
       <p className="calc-note">
         Straight-line distance from MTA station coordinates, not walking directions.
       </p>
+      </details>
 
-      <h3 className="section-title">Listing source</h3>
-      <p className="muted">{listingsData.source.notice}</p>
+      <details className="block">
+        <summary>Where these numbers come from</summary>
+        <p className="muted">{listingsData.source.notice}</p>
+      </details>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { NO_DATA, money, num } from '../lib/format';
+import { PROFILES } from '../lib/profiles';
 import { MODE_LABELS, primaryPer1000, primaryValue } from '../lib/metrics';
 import { MISSING_COLOR, RAMP } from '../lib/scale';
 import type { RankMode } from '../lib/metrics';
@@ -13,10 +14,14 @@ type Props = {
   selectedId: string | null;
   onSelect: (id: string) => void;
   mode: RankMode;
+  profileId: string;
 };
 
-export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect, mode }: Props) {
+export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect, mode, profileId }: Props) {
   const labels = MODE_LABELS[mode];
+  const business = PROFILES.find((p) => p.id === profileId)?.label.toLowerCase() ?? 'this business';
+  // The one sentence a first time visitor needs: who wins, and by what measure.
+  const best = rows.find((r) => primaryPer1000(r.metrics, mode) !== null) ?? null;
   const finite = rows.map((r) => primaryPer1000(r.metrics, mode)).filter((v): v is number => v !== null);
   const max = finite.length ? Math.max(...finite) : 0;
 
@@ -35,6 +40,20 @@ export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect, m
         </select>
       </div>
       <div className="scroll">
+        {best && (
+          <button className="answer" onClick={() => onSelect(best.listing.id)}>
+            <span className="answer-label">Best value for a {business}</span>
+            <b>{best.listing.blockfront}</b>
+            <span className="answer-why">
+              {num(primaryPer1000(best.metrics, mode))}{' '}
+              {mode === 'weekly'
+                ? 'people a week for every $1,000 of rent'
+                : 'weighted people an hour for every $1,000 of rent'}
+              {best.metrics.monthlyRent !== null && `, at ${money(best.metrics.monthlyRent)} a month`}.
+            </span>
+            <span className="answer-more">See the numbers</span>
+          </button>
+        )}
         {rows.length === 0 && (
           <p style={{ padding: '18px 14px' }} className="muted">
             No storefronts match these filters. Try raising the rent limit or lowering the space

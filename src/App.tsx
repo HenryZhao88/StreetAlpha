@@ -5,6 +5,7 @@ import { MapView } from './components/MapView';
 import { ResultsList } from './components/ResultsList';
 import { Sidebar } from './components/Sidebar';
 import { SourcesPanel } from './components/SourcesPanel';
+import { Welcome } from './components/Welcome';
 import { ObservationPanel, StationPanel } from './components/LocationPanel';
 import { CameraPanel } from './components/CameraPanel';
 import { camera as cameraSnapshot, cameraById, cameras } from './lib/camera';
@@ -55,6 +56,13 @@ export default function App() {
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [showCompare, setShowCompare] = useState(false);
   const [showSources, setShowSources] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(() => {
+    try {
+      return localStorage.getItem('streetalpha.seenWelcome') !== 'yes';
+    } catch {
+      return true;
+    }
+  });
   const [showCitywide, setShowCitywide] = useState(false);
   const [showTransit, setShowTransit] = useState(true);
   const [userRents, setUserRents] = useState<Record<string, UserRent>>(() => loadUserRents());
@@ -184,6 +192,15 @@ export default function App() {
   const toggleCompare = (id: string) =>
     setCompareIds((ids) => (ids.includes(id) ? ids.filter((x) => x !== id) : ids.length >= 4 ? ids : [...ids, id]));
 
+  const dismissWelcome = () => {
+    setShowWelcome(false);
+    try {
+      localStorage.setItem('streetalpha.seenWelcome', 'yes');
+    } catch {
+      // Private windows just see it again next time.
+    }
+  };
+
   const runDemo = () => {
     chooseProfile(DEMO.profileId);
     setMode(DEMO.mode);
@@ -194,6 +211,7 @@ export default function App() {
     setSelectedId(DEMO.compare[0]);
     setShowCompare(true);
     setFitToken((t) => t + 1);
+    dismissWelcome();
   };
 
   return (
@@ -201,9 +219,12 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <b>StreetAlpha</b>
-          <span>{PILOT_NAME}</span>
+          <span>Foot traffic per dollar of rent, {PILOT_NAME}</span>
         </div>
         <div className="spacer" />
+        <button className="linkbtn" onClick={() => setShowWelcome(true)}>
+          How this works
+        </button>
         <button className="linkbtn" onClick={runDemo}>
           Run the demo
         </button>
@@ -336,6 +357,7 @@ export default function App() {
               selectedId={selectedId}
               onSelect={onSelect}
               mode={mode}
+              profileId={profileId}
             />
           )}
           <div className="tray">
@@ -366,6 +388,7 @@ export default function App() {
         />
       )}
       {showSources && <SourcesPanel onClose={() => setShowSources(false)} />}
+      {showWelcome && <Welcome onDemo={runDemo} onClose={dismissWelcome} />}
     </div>
   );
 }
