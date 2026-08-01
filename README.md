@@ -19,8 +19,8 @@ datasets.
 
 ## The camera collector
 
-A long running service sweeps all 377 Manhattan traffic cameras and counts the people in
-each frame, about 0.3 seconds a camera, so a full sweep takes roughly two minutes and
+A long running service sweeps all 377 Manhattan traffic cameras and counts the people at
+each junction, about 0.3 seconds a camera, so a full sweep takes roughly two minutes and
 runs every ten. The nine pilot corridor cameras are sampled every minute on top.
 
 Frames are fed to the model at their native 352x240 rather than upscaled to the
@@ -82,7 +82,12 @@ Socrata APIs.
   pedestrian counters sit on park paths, average a few hundred people a day, and publish
   unvalidated data with months that read a hundred times their own median, so they are
   not used.
-- Camera counts are measured by this app: an object detection model over stills from
+- Camera counts measure an intersection, not a blockfront. These cameras sit at junctions
+  and point at the roadway, so they see people crossing, waiting at the kerb and turning
+  the corner: a larger and different quantity from the people passing a shop mid-block.
+  Camera figures are reported per junction and are not used in the storefront comparison,
+  which rests on DOT's mid-block screenlines.
+- The counts are measured by this app: an object detection model over stills from
   every public NYC DOT traffic camera online in Manhattan, 377 of them. Only the
   number of people per frame is stored. No faces, identities, demographics, vehicles or
   plates, and no tracking between frames or cameras. Frames are 352x240, so distant
@@ -97,9 +102,10 @@ Socrata APIs.
 - On the corridor cameras, people are followed through a burst of a dozen frames taken
   two seconds apart and counted once each, the way agencies do it. Anything that never
   moves across the burst is set aside as a fixed object. The result is a flow in people
-  per minute. On a Saturday afternoon the two cameras nearest DOT's Fifth Avenue
-  screenline read 83 and 69 a minute against DOT's 91, though the two measure slightly
-  different things.
+  per minute through that junction. On a Saturday afternoon the two cameras nearest DOT's
+  Fifth Avenue screenline read 83 and 69 a minute against DOT's 91, which is the right
+  order of magnitude but not a validation: DOT counts one pavement mid-block and the
+  camera sees the whole junction.
 - Elsewhere in Manhattan counts are still per frame, which cannot tell one person from
   several boxes; published accuracy for that is roughly 30 to 90 percent and worst in
   crowds. Read those as an index of how busy a place is, not a census. Only detections above a

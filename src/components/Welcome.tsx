@@ -41,8 +41,9 @@ export function Welcome({ onDemo, onClose }: { onDemo: () => void; onClose: () =
               </li>
               <li>Hourly subway ridership on the same blocks, from the MTA</li>
               <li>
-                People counted in live frames from {cameras.length} Manhattan traffic cameras, by this
-                app
+                People counted at {cameras.length} Manhattan traffic cameras, by this app. These
+                measure the junction they sit on, not a blockfront, so they sit beside the storefront
+                comparison rather than inside it
               </li>
               <li>
                 {listingsData.listings.length} demo storefronts, with rents that are invented and

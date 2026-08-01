@@ -33,7 +33,7 @@ const INDEX: Hit[] = [
     kind: 'camera' as const,
     id: c.id,
     title: c.name,
-    detail: 'Traffic camera, people counted per frame',
+    detail: 'Traffic camera, people counted at this junction',
     lat: c.lat,
     lon: c.lon,
   })),

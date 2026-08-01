@@ -132,9 +132,9 @@ export function CameraPanel({
       </button>
       <h2>{cam.name}</h2>
       <p className="sub">
-        NYC DOT traffic camera. People counted in the frame by StreetAlpha.
+        NYC DOT traffic camera. Counts activity at this junction, not along a block.
       </p>
-      <span className="chip calc">Camera-derived, counted by a model</span>
+      <span className="chip calc">Junction activity, counted by a model</span>
       {judgement && judgement.agreement !== null && judgement.agreement < 0.3 && (
         <p className="cam-warn" style={{ marginTop: 12 }}>
           This camera does not appear to be counting pedestrians. Its readings do not follow the daily
@@ -225,7 +225,7 @@ export function CameraPanel({
 
       {flow && (
         <>
-          <h3 className="section-title">People walking past</h3>
+          <h3 className="section-title">People through this junction</h3>
           <div className="verdict">
             <div>
               <span className="k">Per minute</span>
@@ -256,12 +256,11 @@ export function CameraPanel({
             const dotPerMinute = counted / (sat.hours * 60);
             return (
               <p className="calc-note">
-                For comparison, NYC DOT counted {num(counted)} people on {obs.street} between{' '}
-                {obs.fromStreet} and {obs.toStreet} during {sat.clock.toLowerCase()} on a Saturday,
-                which is {dotPerMinute.toFixed(0)} a minute. Their count is one screenline on one
-                pavement mid-block; this camera sees a whole junction, so it should read higher, and a
-                camera set back from their line should read lower. The two are measuring different
-                things on the same street rather than checking each other.
+                Nearby, NYC DOT counted {num(counted)} people on {obs.street} between{' '}
+                {obs.fromStreet} and {obs.toStreet} across {sat.clock.toLowerCase()} on a Saturday,
+                or {dotPerMinute.toFixed(0)} a minute. That is one screenline on one pavement
+                mid-block; this is a whole junction. The two are not comparable and the storefront
+                figures use theirs.
               </p>
             );
           })()}

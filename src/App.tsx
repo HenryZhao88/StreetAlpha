@@ -233,15 +233,6 @@ export default function App() {
         </button>
       </header>
 
-      <div className="notice">
-        <b>Pedestrian counts are real.</b>
-        <span>
-          Sidewalk counts from NYC DOT, hourly riders from the MTA, and live camera counts this app
-          measures itself. The storefronts and rents are synthetic demo data, invented to show the
-          workflow. No rent here is a real quote.
-        </span>
-      </div>
-
       <div className="mobile-tabs">
         {(['filters', 'map', 'list'] as const).map((v) => (
           <button key={v} className={mobileView === v ? 'active' : ''} onClick={() => setMobileView(v)}>
@@ -425,8 +416,8 @@ function Legend({ mode }: { mode: RankMode }) {
         <span>busier</span>
       </div>
       <div className="legend-item muted" style={{ marginTop: 6 }}>
-        {cameras.length} Manhattan traffic cameras. {WINDOWS.length} counted sidewalk windows:{' '}
-        {WINDOWS.map((w) => w.clock).join(', ')}.
+        {cameras.length} Manhattan traffic cameras, each counting its own junction. {WINDOWS.length}{' '}
+        counted sidewalk windows: {WINDOWS.map((w) => w.clock).join(', ')}.
       </div>
     </div>
   );

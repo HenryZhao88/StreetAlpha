@@ -180,8 +180,9 @@ export function Sidebar(props: Props) {
           Other DOT count locations citywide
         </label>
         <p className="profile-note">
-          Storefront data covers the pilot corridor only. The citywide layer shows where else NYC DOT
-          counts pedestrians, with no storefront data attached.
+          Storefront data covers the pilot corridor only. Cameras cover Manhattan but measure
+          junctions, not blockfronts, so they are not part of the storefront comparison. The citywide
+          layer shows where else NYC DOT counts pedestrians, with no storefront data attached.
         </p>
       </details>
 
