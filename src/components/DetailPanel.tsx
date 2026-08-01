@@ -40,7 +40,8 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
       </button>
       <h2>{listing.blockfront}</h2>
       <p className="sub">
-        Unit {listing.id}, {listing.side}. {listing.status}.
+        {listing.storefronts} registered storefront{listing.storefronts === 1 ? '' : 's'}.{' '}
+        {listing.status}.
       </p>
       <div className="verdict">
         <div>
@@ -75,25 +76,28 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
           {inCompare ? 'Remove from comparison' : 'Add to comparison'}
         </button>
       </div>
-      {listing.note && <p className="muted" style={{ marginTop: 10 }}>{listing.note}</p>}
-
       <details className="block">
         <summary>The storefront, in full</summary>
       <dl className="kv">
-        <dt>Address</dt>
-        <dd className="text">
-          {listing.blockfront}, {listing.side}
+        <dt>Blockfront</dt>
+        <dd className="text">{listing.blockfront}</dd>
+        <dt>Census tract</dt>
+        <dd>{listing.tractsSpanned.join(', ')}</dd>
+        <dt>Registered storefronts</dt>
+        <dd>
+          {listing.storefronts}
+          {listing.vacantStorefronts === null
+            ? ''
+            : `, ${listing.vacantStorefronts} reported vacant`}
         </dd>
-        <dt>Unit</dt>
-        <dd>{listing.id}</dd>
-        <dt>Status</dt>
-        <dd className="text">{listing.status}</dd>
-        <dt>Monthly asking rent</dt>
+        <dt>Addresses here</dt>
+        <dd className="text">{listing.addresses.join(', ')}</dd>
+        <dt>Monthly rent</dt>
         <dd>
           <Value>{metrics.monthlyRent === null ? null : money(metrics.monthlyRent)}</Value>{' '}
           {listing.rent && (
-            <span className={`chip ${listing.rent.provenance}`}>
-              {listing.rent.provenance === 'user' ? 'You entered this' : 'Demo data'}
+            <span className={`chip ${listing.rent.provenance === 'user' ? 'user' : 'calc'}`}>
+              {listing.rent.provenance === 'user' ? 'You entered this' : 'Census tract median'}
             </span>
           )}
         </dd>
@@ -101,13 +105,15 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
         <dd>
           <Value>{listing.squareFeet === null ? null : sqft(listing.squareFeet)}</Value>
         </dd>
+        {listing.squareFeetBasis && (
+          <>
+            <dt>Size basis</dt>
+            <dd className="text">{listing.squareFeetBasis}</dd>
+          </>
+        )}
         <dt>Annual rent per sq ft</dt>
         <dd>
           <Value>{metrics.annualPsf === null ? null : `${money(metrics.annualPsf)} per sq ft`}</Value>
-        </dd>
-        <dt>Listing date</dt>
-        <dd>
-          <Value>{listing.listedOn === null ? null : shortDate(listing.listedOn)}</Value>
         </dd>
         <dt>Rent source</dt>
         <dd className="text">
@@ -116,7 +122,7 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
           ) : listing.rent.provenance === 'user' ? (
             'Entered by you in this browser'
           ) : (
-            'StreetAlpha bundled demo listing, synthetic'
+            `${listing.rent.basis}, census tract ${listing.tract}, ${listingsData.source.reportingYear} filings`
           )}
         </dd>
       </dl>
@@ -310,7 +316,7 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
 
       <details className="block">
         <summary>Where these numbers come from</summary>
-        <p className="muted">{listingsData.source.notice}</p>
+        <p className="muted">{listingsData.source.measure}</p>
       </details>
     </div>
   );

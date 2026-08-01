@@ -1,8 +1,9 @@
 import countersRaw from '../data/counters.json';
 import listingsRaw from '../data/listings.json';
+import rentsRaw from '../data/rents.json';
 import pedestrianRaw from '../data/pedestrian.json';
 import subwayRaw from '../data/subway.json';
-import type { CounterSite, Listing, Observation } from './types';
+import type { CounterSite, Listing, Observation, TractRent } from './types';
 
 export const pedestrian = pedestrianRaw as unknown as {
   source: {
@@ -17,10 +18,29 @@ export const pedestrian = pedestrianRaw as unknown as {
   locations: Observation[];
 };
 
+export type RentSource = {
+  name: string;
+  publisher: string;
+  url: string;
+  statsUrl: string;
+  datasets: string[];
+  law: string;
+  reportingYear: string;
+  retrieved: string;
+  measure: string;
+};
+
 export const listingsData = listingsRaw as unknown as {
-  source: { name: string; provenance: string; notice: string; retrieved: string };
+  source: RentSource;
   listings: Listing[];
 };
+
+export const rentsData = rentsRaw as unknown as {
+  source: RentSource;
+  tracts: Record<string, TractRent>;
+};
+
+export const tractRent = (tract: string): TractRent | null => rentsData.tracts[tract] ?? null;
 
 export const counters = countersRaw as unknown as {
   source: { name: string; publisher: string; url: string; window: string; granularity: string; retrieved: string };
@@ -82,6 +102,7 @@ export function applyUserRents(rents: Record<string, UserRent>): Listing[] {
     return {
       ...l,
       squareFeet: entry.squareFeet ?? l.squareFeet,
+      squareFeetBasis: entry.squareFeet === null ? l.squareFeetBasis : 'Size you entered',
       rent:
         entry.monthly === null
           ? l.rent

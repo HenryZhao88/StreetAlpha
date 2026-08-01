@@ -1,372 +1,308 @@
 {
- "source": {
-  "name": "StreetAlpha bundled demo listings",
-  "provenance": "synthetic",
-  "notice": "Synthetic demo data. These are not real listings and the rents are not real quotes. Blockfronts are real; unit numbers, sizes, and rents are invented for the demo.",
-  "retrieved": "2026-07-31"
- },
- "listings": [
-  {
-   "id": "2A-01",
-   "observationId": "60",
-   "blockfront": "Second Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.75483,
-   "lon": -73.968133,
-   "status": "Available",
-   "squareFeet": 1150,
-   "rent": {
-    "monthly": 13900,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-18",
-   "note": "Ground floor, 18 ft frontage. Previously a dry cleaner."
+  "source": {
+    "name": "Storefront Registrations, NYC Department of Finance",
+    "publisher": "City of New York, Department of Finance",
+    "url": "https://data.cityofnewyork.us/City-Government/Storefronts-Reported-Vacant-or-Not/92iy-9c3n",
+    "statsUrl": "https://data.cityofnewyork.us/City-Government/Storefront-Registration-Class-2-and-4-Statistics/dxru-eun8",
+    "datasets": [
+      "92iy-9c3n storefront locations",
+      "dxru-eun8 rent and floor area by census tract"
+    ],
+    "law": "Filed by owners under Local Law 157 of 2019",
+    "reportingYear": "2024",
+    "retrieved": "2026-08-01",
+    "measure": "Rent is the median rent per square foot per month actually paid by storefront tenants in that census tract, as filed with the Department of Finance. It is a measured figure for a few blocks, not a quote for one unit.",
+    "provenance": "measured"
   },
-  {
-   "id": "2A-02",
-   "observationId": "60",
-   "blockfront": "Second Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.75546,
-   "lon": -73.968453,
-   "status": "Available",
-   "squareFeet": 2400,
-   "rent": {
-    "monthly": 26400,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-05-02",
-   "note": "Corner unit with basement storage included in the square footage."
-  },
-  {
-   "id": "3A-01",
-   "observationId": "61",
-   "blockfront": "Third Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.755688,
-   "lon": -73.970373,
-   "status": "Available",
-   "squareFeet": 900,
-   "rent": {
-    "monthly": 15400,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-07-06",
-   "note": "Narrow deep unit, no venting."
-  },
-  {
-   "id": "3A-02",
-   "observationId": "61",
-   "blockfront": "Third Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.756228,
-   "lon": -73.970693,
-   "status": "In contract",
-   "squareFeet": 1750,
-   "rent": {
-    "monthly": 25950,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-04-21",
-   "note": null
-  },
-  {
-   "id": "3A-03",
-   "observationId": "61",
-   "blockfront": "Third Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.756678,
-   "lon": -73.970373,
-   "status": "Available",
-   "squareFeet": null,
-   "rent": null,
-   "listedOn": "2026-07-15",
-   "note": "Landlord has not published size or asking rent."
-  },
-  {
-   "id": "LX-01",
-   "observationId": "62",
-   "blockfront": "Lexington Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.756541,
-   "lon": -73.972294,
-   "status": "Available",
-   "squareFeet": 1320,
-   "rent": {
-    "monthly": 26200,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-30",
-   "note": "Vented, previously a restaurant."
-  },
-  {
-   "id": "LX-02",
-   "observationId": "62",
-   "blockfront": "Lexington Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.757171,
-   "lon": -73.971974,
-   "status": "Available",
-   "squareFeet": 640,
-   "rent": {
-    "monthly": 14150,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-07-09",
-   "note": "Small kiosk-scale unit next to the 51 St subway stair."
-  },
-  {
-   "id": "PK-01",
-   "observationId": "63",
-   "blockfront": "Park Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.757446,
-   "lon": -73.974013,
-   "status": "Available",
-   "squareFeet": 2100,
-   "rent": {
-    "monthly": 43050,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-03-14",
-   "note": "Lobby-level retail in an office building."
-  },
-  {
-   "id": "PK-02",
-   "observationId": "63",
-   "blockfront": "Park Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.757986,
-   "lon": -73.973693,
-   "status": "Available",
-   "squareFeet": 1500,
-   "rent": null,
-   "listedOn": "2026-07-20",
-   "note": "Rent quoted on request only."
-  },
-  {
-   "id": "MD-01",
-   "observationId": "64",
-   "blockfront": "Madison Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.757813,
-   "lon": -73.975523,
-   "status": "Available",
-   "squareFeet": 880,
-   "rent": {
-    "monthly": 28750,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-05-27",
-   "note": null
-  },
-  {
-   "id": "MD-02",
-   "observationId": "64",
-   "blockfront": "Madison Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.758353,
-   "lon": -73.975203,
-   "status": "Available",
-   "squareFeet": 1600,
-   "rent": {
-    "monthly": 42400,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-05",
-   "note": "Two frontages, corner exposure."
-  },
-  {
-   "id": "5A-01",
-   "observationId": "65",
-   "blockfront": "Fifth Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.758671,
-   "lon": -73.977132,
-   "status": "Available",
-   "squareFeet": 1200,
-   "rent": {
-    "monthly": 225000,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-11",
-   "note": "Flagship-scale frontage on the west blockfront."
-  },
-  {
-   "id": "5A-02",
-   "observationId": "65",
-   "blockfront": "Fifth Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.759247,
-   "lon": -73.976812,
-   "status": "In contract",
-   "squareFeet": 3400,
-   "rent": {
-    "monthly": 504350,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-02-19",
-   "note": null
-  },
-  {
-   "id": "5A-03",
-   "observationId": "65",
-   "blockfront": "Fifth Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.759481,
-   "lon": -73.977132,
-   "status": "Available",
-   "squareFeet": null,
-   "rent": null,
-   "listedOn": "2026-07-24",
-   "note": "No size or asking rent published."
-  },
-  {
-   "id": "6A-01",
-   "observationId": "66",
-   "blockfront": "Sixth Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.759816,
-   "lon": -73.980039,
-   "status": "Available",
-   "squareFeet": 1900,
-   "rent": {
-    "monthly": 53850,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-25",
-   "note": "Plaza-facing unit with high weekday lunch traffic."
-  },
-  {
-   "id": "6A-02",
-   "observationId": "66",
-   "blockfront": "Sixth Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.7605,
-   "lon": -73.980359,
-   "status": "Available",
-   "squareFeet": null,
-   "rent": {
-    "monthly": 38000,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-07-01",
-   "note": "Asking rent quoted as a flat monthly figure. Landlord has not published the size."
-  },
-  {
-   "id": "7A-01",
-   "observationId": "67",
-   "blockfront": "Seventh Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.761136,
-   "lon": -73.982875,
-   "status": "Available",
-   "squareFeet": 1450,
-   "rent": {
-    "monthly": 44450,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-05-19",
-   "note": "Vented, grease trap in place."
-  },
-  {
-   "id": "7A-02",
-   "observationId": "67",
-   "blockfront": "Seventh Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.761766,
-   "lon": -73.983195,
-   "status": "Off market",
-   "squareFeet": 2600,
-   "rent": {
-    "monthly": 63900,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-01-30",
-   "note": "Taken off the market in March 2026."
-  },
-  {
-   "id": "BW-01",
-   "observationId": "68",
-   "blockfront": "Broadway between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.761384,
-   "lon": -73.983679,
-   "status": "Available",
-   "squareFeet": 2000,
-   "rent": {
-    "monthly": 102000,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-08",
-   "note": "Theater district frontage, heavy evening flow."
-  },
-  {
-   "id": "BW-02",
-   "observationId": "68",
-   "blockfront": "Broadway between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.76196,
-   "lon": -73.983999,
-   "status": "Available",
-   "squareFeet": 780,
-   "rent": {
-    "monthly": 48450,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-07-12",
-   "note": "Small unit, high per-foot asking rent."
-  },
-  {
-   "id": "8A-01",
-   "observationId": "69",
-   "blockfront": "Eighth Avenue between 50th and 51st Street",
-   "side": "east side",
-   "lat": 40.762265,
-   "lon": -73.985739,
-   "status": "Available",
-   "squareFeet": 1650,
-   "rent": {
-    "monthly": 31900,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-06-16",
-   "note": "Corner unit, vented."
-  },
-  {
-   "id": "8A-02",
-   "observationId": "69",
-   "blockfront": "Eighth Avenue between 50th and 51st Street",
-   "side": "west side",
-   "lat": 40.762895,
-   "lon": -73.986059,
-   "status": "Available",
-   "squareFeet": 3100,
-   "rent": {
-    "monthly": 50650,
-    "basis": "Asking rent",
-    "provenance": "demo"
-   },
-   "listedOn": "2026-04-09",
-   "note": "Large floor plate, needs full build-out."
-  }
- ]
+  "listings": [
+    {
+      "id": "bf-60",
+      "observationId": "60",
+      "blockfront": "Second Avenue between 50th Street and 51st Street",
+      "lat": 40.755190220332366,
+      "lon": -73.96829307507049,
+      "tract": "009800",
+      "tractsSpanned": [
+        "009800"
+      ],
+      "addresses": [
+        "255 East 49th Street",
+        "927 2nd Avenue",
+        "933 2nd Avenue",
+        "937 2nd Avenue",
+        "943 2nd Avenue",
+        "945 2nd Avenue",
+        "947 2nd Avenue",
+        "949 2nd Avenue",
+        "950 2nd Avenue",
+        "956 2nd Avenue",
+        "957 2nd Avenue",
+        "959 2nd Avenue",
+        "961 2nd Avenue"
+      ],
+      "storefronts": 15,
+      "vacantStorefronts": 3,
+      "status": "3 of 15 reported vacant",
+      "squareFeet": 1400,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 11200,
+        "perSquareFootMonth": 8,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-61",
+      "observationId": "61",
+      "blockfront": "Third Avenue between 50th Street and 51st Street",
+      "lat": 40.75613758564416,
+      "lon": -73.97053303866996,
+      "tract": "009800",
+      "tractsSpanned": [
+        "009800",
+        "010000"
+      ],
+      "addresses": [
+        "800 3rd Avenue",
+        "805 3rd Avenue",
+        "825 3rd Avenue",
+        "827 3rd Avenue",
+        "829 3rd Avenue",
+        "831 3rd Avenue",
+        "845 3rd Avenue",
+        "850 3rd Avenue"
+      ],
+      "storefronts": 49,
+      "vacantStorefronts": 25,
+      "status": "25 of 49 reported vacant",
+      "squareFeet": 1400,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 11200,
+        "perSquareFootMonth": 8,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-62",
+      "observationId": "62",
+      "blockfront": "Lexington Avenue between 50th Street and 51st Street",
+      "lat": 40.756810835163854,
+      "lon": -73.97213382742112,
+      "tract": "010000",
+      "tractsSpanned": [
+        "010000"
+      ],
+      "addresses": [
+        "557 Lexington Avenue",
+        "560 Lexington Avenue",
+        "566 Lexington Avenue",
+        "575 Lexington Avenue"
+      ],
+      "storefronts": 11,
+      "vacantStorefronts": 4,
+      "status": "4 of 11 reported vacant",
+      "squareFeet": 1760,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 19360,
+        "perSquareFootMonth": 11,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-63",
+      "observationId": "63",
+      "blockfront": "Park Avenue between 50th Street and 51st Street",
+      "lat": 40.75753624831215,
+      "lon": -73.97385284104773,
+      "tract": "010200",
+      "tractsSpanned": [
+        "010200"
+      ],
+      "addresses": [
+        "320 Park Avenue",
+        "350 Park Avenue"
+      ],
+      "storefronts": 12,
+      "vacantStorefronts": 4,
+      "status": "4 of 12 reported vacant",
+      "squareFeet": 2213,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 33195,
+        "perSquareFootMonth": 15,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-64",
+      "observationId": "64",
+      "blockfront": "Madison Avenue between 50th Street and 51st Street",
+      "lat": 40.75817343083521,
+      "lon": -73.97536263666144,
+      "tract": "010200",
+      "tractsSpanned": [
+        "010200"
+      ],
+      "addresses": [
+        "437 Madison Avenue",
+        "444 Madison Avenue",
+        "477 Madison Avenue"
+      ],
+      "storefronts": 32,
+      "vacantStorefronts": 12,
+      "status": "12 of 32 reported vacant",
+      "squareFeet": 2213,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 33195,
+        "perSquareFootMonth": 15,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-65",
+      "observationId": "65",
+      "blockfront": "Fifth Avenue between 50th Street and 51st Street",
+      "lat": 40.75885135958746,
+      "lon": -73.97697246269053,
+      "tract": "010200",
+      "tractsSpanned": [
+        "010200",
+        "010400"
+      ],
+      "addresses": [
+        "640 5th Avenue",
+        "641 5th Avenue"
+      ],
+      "storefronts": 10,
+      "vacantStorefronts": 0,
+      "status": "Fully let",
+      "squareFeet": 2213,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 33195,
+        "perSquareFootMonth": 15,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-66",
+      "observationId": "66",
+      "blockfront": "Sixth Avenue between 50th Street and 51st Street",
+      "lat": 40.76021178450935,
+      "lon": -73.98019868261785,
+      "tract": "010400",
+      "tractsSpanned": [
+        "010400"
+      ],
+      "addresses": [
+        "1258 6th Avenue"
+      ],
+      "storefronts": 1,
+      "vacantStorefronts": 0,
+      "status": "Fully let",
+      "squareFeet": 2200,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 28600,
+        "perSquareFootMonth": 13,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-67",
+      "observationId": "67",
+      "blockfront": "Seventh Avenue between 50th Street and 51st Street",
+      "lat": 40.76140611887666,
+      "lon": -73.98303507483828,
+      "tract": "012500",
+      "tractsSpanned": [
+        "012500",
+        "013100"
+      ],
+      "addresses": [
+        "758 7th Avenue",
+        "777 7th Avenue"
+      ],
+      "storefronts": 4,
+      "vacantStorefronts": 0,
+      "status": "Fully let",
+      "squareFeet": 2797,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 39158,
+        "perSquareFootMonth": 14,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-68",
+      "observationId": "68",
+      "blockfront": "Broadway between 50th Street and 51st Street",
+      "lat": 40.76174395517826,
+      "lon": -73.98383919698608,
+      "tract": "013100",
+      "tractsSpanned": [
+        "012500",
+        "013100"
+      ],
+      "addresses": [
+        "1627 Broadway",
+        "1631 Broadway",
+        "1633 Broadway",
+        "1648 Broadway",
+        "1651 Broadway",
+        "1652 Broadway"
+      ],
+      "storefronts": 18,
+      "vacantStorefronts": 2,
+      "status": "2 of 18 reported vacant",
+      "squareFeet": 2030,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 24360,
+        "perSquareFootMonth": 12,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    },
+    {
+      "id": "bf-69",
+      "observationId": "69",
+      "blockfront": "Eighth Avenue between 50th Street and 51st Street",
+      "lat": 40.76257065006476,
+      "lon": -73.98589867014988,
+      "tract": "013300",
+      "tractsSpanned": [
+        "013100",
+        "013300"
+      ],
+      "addresses": [
+        "831 8th Avenue",
+        "840 8th Avenue",
+        "851 8th Avenue"
+      ],
+      "storefronts": 12,
+      "vacantStorefronts": 4,
+      "status": "4 of 12 reported vacant",
+      "squareFeet": 982,
+      "squareFeetBasis": "Median registered storefront in this census tract",
+      "rent": {
+        "monthly": 14730,
+        "perSquareFootMonth": 15,
+        "basis": "Median rent per square foot paid in this census tract, times the median size",
+        "provenance": "nyc-dof-storefront-registry"
+      }
+    }
+  ]
 }

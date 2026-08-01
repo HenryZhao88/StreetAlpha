@@ -82,7 +82,8 @@ export function ResultsList({ rows, total, sort, onSort, selectedId, onSelect, m
                 <span className="chip">{listing.status}</span>
               </div>
               <div className="result-sub">
-                Unit {listing.id}, {listing.side}
+                {listing.storefronts} registered storefront
+                {listing.storefronts === 1 ? '' : 's'}
               </div>
               <div className="result-stats">
                 <div className="stat">

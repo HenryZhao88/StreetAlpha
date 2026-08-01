@@ -23,22 +23,35 @@ export type Observation = {
 
 export type Rent = {
   monthly: number;
+  perSquareFootMonth?: number;
   basis: string;
-  provenance: 'demo' | 'user';
+  provenance: 'nyc-dof-storefront-registry' | 'user';
 };
 
 export type Listing = {
   id: string;
   observationId: string;
   blockfront: string;
-  side: string;
   lat: number;
   lon: number;
+  tract: string;
+  tractsSpanned: string[];
+  addresses: string[];
+  storefronts: number;
+  vacantStorefronts: number | null;
   status: string;
   squareFeet: number | null;
+  squareFeetBasis: string | null;
   rent: Rent | null;
-  listedOn: string | null;
-  note: string | null;
+};
+
+export type TractRent = {
+  rentPerSqFtMonth: number | null;
+  averageRentPerSqFtMonth: number | null;
+  medianSquareFeet: number | null;
+  storefronts: number | null;
+  leased: number | null;
+  medianLeaseYears: number | null;
 };
 
 export type CounterSite = {

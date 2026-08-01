@@ -16,7 +16,7 @@ const INDEX: Hit[] = [
   ...listingsData.listings.map((l) => ({
     kind: 'listing' as const,
     id: l.id,
-    title: `${l.blockfront}, ${l.side}`,
+    title: l.blockfront,
     detail: `Storefront, unit ${l.id}`,
     lat: l.lat,
     lon: l.lon,

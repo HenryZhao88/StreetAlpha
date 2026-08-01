@@ -38,7 +38,7 @@ export function buildRows(
 
 export function applyFilters(rows: Row[], f: Filters): Row[] {
   return rows.filter(({ listing, metrics }) => {
-    if (f.availableOnly && listing.status !== 'Available') return false;
+    if (f.availableOnly && !listing.vacantStorefronts) return false;
     if (metrics.monthlyRent === null) {
       if (!f.keepMissingRent) return false;
     } else if (f.maxRent !== null && metrics.monthlyRent > f.maxRent) return false;

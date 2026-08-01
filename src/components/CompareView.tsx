@@ -13,7 +13,7 @@ type Field = {
 };
 
 const fieldsFor = (mode: RankMode): Field[] => [
-  { label: 'Unit', get: (r) => `${r.listing.id}, ${r.listing.side}`, text: true },
+  { label: 'Registered storefronts', get: (r) => String(r.listing.storefronts) },
   { label: 'Status', get: (r) => r.listing.status, text: true },
   {
     label: `${MODE_LABELS[mode].primary} (${MODE_LABELS[mode].unit})`,
@@ -71,7 +71,7 @@ const fieldsFor = (mode: RankMode): Field[] => [
         ? null
         : r.listing.rent.provenance === 'user'
           ? 'Entered by you'
-          : 'Bundled demo listing, synthetic',
+          : `Census tract ${r.listing.tract} median, NYC DOF storefront registry`,
     text: true,
   },
   {

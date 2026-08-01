@@ -4,7 +4,8 @@ Compares NYC storefronts on pedestrian traffic against what the space costs, so 
 small business can see which location gives the most relevant foot traffic per dollar
 of rent. Search or click anywhere on the map to get the nearest measured point, its
 history, and the storefronts around it. Pilot area: the avenues between 50th and 51st
-Street in Midtown Manhattan, where NYC DOT counts pedestrians at eleven points.
+Street in Midtown Manhattan, where NYC DOT counts pedestrians at eleven points. Rents
+are real, from the storefront registrations owners file with the Department of Finance.
 
 ## Run it
 
@@ -123,8 +124,17 @@ Socrata APIs.
 - Weekly totals, footfall per $1,000 of rent, and rent per square foot are calculated
   from those counts. Weekly totals assume the one counted day represents the whole week.
   Each storefront panel shows the arithmetic.
-- Storefronts and rents are synthetic demo data. The blockfronts are real; the units,
-  sizes, and rents are invented. No rent here is a real quote. Fields with no value show
-  "No data available" rather than an estimate.
+- Storefronts and rents come from the NYC Department of Finance storefront registry,
+  which owners file every year under Local Law 157 of 2019, reporting year 2024. DOF
+  publishes the addresses (92iy-9c3n) and the rents (dxru-eun8) as separate datasets, the
+  second aggregated to census tract. So a rent here is the median actually paid per square
+  foot in that storefront's own census tract, times the median registered size there. Two
+  shops in the same tract carry the same figure, which is as fine as the published rent
+  goes. Tracts DOF suppressed for having too few filings show "No data available".
+  `npm run build:rents` refetches it.
+- The comparison is one entry per blockfront, ten of them, listing the real addresses
+  registered on each. Traffic is measured at one screenline per blockfront and rent no
+  finer than a census tract, so two shops on the same blockfront would carry identical
+  numbers. Enter a rent of your own to price a specific unit.
 - Storefront coverage is the pilot corridor only. The citywide map layer shows the other
   DOT count locations with no storefront data attached.

@@ -29,14 +29,17 @@ function listing(over: Partial<Listing> = {}): Listing {
     id: 'TEST-01',
     observationId: '62',
     blockfront: 'Lexington Avenue between 50th and 51st Street',
-    side: 'east side',
     lat: 40.7568,
     lon: -73.9721,
-    status: 'Available',
+    tract: '010000',
+    tractsSpanned: ['010000'],
+    addresses: ['560 Lexington Avenue'],
+    storefronts: 1,
+    vacantStorefronts: 0,
+    status: 'Fully let',
     squareFeet: 1000,
-    rent: { monthly: 10000, basis: 'Asking rent', provenance: 'demo' },
-    listedOn: '2026-06-01',
-    note: null,
+    squareFeetBasis: 'Median registered storefront in this census tract',
+    rent: { monthly: 10000, basis: 'Tract median', provenance: 'nyc-dof-storefront-registry' },
     ...over,
   };
 }
@@ -74,7 +77,7 @@ describe('weekly opportunity', () => {
   });
 
   it('divides by rent in thousands for footfall per $1,000', () => {
-    const m = metrics(observation(1000, 2000, 3000), { rent: { monthly: 20000, basis: 'Asking rent', provenance: 'demo' } });
+    const m = metrics(observation(1000, 2000, 3000), { rent: { monthly: 20000, basis: 'Tract median', provenance: 'nyc-dof-storefront-registry' } });
     expect(m.footfallPer1000).toBe(Math.round(18000 / 20));
   });
 });
@@ -92,7 +95,7 @@ describe('hourly normalization and business-hour fit', () => {
 
   it('divides the fit by rent in thousands', () => {
     const m = metrics(observation(1000, 2100, 3000), {
-      rent: { monthly: 5000, basis: 'Asking rent', provenance: 'demo' },
+      rent: { monthly: 5000, basis: 'Tract median', provenance: 'nyc-dof-storefront-registry' },
     });
     expect(m.fitPer1000).toBe(Math.round((m.fit as number) / 5));
   });
@@ -190,7 +193,7 @@ describe('sorting and filtering', () => {
   ) => {
     const over: Partial<Listing> = {
       id,
-      rent: rent === null ? null : { monthly: rent, basis: 'Asking rent', provenance: 'demo' as const },
+      rent: rent === null ? null : { monthly: rent, basis: 'Tract median', provenance: 'nyc-dof-storefront-registry' as const },
     };
     return { listing: listing(over), obs, metrics: metrics(obs, over, fit) };
   };

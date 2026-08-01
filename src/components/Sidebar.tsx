@@ -85,7 +85,7 @@ export function Sidebar(props: Props) {
             checked={filters.availableOnly}
             onChange={(e) => onFilters({ ...filters, availableOnly: e.target.checked })}
           />
-          Available units only
+          Only where a vacancy is reported
         </label>
         <label className="toggle">
           <input

@@ -17,7 +17,8 @@
     "collect:until": "node scripts/collect-supervisor.mjs",
     "build:cameras": "node scripts/build-cameras.mjs",
     "collect:worker": "node scripts/worker.mjs",
-    "collect:reliability": "node scripts/camera-reliability.mjs"
+    "collect:reliability": "node scripts/camera-reliability.mjs",
+    "build:rents": "node scripts/build-rents.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

@@ -355,12 +355,6 @@ input[type="range"] {
   white-space: nowrap;
 }
 
-.chip.demo {
-  background: #fbf3e6;
-  border-color: #e2d3b4;
-  color: #6b5730;
-}
-
 .chip.user {
   background: #e8f0fb;
   border-color: #c3d6ef;

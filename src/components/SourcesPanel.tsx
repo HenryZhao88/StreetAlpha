@@ -42,12 +42,32 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
             a single counted day by the days in the week, which assumes the counted day is typical.
           </p>
 
-          <h3 className="section-title">Rent and listings</h3>
-          <p>{listingsData.source.notice}</p>
+          <h3 className="section-title">Storefronts and rent</h3>
           <p>
-            No rent here came from a broker, a registry or a listing site. Where a demo unit has no
-            rent the app shows no data rather than an estimate, and never substitutes a neighbourhood
-            average for a specific storefront. A rent you enter yourself is labelled as yours.
+            <a href={listingsData.source.url} target="_blank" rel="noreferrer">
+              {listingsData.source.name}
+            </a>
+            , {listingsData.source.publisher}. {listingsData.source.law}, which makes the owner of
+            every ground and second floor commercial premises file the unit, its size, its lease and
+            its rent once a year. Reporting year {listingsData.source.reportingYear}, retrieved{' '}
+            {shortDate(listingsData.source.retrieved)}. This is what tenants signed, not what
+            landlords advertise.
+          </p>
+          <p>
+            DOF publishes it as two datasets. One lists{' '}
+            <a href={listingsData.source.url} target="_blank" rel="noreferrer">
+              every registered storefront
+            </a>{' '}
+            with its address and no rent; the other gives{' '}
+            <a href={listingsData.source.statsUrl} target="_blank" rel="noreferrer">
+              rent and floor area
+            </a>{' '}
+            aggregated to census tract with no addresses. So the rent shown against an address is the
+            median paid per square foot in that storefront's own census tract, a few blocks, times
+            the median registered size there. Two shops in the same tract therefore carry the same
+            figure: the tract is as fine as the published rent goes. Where DOF suppressed a tract for
+            having too few filings, the app shows no data. A rent you enter yourself overrides it and
+            is labelled as yours.
           </p>
 
           <h3 className="section-title">Camera counts measure junctions</h3>

@@ -46,8 +46,9 @@ export function Welcome({ onDemo, onClose }: { onDemo: () => void; onClose: () =
                 comparison rather than inside it
               </li>
               <li>
-                {listingsData.listings.length} demo storefronts, with rents that are invented and
-                labelled as such
+                {listingsData.listings.length} real storefront addresses on the corridor, from the
+                NYC Department of Finance storefront registry, priced at the median rent per square
+                foot paid in their own census tract
               </li>
             </ul>
           </div>
