@@ -4,6 +4,7 @@ import { num, shortDate } from '../lib/format';
 import { camera, fetchCameraDetail, fetchCameraFlow, fetchLatestFrame, frameFor } from '../lib/camera';
 import { observationById } from '../lib/data';
 import { WINDOWS } from '../lib/profiles';
+import { useDetectApi } from '../lib/useDetectApi';
 import type { CameraDetail, CameraFrame, CameraMeta, Flow, LiveSummary } from '../lib/camera';
 
 type LiveFrame = {
@@ -35,6 +36,7 @@ export function CameraPanel({
 }) {
   const [frame, setFrame] = useState<LiveFrame | null>(null);
   const [busy, setBusy] = useState(false);
+  const canCount = useDetectApi();
   const [error, setError] = useState<string | null>(null);
 
   const [detail, setDetail] = useState<CameraDetail | null>(null);
@@ -145,7 +147,7 @@ export function CameraPanel({
         </p>
       )}
 
-      {collector ? (
+      {canCount ? (
         <div className="controls" style={{ marginTop: 14 }}>
           <button className="btn" onClick={refresh} disabled={busy}>
             {busy ? 'Counting...' : 'Grab a live frame and count'}
@@ -153,10 +155,10 @@ export function CameraPanel({
           {frame && <span className="muted">Counted just now at {clockOf(frame.at)}</span>}
         </div>
       ) : (
-        collector === null && (
+        canCount === false && (
           <p className="muted" style={{ marginTop: 14 }}>
-            Counting a fresh frame needs the collector, which runs on a machine rather than in
-            this page. Everything below was counted by it and saved.
+            Counting a fresh frame is not available in this copy of the app. Everything below
+            was counted earlier and saved.
           </p>
         )
       )}

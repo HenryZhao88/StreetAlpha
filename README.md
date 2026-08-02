@@ -62,10 +62,21 @@ also count a fresh frame on demand.
     npm run build
 
 Vercel picks up `vercel.json` and needs no other setup: framework Vite, output `dist`.
-Everything the deployed app shows is bundled or static, so it works with nothing behind
-it. What it cannot do is count a fresh frame, because that needs the collector and a
-model; the camera panels there show what the collector already counted and say so, and
-the live endpoints simply return 404.
+Everything the app shows is bundled or static, so the map, the ranking and every saved
+camera count work with nothing behind them.
+
+Counting a fresh frame does work there, through `api/detect.js`. It fetches the still and
+runs the model server side, which it has to: the camera host sends no access-control
+headers, so a browser can display the picture but cannot read its pixels. The function
+uses the quantized model, 41MB against 159MB, fetched to `/tmp` on a cold start. Measured
+locally that is about 7 seconds cold and under a second warm. Quantizing costs a little
+recall, around one person in a quiet frame and three in a busy one, always downward.
+
+What cannot move is the collector itself, a long running process sweeping 377 cameras
+every ten minutes and appending to a log. The history it has built ships as the snapshot
+in `public/camera-snapshot` and `src/data/camera.json`; run `npm run collect:snapshot`
+before deploying to refresh it. The app asks `/api/detect` whether counting is available
+and hides the button when it is not, rather than offering something that errors.
 
 ## Two ways to rank
 
