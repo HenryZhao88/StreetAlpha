@@ -4,3 +4,4 @@ tsconfig.tsbuildinfo
 /data/
 public/camera-frames/
 .DS_Store
+/media/
