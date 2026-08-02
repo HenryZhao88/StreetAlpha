@@ -1,0 +1,2154 @@
+{
+  "source": {
+    "name": "Storefront Registrations, NYC Department of Finance",
+    "publisher": "City of New York, Department of Finance",
+    "url": "https://data.cityofnewyork.us/City-Government/Storefronts-Reported-Vacant-or-Not/92iy-9c3n",
+    "statsUrl": "https://data.cityofnewyork.us/City-Government/Storefront-Registration-Class-2-and-4-Statistics/dxru-eun8",
+    "datasets": [
+      "92iy-9c3n storefront locations",
+      "dxru-eun8 rent and floor area by census tract"
+    ],
+    "law": "Filed by owners under Local Law 157 of 2019",
+    "reportingYear": "2024",
+    "retrieved": "2026-08-01",
+    "measure": "Rent is the median rent per square foot per month actually paid by storefront tenants in that census tract, as filed with the Department of Finance. It is a measured figure for a few blocks, not a quote for one unit."
+  },
+  "tracts": {
+    "000201": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8.18,
+      "medianSquareFeet": 785,
+      "storefronts": 12,
+      "leased": 11,
+      "medianLeaseYears": null
+    },
+    "000600": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 8.95,
+      "medianSquareFeet": 804,
+      "storefronts": 94,
+      "leased": 71,
+      "medianLeaseYears": 2.66
+    },
+    "000700": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 18.87,
+      "medianSquareFeet": 2200,
+      "storefronts": 101,
+      "leased": 82,
+      "medianLeaseYears": 6.12
+    },
+    "000800": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 9,
+      "medianSquareFeet": 1000,
+      "storefronts": 205,
+      "leased": 166,
+      "medianLeaseYears": 1.67
+    },
+    "000900": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 16.81,
+      "medianSquareFeet": 2020,
+      "storefronts": 106,
+      "leased": 82,
+      "medianLeaseYears": 6.08
+    },
+    "001200": {
+      "rentPerSqFtMonth": 2,
+      "averageRentPerSqFtMonth": 3.44,
+      "medianSquareFeet": 814,
+      "storefronts": 18,
+      "leased": 16,
+      "medianLeaseYears": null
+    },
+    "001300": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 12.19,
+      "medianSquareFeet": 2554,
+      "storefronts": 86,
+      "leased": 68,
+      "medianLeaseYears": 5
+    },
+    "001401": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8.31,
+      "medianSquareFeet": 909,
+      "storefronts": 36,
+      "leased": 36,
+      "medianLeaseYears": 2.58
+    },
+    "001402": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 7.68,
+      "medianSquareFeet": 900,
+      "storefronts": 85,
+      "leased": 71,
+      "medianLeaseYears": 4.54
+    },
+    "001501": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 26.74,
+      "medianSquareFeet": 1719,
+      "storefronts": 88,
+      "leased": 68,
+      "medianLeaseYears": 6.88
+    },
+    "001502": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 14.56,
+      "medianSquareFeet": 1406,
+      "storefronts": 160,
+      "leased": 128,
+      "medianLeaseYears": 5.16
+    },
+    "001600": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 13.1,
+      "medianSquareFeet": 898,
+      "storefronts": 302,
+      "leased": 255,
+      "medianLeaseYears": 2
+    },
+    "001800": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 12.41,
+      "medianSquareFeet": 1078,
+      "storefronts": 294,
+      "leased": 235,
+      "medianLeaseYears": 3.67
+    },
+    "002100": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 14,
+      "medianSquareFeet": 2000,
+      "storefronts": 185,
+      "leased": 144,
+      "medianLeaseYears": 6.75
+    },
+    "002201": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.47,
+      "medianSquareFeet": 750,
+      "storefronts": 61,
+      "leased": 50,
+      "medianLeaseYears": 2.37
+    },
+    "002202": {
+      "rentPerSqFtMonth": 7.8,
+      "averageRentPerSqFtMonth": 9.97,
+      "medianSquareFeet": 1100,
+      "storefronts": 27,
+      "leased": 22,
+      "medianLeaseYears": 8.17
+    },
+    "002601": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.81,
+      "medianSquareFeet": 900,
+      "storefronts": 19,
+      "leased": 17,
+      "medianLeaseYears": 2.33
+    },
+    "002602": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 10.16,
+      "medianSquareFeet": 830,
+      "storefronts": 38,
+      "leased": 29,
+      "medianLeaseYears": 3
+    },
+    "002700": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.6,
+      "medianSquareFeet": 889,
+      "storefronts": 52,
+      "leased": 48,
+      "medianLeaseYears": 1.14
+    },
+    "002800": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 6.93,
+      "medianSquareFeet": 516,
+      "storefronts": 35,
+      "leased": 27,
+      "medianLeaseYears": 3.88
+    },
+    "002901": {
+      "rentPerSqFtMonth": 18,
+      "averageRentPerSqFtMonth": 22.7,
+      "medianSquareFeet": 250,
+      "storefronts": 10,
+      "leased": 10,
+      "medianLeaseYears": 3.29
+    },
+    "002902": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 13.37,
+      "medianSquareFeet": 1090,
+      "storefronts": 251,
+      "leased": 218,
+      "medianLeaseYears": 2.33
+    },
+    "003001": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 13.16,
+      "medianSquareFeet": 800,
+      "storefronts": 206,
+      "leased": 176,
+      "medianLeaseYears": 3.84
+    },
+    "003002": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 8.85,
+      "medianSquareFeet": 1232,
+      "storefronts": 43,
+      "leased": 36,
+      "medianLeaseYears": 5.09
+    },
+    "003100": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 24.12,
+      "medianSquareFeet": 2000,
+      "storefronts": 80,
+      "leased": 65,
+      "medianLeaseYears": 4.75
+    },
+    "003200": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 9.77,
+      "medianSquareFeet": 800,
+      "storefronts": 157,
+      "leased": 135,
+      "medianLeaseYears": 4
+    },
+    "003300": {
+      "rentPerSqFtMonth": 7.5,
+      "averageRentPerSqFtMonth": 13.12,
+      "medianSquareFeet": 2400,
+      "storefronts": 273,
+      "leased": 210,
+      "medianLeaseYears": 4.42
+    },
+    "003400": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 9.2,
+      "medianSquareFeet": 780,
+      "storefronts": 128,
+      "leased": 115,
+      "medianLeaseYears": 4.08
+    },
+    "003601": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 14.94,
+      "medianSquareFeet": 998,
+      "storefronts": 80,
+      "leased": 67,
+      "medianLeaseYears": 2.92
+    },
+    "003602": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 11.93,
+      "medianSquareFeet": 800,
+      "storefronts": 55,
+      "leased": 50,
+      "medianLeaseYears": 3.09
+    },
+    "003700": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 11.38,
+      "medianSquareFeet": 2483,
+      "storefronts": 108,
+      "leased": 81,
+      "medianLeaseYears": 5.62
+    },
+    "003800": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 10.25,
+      "medianSquareFeet": 845,
+      "storefronts": 310,
+      "leased": 278,
+      "medianLeaseYears": 4.33
+    },
+    "003900": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 18.42,
+      "medianSquareFeet": 2085,
+      "storefronts": 116,
+      "leased": 84,
+      "medianLeaseYears": 3.96
+    },
+    "004001": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 10.94,
+      "medianSquareFeet": 750,
+      "storefronts": 114,
+      "leased": 107,
+      "medianLeaseYears": 4.09
+    },
+    "004002": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 11.05,
+      "medianSquareFeet": 1339,
+      "storefronts": 79,
+      "leased": 71,
+      "medianLeaseYears": 5.21
+    },
+    "004100": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 14.37,
+      "medianSquareFeet": 1000,
+      "storefronts": 362,
+      "leased": 316,
+      "medianLeaseYears": 2.71
+    },
+    "004200": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 10.88,
+      "medianSquareFeet": 1985,
+      "storefronts": 62,
+      "leased": 52,
+      "medianLeaseYears": 6.33
+    },
+    "004300": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 19.97,
+      "medianSquareFeet": 1015,
+      "storefronts": 250,
+      "leased": 222,
+      "medianLeaseYears": 4.09
+    },
+    "004400": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8.05,
+      "medianSquareFeet": 1869,
+      "storefronts": 22,
+      "leased": 20,
+      "medianLeaseYears": 0
+    },
+    "004500": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 20.57,
+      "medianSquareFeet": 2000,
+      "storefronts": 163,
+      "leased": 135,
+      "medianLeaseYears": 4.25
+    },
+    "004700": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 17.58,
+      "medianSquareFeet": 2000,
+      "storefronts": 244,
+      "leased": 187,
+      "medianLeaseYears": 3.92
+    },
+    "004800": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 12.53,
+      "medianSquareFeet": 1100,
+      "storefronts": 70,
+      "leased": 58,
+      "medianLeaseYears": 4.84
+    },
+    "004900": {
+      "rentPerSqFtMonth": 16,
+      "averageRentPerSqFtMonth": 24.42,
+      "medianSquareFeet": 2126,
+      "storefronts": 357,
+      "leased": 302,
+      "medianLeaseYears": 4.16
+    },
+    "005000": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 12.22,
+      "medianSquareFeet": 1485,
+      "storefronts": 86,
+      "leased": 73,
+      "medianLeaseYears": 6.16
+    },
+    "005200": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 20.89,
+      "medianSquareFeet": 3277,
+      "storefronts": 132,
+      "leased": 105,
+      "medianLeaseYears": 5.84
+    },
+    "005400": {
+      "rentPerSqFtMonth": 8.33,
+      "averageRentPerSqFtMonth": 16.6,
+      "medianSquareFeet": 2760,
+      "storefronts": 161,
+      "leased": 139,
+      "medianLeaseYears": 5.96
+    },
+    "005501": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 13.85,
+      "medianSquareFeet": 2250,
+      "storefronts": 33,
+      "leased": 26,
+      "medianLeaseYears": 5.56
+    },
+    "005502": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 14.44,
+      "medianSquareFeet": 2500,
+      "storefronts": 114,
+      "leased": 96,
+      "medianLeaseYears": 5.81
+    },
+    "005600": {
+      "rentPerSqFtMonth": 10.33,
+      "averageRentPerSqFtMonth": 25.67,
+      "medianSquareFeet": 3326,
+      "storefronts": 90,
+      "leased": 80,
+      "medianLeaseYears": 6.05
+    },
+    "005700": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 10.84,
+      "medianSquareFeet": 2726,
+      "storefronts": 59,
+      "leased": 49,
+      "medianLeaseYears": 7.67
+    },
+    "005800": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 18.32,
+      "medianSquareFeet": 2369,
+      "storefronts": 232,
+      "leased": 197,
+      "medianLeaseYears": 4.83
+    },
+    "005900": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 12.23,
+      "medianSquareFeet": 1000,
+      "storefronts": 93,
+      "leased": 80,
+      "medianLeaseYears": 4.25
+    },
+    "006100": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 13.04,
+      "medianSquareFeet": 2250,
+      "storefronts": 131,
+      "leased": 100,
+      "medianLeaseYears": 4.5
+    },
+    "006200": {
+      "rentPerSqFtMonth": 2,
+      "averageRentPerSqFtMonth": 2.43,
+      "medianSquareFeet": 1682,
+      "storefronts": 17,
+      "leased": 14,
+      "medianLeaseYears": 1.08
+    },
+    "006300": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 11.21,
+      "medianSquareFeet": 1500,
+      "storefronts": 136,
+      "leased": 119,
+      "medianLeaseYears": 4.67
+    },
+    "006400": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 8.9,
+      "medianSquareFeet": 1100,
+      "storefronts": 88,
+      "leased": 72,
+      "medianLeaseYears": 3.75
+    },
+    "006500": {
+      "rentPerSqFtMonth": 11.5,
+      "averageRentPerSqFtMonth": 12.79,
+      "medianSquareFeet": 1193,
+      "storefronts": 184,
+      "leased": 158,
+      "medianLeaseYears": 5.16
+    },
+    "006600": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8.74,
+      "medianSquareFeet": 1126,
+      "storefronts": 77,
+      "leased": 65,
+      "medianLeaseYears": 4.84
+    },
+    "006700": {
+      "rentPerSqFtMonth": 14,
+      "averageRentPerSqFtMonth": 23.12,
+      "medianSquareFeet": 900,
+      "storefronts": 165,
+      "leased": 141,
+      "medianLeaseYears": 6.5
+    },
+    "006800": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 13.12,
+      "medianSquareFeet": 1297,
+      "storefronts": 161,
+      "leased": 127,
+      "medianLeaseYears": 6.25
+    },
+    "006900": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 12.6,
+      "medianSquareFeet": 2684,
+      "storefronts": 21,
+      "leased": 20,
+      "medianLeaseYears": 6.25
+    },
+    "007001": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 24.68,
+      "medianSquareFeet": 1395,
+      "storefronts": 28,
+      "leased": 25,
+      "medianLeaseYears": 3.67
+    },
+    "007002": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 28.06,
+      "medianSquareFeet": 900,
+      "storefronts": 74,
+      "leased": 61,
+      "medianLeaseYears": 6.33
+    },
+    "007100": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 22.41,
+      "medianSquareFeet": 1000,
+      "storefronts": 133,
+      "leased": 123,
+      "medianLeaseYears": 3.92
+    },
+    "007200": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 23.32,
+      "medianSquareFeet": 1500,
+      "storefronts": 144,
+      "leased": 125,
+      "medianLeaseYears": 4.63
+    },
+    "007300": {
+      "rentPerSqFtMonth": 16,
+      "averageRentPerSqFtMonth": 24.3,
+      "medianSquareFeet": 800,
+      "storefronts": 187,
+      "leased": 171,
+      "medianLeaseYears": 4.88
+    },
+    "007400": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 16.81,
+      "medianSquareFeet": 2188,
+      "storefronts": 212,
+      "leased": 179,
+      "medianLeaseYears": 5.21
+    },
+    "007500": {
+      "rentPerSqFtMonth": 12.5,
+      "averageRentPerSqFtMonth": 27.5,
+      "medianSquareFeet": 1000,
+      "storefronts": 60,
+      "leased": 56,
+      "medianLeaseYears": 5.16
+    },
+    "007600": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 24.8,
+      "medianSquareFeet": 2000,
+      "storefronts": 265,
+      "leased": 220,
+      "medianLeaseYears": 4.05
+    },
+    "007700": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 18.14,
+      "medianSquareFeet": 900,
+      "storefronts": 131,
+      "leased": 120,
+      "medianLeaseYears": 5.33
+    },
+    "007800": {
+      "rentPerSqFtMonth": 8.43,
+      "averageRentPerSqFtMonth": 9.4,
+      "medianSquareFeet": 1000,
+      "storefronts": 87,
+      "leased": 71,
+      "medianLeaseYears": 3.93
+    },
+    "007900": {
+      "rentPerSqFtMonth": 17,
+      "averageRentPerSqFtMonth": 41.91,
+      "medianSquareFeet": 2305,
+      "storefronts": 100,
+      "leased": 87,
+      "medianLeaseYears": 4.86
+    },
+    "008000": {
+      "rentPerSqFtMonth": 11.5,
+      "averageRentPerSqFtMonth": 28.11,
+      "medianSquareFeet": 1260,
+      "storefronts": 139,
+      "leased": 106,
+      "medianLeaseYears": 5.25
+    },
+    "008100": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 19.7,
+      "medianSquareFeet": 1650,
+      "storefronts": 161,
+      "leased": 143,
+      "medianLeaseYears": 5.33
+    },
+    "008200": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 17.92,
+      "medianSquareFeet": 2146,
+      "storefronts": 170,
+      "leased": 131,
+      "medianLeaseYears": 5.25
+    },
+    "008300": {
+      "rentPerSqFtMonth": 11.5,
+      "averageRentPerSqFtMonth": 25.16,
+      "medianSquareFeet": 2250,
+      "storefronts": 73,
+      "leased": 52,
+      "medianLeaseYears": 4.09
+    },
+    "008400": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 29.89,
+      "medianSquareFeet": 2089,
+      "storefronts": 154,
+      "leased": 131,
+      "medianLeaseYears": 5
+    },
+    "008603": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 17.81,
+      "medianSquareFeet": 875,
+      "storefronts": 24,
+      "leased": 21,
+      "medianLeaseYears": 4.09
+    },
+    "008700": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 31.17,
+      "medianSquareFeet": 1450,
+      "storefronts": 104,
+      "leased": 86,
+      "medianLeaseYears": 4.75
+    },
+    "008800": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 42.06,
+      "medianSquareFeet": 1773,
+      "storefronts": 79,
+      "leased": 66,
+      "medianLeaseYears": 4.16
+    },
+    "008900": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 21.01,
+      "medianSquareFeet": 1500,
+      "storefronts": 46,
+      "leased": 39,
+      "medianLeaseYears": 4.33
+    },
+    "009000": {
+      "rentPerSqFtMonth": 9.5,
+      "averageRentPerSqFtMonth": 17.93,
+      "medianSquareFeet": 1000,
+      "storefronts": 107,
+      "leased": 85,
+      "medianLeaseYears": 4.5
+    },
+    "009100": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 15.01,
+      "medianSquareFeet": 1739,
+      "storefronts": 169,
+      "leased": 142,
+      "medianLeaseYears": 4.58
+    },
+    "009200": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 26.15,
+      "medianSquareFeet": 1860,
+      "storefronts": 171,
+      "leased": 126,
+      "medianLeaseYears": 5.58
+    },
+    "009300": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 21.54,
+      "medianSquareFeet": 1427,
+      "storefronts": 70,
+      "leased": 65,
+      "medianLeaseYears": 4.58
+    },
+    "009400": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 26.39,
+      "medianSquareFeet": 2895,
+      "storefronts": 137,
+      "leased": 107,
+      "medianLeaseYears": 5.94
+    },
+    "009500": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 14.28,
+      "medianSquareFeet": 2108,
+      "storefronts": 218,
+      "leased": 172,
+      "medianLeaseYears": 3.25
+    },
+    "009600": {
+      "rentPerSqFtMonth": 21,
+      "averageRentPerSqFtMonth": 27.05,
+      "medianSquareFeet": 1111,
+      "storefronts": 334,
+      "leased": 302,
+      "medianLeaseYears": 3.54
+    },
+    "009700": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 30.75,
+      "medianSquareFeet": 1500,
+      "storefronts": 13,
+      "leased": 12,
+      "medianLeaseYears": null
+    },
+    "009800": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 19.51,
+      "medianSquareFeet": 1400,
+      "storefronts": 171,
+      "leased": 126,
+      "medianLeaseYears": 5.5
+    },
+    "009901": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 16.53,
+      "medianSquareFeet": 2828,
+      "storefronts": 125,
+      "leased": 106,
+      "medianLeaseYears": 5.92
+    },
+    "009902": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 11.28,
+      "medianSquareFeet": 2467,
+      "storefronts": 72,
+      "leased": 53,
+      "medianLeaseYears": 5.42
+    },
+    "009903": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 11.76,
+      "medianSquareFeet": 3459,
+      "storefronts": 51,
+      "leased": 45,
+      "medianLeaseYears": 8.54
+    },
+    "010000": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 21.58,
+      "medianSquareFeet": 1760,
+      "storefronts": 113,
+      "leased": 100,
+      "medianLeaseYears": 7.17
+    },
+    "010100": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 18.51,
+      "medianSquareFeet": 2438,
+      "storefronts": 156,
+      "leased": 125,
+      "medianLeaseYears": 5.42
+    },
+    "010200": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 31.13,
+      "medianSquareFeet": 2213,
+      "storefronts": 158,
+      "leased": 132,
+      "medianLeaseYears": 5.13
+    },
+    "010300": {
+      "rentPerSqFtMonth": 16,
+      "averageRentPerSqFtMonth": 32.84,
+      "medianSquareFeet": 1251,
+      "storefronts": 155,
+      "leased": 95,
+      "medianLeaseYears": 7.09
+    },
+    "010400": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 23.48,
+      "medianSquareFeet": 2200,
+      "storefronts": 231,
+      "leased": 179,
+      "medianLeaseYears": 5.55
+    },
+    "010601": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 13.12,
+      "medianSquareFeet": 828,
+      "storefronts": 32,
+      "leased": 26,
+      "medianLeaseYears": 5.21
+    },
+    "010602": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 13.3,
+      "medianSquareFeet": 1186,
+      "storefronts": 28,
+      "leased": 27,
+      "medianLeaseYears": 3.25
+    },
+    "010801": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 11.79,
+      "medianSquareFeet": 1000,
+      "storefronts": 44,
+      "leased": 36,
+      "medianLeaseYears": 6
+    },
+    "010802": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 15.21,
+      "medianSquareFeet": 1200,
+      "storefronts": 47,
+      "leased": 43,
+      "medianLeaseYears": 4.79
+    },
+    "010803": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 13.21,
+      "medianSquareFeet": 1765,
+      "storefronts": 78,
+      "leased": 68,
+      "medianLeaseYears": 4.67
+    },
+    "010900": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 18.79,
+      "medianSquareFeet": 2167,
+      "storefronts": 288,
+      "leased": 243,
+      "medianLeaseYears": 4.92
+    },
+    "011000": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 16.45,
+      "medianSquareFeet": 1200,
+      "storefronts": 144,
+      "leased": 117,
+      "medianLeaseYears": 5.52
+    },
+    "011100": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 19.74,
+      "medianSquareFeet": 1348,
+      "storefronts": 120,
+      "leased": 103,
+      "medianLeaseYears": 4.58
+    },
+    "011201": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 43.12,
+      "medianSquareFeet": 2043,
+      "storefronts": 88,
+      "leased": 57,
+      "medianLeaseYears": 6.54
+    },
+    "011202": {
+      "rentPerSqFtMonth": 18,
+      "averageRentPerSqFtMonth": 36.99,
+      "medianSquareFeet": 3069,
+      "storefronts": 75,
+      "leased": 61,
+      "medianLeaseYears": 6.58
+    },
+    "011203": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 24.51,
+      "medianSquareFeet": 2008,
+      "storefronts": 110,
+      "leased": 89,
+      "medianLeaseYears": 5.92
+    },
+    "011300": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 22.49,
+      "medianSquareFeet": 2250,
+      "storefronts": 221,
+      "leased": 192,
+      "medianLeaseYears": 6
+    },
+    "011401": {
+      "rentPerSqFtMonth": 16,
+      "averageRentPerSqFtMonth": 33.46,
+      "medianSquareFeet": 2860,
+      "storefronts": 60,
+      "leased": 50,
+      "medianLeaseYears": 5.67
+    },
+    "011402": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 27.15,
+      "medianSquareFeet": 1176,
+      "storefronts": 122,
+      "leased": 107,
+      "medianLeaseYears": 5.09
+    },
+    "011500": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 14.58,
+      "medianSquareFeet": 1500,
+      "storefronts": 65,
+      "leased": 54,
+      "medianLeaseYears": 6.33
+    },
+    "011600": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 15.31,
+      "medianSquareFeet": 1480,
+      "storefronts": 21,
+      "leased": 15,
+      "medianLeaseYears": null
+    },
+    "011700": {
+      "rentPerSqFtMonth": null,
+      "averageRentPerSqFtMonth": null,
+      "medianSquareFeet": 838,
+      "storefronts": 11,
+      "leased": null,
+      "medianLeaseYears": null
+    },
+    "011800": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 11.32,
+      "medianSquareFeet": 1150,
+      "storefronts": 96,
+      "leased": 92,
+      "medianLeaseYears": 4.37
+    },
+    "011900": {
+      "rentPerSqFtMonth": 26,
+      "averageRentPerSqFtMonth": 60.7,
+      "medianSquareFeet": 3161,
+      "storefronts": 126,
+      "leased": 107,
+      "medianLeaseYears": 6.52
+    },
+    "012000": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 19.32,
+      "medianSquareFeet": 1475,
+      "storefronts": 84,
+      "leased": 69,
+      "medianLeaseYears": 4.96
+    },
+    "012101": {
+      "rentPerSqFtMonth": 14,
+      "averageRentPerSqFtMonth": 30.3,
+      "medianSquareFeet": 1434,
+      "storefronts": 70,
+      "leased": 60,
+      "medianLeaseYears": 5.67
+    },
+    "012102": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 23.35,
+      "medianSquareFeet": 1342,
+      "storefronts": 52,
+      "leased": 50,
+      "medianLeaseYears": 5.25
+    },
+    "012200": {
+      "rentPerSqFtMonth": 24,
+      "averageRentPerSqFtMonth": 40.4,
+      "medianSquareFeet": 1333,
+      "storefronts": 122,
+      "leased": 92,
+      "medianLeaseYears": 5.09
+    },
+    "012400": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 21.59,
+      "medianSquareFeet": 900,
+      "storefronts": 64,
+      "leased": 57,
+      "medianLeaseYears": 5.33
+    },
+    "012500": {
+      "rentPerSqFtMonth": 14,
+      "averageRentPerSqFtMonth": 23.71,
+      "medianSquareFeet": 2797,
+      "storefronts": 116,
+      "leased": 97,
+      "medianLeaseYears": 8.38
+    },
+    "012601": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 17.46,
+      "medianSquareFeet": 960,
+      "storefronts": 59,
+      "leased": 52,
+      "medianLeaseYears": 5.25
+    },
+    "012602": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 17.14,
+      "medianSquareFeet": 1352,
+      "storefronts": 52,
+      "leased": 48,
+      "medianLeaseYears": 6.17
+    },
+    "012700": {
+      "rentPerSqFtMonth": 10.23,
+      "averageRentPerSqFtMonth": 29.18,
+      "medianSquareFeet": 1100,
+      "storefronts": 169,
+      "leased": 143,
+      "medianLeaseYears": 4.21
+    },
+    "012800": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 14.01,
+      "medianSquareFeet": 1000,
+      "storefronts": 141,
+      "leased": 129,
+      "medianLeaseYears": 3.71
+    },
+    "012901": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.7,
+      "medianSquareFeet": 2158,
+      "storefronts": 42,
+      "leased": 40,
+      "medianLeaseYears": 5.07
+    },
+    "012902": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 34.05,
+      "medianSquareFeet": 1040,
+      "storefronts": 28,
+      "leased": 19,
+      "medianLeaseYears": 4.25
+    },
+    "013000": {
+      "rentPerSqFtMonth": 21,
+      "averageRentPerSqFtMonth": 31.88,
+      "medianSquareFeet": 1200,
+      "storefronts": 85,
+      "leased": 65,
+      "medianLeaseYears": 3.71
+    },
+    "013100": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 28.28,
+      "medianSquareFeet": 2030,
+      "storefronts": 117,
+      "leased": 102,
+      "medianLeaseYears": 6.67
+    },
+    "013201": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 11.85,
+      "medianSquareFeet": 980,
+      "storefronts": 37,
+      "leased": 34,
+      "medianLeaseYears": 5
+    },
+    "013203": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 29.29,
+      "medianSquareFeet": 940,
+      "storefronts": 42,
+      "leased": 39,
+      "medianLeaseYears": 4.58
+    },
+    "013300": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 26.87,
+      "medianSquareFeet": 982,
+      "storefronts": 124,
+      "leased": 113,
+      "medianLeaseYears": 5.5
+    },
+    "013400": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 15.99,
+      "medianSquareFeet": 914,
+      "storefronts": 168,
+      "leased": 155,
+      "medianLeaseYears": 3.58
+    },
+    "013501": {
+      "rentPerSqFtMonth": 7.5,
+      "averageRentPerSqFtMonth": 44.5,
+      "medianSquareFeet": 1500,
+      "storefronts": 26,
+      "leased": 20,
+      "medianLeaseYears": 6.58
+    },
+    "013502": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 11.3,
+      "medianSquareFeet": 6500,
+      "storefronts": 43,
+      "leased": 41,
+      "medianLeaseYears": 7.59
+    },
+    "013602": {
+      "rentPerSqFtMonth": 65,
+      "averageRentPerSqFtMonth": 50.54,
+      "medianSquareFeet": 700,
+      "storefronts": 13,
+      "leased": 13,
+      "medianLeaseYears": 2.42
+    },
+    "013603": {
+      "rentPerSqFtMonth": 7.5,
+      "averageRentPerSqFtMonth": 9.75,
+      "medianSquareFeet": 619,
+      "storefronts": 22,
+      "leased": 20,
+      "medianLeaseYears": 7.17
+    },
+    "013604": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 15.08,
+      "medianSquareFeet": 830,
+      "storefronts": 42,
+      "leased": 40,
+      "medianLeaseYears": 3.71
+    },
+    "013700": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 14.31,
+      "medianSquareFeet": 1925,
+      "storefronts": 164,
+      "leased": 131,
+      "medianLeaseYears": 6.25
+    },
+    "013800": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 13.41,
+      "medianSquareFeet": 713,
+      "storefronts": 154,
+      "leased": 144,
+      "medianLeaseYears": 3.75
+    },
+    "013900": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 16.01,
+      "medianSquareFeet": 1100,
+      "storefronts": 142,
+      "leased": 128,
+      "medianLeaseYears": 6
+    },
+    "014000": {
+      "rentPerSqFtMonth": 15,
+      "averageRentPerSqFtMonth": 24.42,
+      "medianSquareFeet": 826,
+      "storefronts": 179,
+      "leased": 157,
+      "medianLeaseYears": 4.33
+    },
+    "014200": {
+      "rentPerSqFtMonth": 19,
+      "averageRentPerSqFtMonth": 30.68,
+      "medianSquareFeet": 1105,
+      "storefronts": 114,
+      "leased": 85,
+      "medianLeaseYears": 3.42
+    },
+    "014401": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 11.64,
+      "medianSquareFeet": 1225,
+      "storefronts": 28,
+      "leased": 28,
+      "medianLeaseYears": 4.75
+    },
+    "014402": {
+      "rentPerSqFtMonth": 8.67,
+      "averageRentPerSqFtMonth": 14.36,
+      "medianSquareFeet": 750,
+      "storefronts": 40,
+      "leased": 34,
+      "medianLeaseYears": 2.5
+    },
+    "014500": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 15.38,
+      "medianSquareFeet": 3388,
+      "storefronts": 51,
+      "leased": 42,
+      "medianLeaseYears": 5.63
+    },
+    "014601": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 13.22,
+      "medianSquareFeet": 1339,
+      "storefronts": 98,
+      "leased": 77,
+      "medianLeaseYears": 3.75
+    },
+    "014602": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 18.02,
+      "medianSquareFeet": 1500,
+      "storefronts": 67,
+      "leased": 59,
+      "medianLeaseYears": 4.79
+    },
+    "014700": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 25.17,
+      "medianSquareFeet": 1771,
+      "storefronts": 14,
+      "leased": 10,
+      "medianLeaseYears": 6.58
+    },
+    "014801": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 21.69,
+      "medianSquareFeet": 1677,
+      "storefronts": 45,
+      "leased": 42,
+      "medianLeaseYears": 5.92
+    },
+    "014802": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 18.63,
+      "medianSquareFeet": 1200,
+      "storefronts": 88,
+      "leased": 79,
+      "medianLeaseYears": 4.42
+    },
+    "014900": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 12.14,
+      "medianSquareFeet": 2558,
+      "storefronts": 35,
+      "leased": 27,
+      "medianLeaseYears": 2.83
+    },
+    "015001": {
+      "rentPerSqFtMonth": 15.5,
+      "averageRentPerSqFtMonth": 48.38,
+      "medianSquareFeet": 1600,
+      "storefronts": 33,
+      "leased": 26,
+      "medianLeaseYears": 4.58
+    },
+    "015002": {
+      "rentPerSqFtMonth": 16,
+      "averageRentPerSqFtMonth": 18.55,
+      "medianSquareFeet": 1025,
+      "storefronts": 58,
+      "leased": 49,
+      "medianLeaseYears": 4.75
+    },
+    "015102": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.2,
+      "medianSquareFeet": 2422,
+      "storefronts": 33,
+      "leased": 25,
+      "medianLeaseYears": 6.75
+    },
+    "015200": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 7.62,
+      "medianSquareFeet": 800,
+      "storefronts": 39,
+      "leased": 29,
+      "medianLeaseYears": 6
+    },
+    "015301": {
+      "rentPerSqFtMonth": 20.5,
+      "averageRentPerSqFtMonth": 24.29,
+      "medianSquareFeet": 1040,
+      "storefronts": 30,
+      "leased": 28,
+      "medianLeaseYears": 5.09
+    },
+    "015302": {
+      "rentPerSqFtMonth": 12.25,
+      "averageRentPerSqFtMonth": 15.04,
+      "medianSquareFeet": 1500,
+      "storefronts": 85,
+      "leased": 78,
+      "medianLeaseYears": 5.09
+    },
+    "015401": {
+      "rentPerSqFtMonth": 7.5,
+      "averageRentPerSqFtMonth": 12.76,
+      "medianSquareFeet": 1000,
+      "storefronts": 32,
+      "leased": 30,
+      "medianLeaseYears": 5.33
+    },
+    "015402": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 10.53,
+      "medianSquareFeet": 1400,
+      "storefronts": 39,
+      "leased": 33,
+      "medianLeaseYears": 3.93
+    },
+    "015403": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 6.11,
+      "medianSquareFeet": 5914,
+      "storefronts": 23,
+      "leased": 22,
+      "medianLeaseYears": 6.09
+    },
+    "015501": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 7.94,
+      "medianSquareFeet": 1562,
+      "storefronts": 21,
+      "leased": 17,
+      "medianLeaseYears": 5.86
+    },
+    "015502": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4,
+      "medianSquareFeet": 2778,
+      "storefronts": 14,
+      "leased": 10,
+      "medianLeaseYears": null
+    },
+    "015601": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 20.48,
+      "medianSquareFeet": 1500,
+      "storefronts": 25,
+      "leased": 21,
+      "medianLeaseYears": 4
+    },
+    "015700": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 14.53,
+      "medianSquareFeet": 1000,
+      "storefronts": 177,
+      "leased": 158,
+      "medianLeaseYears": 3.92
+    },
+    "015801": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 10.89,
+      "medianSquareFeet": 1016,
+      "storefronts": 58,
+      "leased": 47,
+      "medianLeaseYears": 7.13
+    },
+    "015802": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 10,
+      "medianSquareFeet": 970,
+      "storefronts": 21,
+      "leased": 19,
+      "medianLeaseYears": 6.47
+    },
+    "015900": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 10.7,
+      "medianSquareFeet": 1500,
+      "storefronts": 52,
+      "leased": 47,
+      "medianLeaseYears": 6.25
+    },
+    "016001": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 13.38,
+      "medianSquareFeet": 1000,
+      "storefronts": 35,
+      "leased": 26,
+      "medianLeaseYears": 3.75
+    },
+    "016100": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 13.09,
+      "medianSquareFeet": 1200,
+      "storefronts": 59,
+      "leased": 54,
+      "medianLeaseYears": 4.42
+    },
+    "016200": {
+      "rentPerSqFtMonth": 1,
+      "averageRentPerSqFtMonth": 1.61,
+      "medianSquareFeet": 1865,
+      "storefronts": 19,
+      "leased": 18,
+      "medianLeaseYears": 0.67
+    },
+    "016300": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 13.09,
+      "medianSquareFeet": 1825,
+      "storefronts": 63,
+      "leased": 51,
+      "medianLeaseYears": 5.5
+    },
+    "016400": {
+      "rentPerSqFtMonth": null,
+      "averageRentPerSqFtMonth": null,
+      "medianSquareFeet": 2288,
+      "storefronts": 10,
+      "leased": null,
+      "medianLeaseYears": null
+    },
+    "016500": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 12.42,
+      "medianSquareFeet": 1046,
+      "storefronts": 75,
+      "leased": 68,
+      "medianLeaseYears": 3.5
+    },
+    "016600": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.78,
+      "medianSquareFeet": 728,
+      "storefronts": 77,
+      "leased": 68,
+      "medianLeaseYears": 3.92
+    },
+    "016700": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 13.11,
+      "medianSquareFeet": 1015,
+      "storefronts": 109,
+      "leased": 101,
+      "medianLeaseYears": 4.33
+    },
+    "016900": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 12.02,
+      "medianSquareFeet": 838,
+      "storefronts": 74,
+      "leased": 67,
+      "medianLeaseYears": 4.75
+    },
+    "017000": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 8.13,
+      "medianSquareFeet": 1200,
+      "storefronts": 81,
+      "leased": 76,
+      "medianLeaseYears": 4.75
+    },
+    "017100": {
+      "rentPerSqFtMonth": 12,
+      "averageRentPerSqFtMonth": 14.48,
+      "medianSquareFeet": 995,
+      "storefronts": 68,
+      "leased": 57,
+      "medianLeaseYears": 6.25
+    },
+    "017200": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 5.25,
+      "medianSquareFeet": 960,
+      "storefronts": 122,
+      "leased": 112,
+      "medianLeaseYears": 1.62
+    },
+    "017300": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 7.92,
+      "medianSquareFeet": 1599,
+      "storefronts": 41,
+      "leased": 36,
+      "medianLeaseYears": 5.67
+    },
+    "017402": {
+      "rentPerSqFtMonth": 4.5,
+      "averageRentPerSqFtMonth": 5.71,
+      "medianSquareFeet": 1599,
+      "storefronts": 20,
+      "leased": 15,
+      "medianLeaseYears": 6.25
+    },
+    "017500": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 12.51,
+      "medianSquareFeet": 1188,
+      "storefronts": 60,
+      "leased": 54,
+      "medianLeaseYears": 4.42
+    },
+    "017700": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 7.55,
+      "medianSquareFeet": 1958,
+      "storefronts": 32,
+      "leased": 31,
+      "medianLeaseYears": 7.44
+    },
+    "017800": {
+      "rentPerSqFtMonth": 3,
+      "averageRentPerSqFtMonth": 4.53,
+      "medianSquareFeet": 959,
+      "storefronts": 34,
+      "leased": 17,
+      "medianLeaseYears": 7.75
+    },
+    "017900": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 12.76,
+      "medianSquareFeet": 1174,
+      "storefronts": 62,
+      "leased": 55,
+      "medianLeaseYears": 4.67
+    },
+    "018000": {
+      "rentPerSqFtMonth": 3,
+      "averageRentPerSqFtMonth": 5.49,
+      "medianSquareFeet": 1215,
+      "storefronts": 46,
+      "leased": 40,
+      "medianLeaseYears": 3.33
+    },
+    "018100": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8,
+      "medianSquareFeet": 2120,
+      "storefronts": 26,
+      "leased": 25,
+      "medianLeaseYears": 4.96
+    },
+    "018200": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.39,
+      "medianSquareFeet": 1200,
+      "storefronts": 84,
+      "leased": 76,
+      "medianLeaseYears": 3.67
+    },
+    "018300": {
+      "rentPerSqFtMonth": 11,
+      "averageRentPerSqFtMonth": 11.24,
+      "medianSquareFeet": 1200,
+      "storefronts": 70,
+      "leased": 59,
+      "medianLeaseYears": 3.84
+    },
+    "018400": {
+      "rentPerSqFtMonth": 3.22,
+      "averageRentPerSqFtMonth": 3.73,
+      "medianSquareFeet": 1000,
+      "storefronts": 61,
+      "leased": 49,
+      "medianLeaseYears": 3.53
+    },
+    "018500": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 8.7,
+      "medianSquareFeet": 5284,
+      "storefronts": 26,
+      "leased": 23,
+      "medianLeaseYears": 5.52
+    },
+    "018600": {
+      "rentPerSqFtMonth": 5.5,
+      "averageRentPerSqFtMonth": 5.75,
+      "medianSquareFeet": 1013,
+      "storefronts": 12,
+      "leased": 12,
+      "medianLeaseYears": 7.67
+    },
+    "018700": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 9.56,
+      "medianSquareFeet": 1050,
+      "storefronts": 61,
+      "leased": 57,
+      "medianLeaseYears": 4.96
+    },
+    "018800": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 6.38,
+      "medianSquareFeet": 850,
+      "storefronts": 87,
+      "leased": 76,
+      "medianLeaseYears": 3.16
+    },
+    "018900": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 6.85,
+      "medianSquareFeet": 885,
+      "storefronts": 44,
+      "leased": 42,
+      "medianLeaseYears": 3.96
+    },
+    "019000": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 3.49,
+      "medianSquareFeet": 2500,
+      "storefronts": 27,
+      "leased": 22,
+      "medianLeaseYears": 2.25
+    },
+    "019100": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 10.58,
+      "medianSquareFeet": 1025,
+      "storefronts": 59,
+      "leased": 54,
+      "medianLeaseYears": 4.33
+    },
+    "019300": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 7.02,
+      "medianSquareFeet": 750,
+      "storefronts": 69,
+      "leased": 62,
+      "medianLeaseYears": 2.41
+    },
+    "019400": {
+      "rentPerSqFtMonth": 3,
+      "averageRentPerSqFtMonth": 3.47,
+      "medianSquareFeet": 1053,
+      "storefronts": 30,
+      "leased": 19,
+      "medianLeaseYears": null
+    },
+    "019500": {
+      "rentPerSqFtMonth": 10,
+      "averageRentPerSqFtMonth": 9.81,
+      "medianSquareFeet": 1000,
+      "storefronts": 65,
+      "leased": 61,
+      "medianLeaseYears": 6.67
+    },
+    "019600": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 11.39,
+      "medianSquareFeet": 2300,
+      "storefronts": 53,
+      "leased": 43,
+      "medianLeaseYears": 4.33
+    },
+    "019702": {
+      "rentPerSqFtMonth": 7.5,
+      "averageRentPerSqFtMonth": 10.33,
+      "medianSquareFeet": 750,
+      "storefronts": 18,
+      "leased": 16,
+      "medianLeaseYears": null
+    },
+    "019800": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.46,
+      "medianSquareFeet": 1375,
+      "storefronts": 48,
+      "leased": 42,
+      "medianLeaseYears": 5.79
+    },
+    "019900": {
+      "rentPerSqFtMonth": 13,
+      "averageRentPerSqFtMonth": 13.96,
+      "medianSquareFeet": 1626,
+      "storefronts": 52,
+      "leased": 48,
+      "medianLeaseYears": 3.75
+    },
+    "020000": {
+      "rentPerSqFtMonth": 6.42,
+      "averageRentPerSqFtMonth": 8.37,
+      "medianSquareFeet": 1611,
+      "storefronts": 59,
+      "leased": 51,
+      "medianLeaseYears": 6
+    },
+    "020102": {
+      "rentPerSqFtMonth": 4.54,
+      "averageRentPerSqFtMonth": 5.02,
+      "medianSquareFeet": 1418,
+      "storefronts": 25,
+      "leased": 22,
+      "medianLeaseYears": 6.02
+    },
+    "020600": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.8,
+      "medianSquareFeet": 1087,
+      "storefronts": 20,
+      "leased": 20,
+      "medianLeaseYears": 2.46
+    },
+    "020701": {
+      "rentPerSqFtMonth": 2.5,
+      "averageRentPerSqFtMonth": 3.1,
+      "medianSquareFeet": 1174,
+      "storefronts": 13,
+      "leased": 10,
+      "medianLeaseYears": null
+    },
+    "020800": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 7.27,
+      "medianSquareFeet": 690,
+      "storefronts": 21,
+      "leased": 19,
+      "medianLeaseYears": 5.34
+    },
+    "020901": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.71,
+      "medianSquareFeet": 1411,
+      "storefronts": 35,
+      "leased": 31,
+      "medianLeaseYears": 3.84
+    },
+    "021100": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 7,
+      "medianSquareFeet": 1014,
+      "storefronts": 57,
+      "leased": 55,
+      "medianLeaseYears": 5.16
+    },
+    "021200": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.15,
+      "medianSquareFeet": 1200,
+      "storefronts": 53,
+      "leased": 27,
+      "medianLeaseYears": 2
+    },
+    "021303": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 4.38,
+      "medianSquareFeet": 850,
+      "storefronts": 24,
+      "leased": 21,
+      "medianLeaseYears": 5
+    },
+    "021500": {
+      "rentPerSqFtMonth": 3,
+      "averageRentPerSqFtMonth": 5.11,
+      "medianSquareFeet": 1000,
+      "storefronts": 20,
+      "leased": 18,
+      "medianLeaseYears": 5.28
+    },
+    "021600": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.03,
+      "medianSquareFeet": 950,
+      "storefronts": 33,
+      "leased": 29,
+      "medianLeaseYears": 4.5
+    },
+    "021800": {
+      "rentPerSqFtMonth": 5.21,
+      "averageRentPerSqFtMonth": 5.65,
+      "medianSquareFeet": 1076,
+      "storefronts": 84,
+      "leased": 68,
+      "medianLeaseYears": 4.67
+    },
+    "021900": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 6.12,
+      "medianSquareFeet": 1098,
+      "storefronts": 54,
+      "leased": 42,
+      "medianLeaseYears": 3.67
+    },
+    "022000": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.75,
+      "medianSquareFeet": 994,
+      "storefronts": 42,
+      "leased": 39,
+      "medianLeaseYears": 2.67
+    },
+    "022200": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 9.05,
+      "medianSquareFeet": 2779,
+      "storefronts": 76,
+      "leased": 63,
+      "medianLeaseYears": 5
+    },
+    "022301": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 7.11,
+      "medianSquareFeet": 968,
+      "storefronts": 56,
+      "leased": 54,
+      "medianLeaseYears": 4.81
+    },
+    "022400": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.75,
+      "medianSquareFeet": 1950,
+      "storefronts": 32,
+      "leased": 31,
+      "medianLeaseYears": 2.67
+    },
+    "022500": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 7.76,
+      "medianSquareFeet": 864,
+      "storefronts": 93,
+      "leased": 87,
+      "medianLeaseYears": 4.67
+    },
+    "022600": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 6.07,
+      "medianSquareFeet": 800,
+      "storefronts": 68,
+      "leased": 60,
+      "medianLeaseYears": 3.49
+    },
+    "022700": {
+      "rentPerSqFtMonth": 7.5,
+      "averageRentPerSqFtMonth": 9.68,
+      "medianSquareFeet": 540,
+      "storefronts": 36,
+      "leased": 28,
+      "medianLeaseYears": 4.5
+    },
+    "022800": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.99,
+      "medianSquareFeet": 990,
+      "storefronts": 57,
+      "leased": 49,
+      "medianLeaseYears": 3.96
+    },
+    "022900": {
+      "rentPerSqFtMonth": 7.58,
+      "averageRentPerSqFtMonth": 8.08,
+      "medianSquareFeet": 1007,
+      "storefronts": 108,
+      "leased": 98,
+      "medianLeaseYears": 4.33
+    },
+    "023000": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.67,
+      "medianSquareFeet": 950,
+      "storefronts": 53,
+      "leased": 50,
+      "medianLeaseYears": 3.92
+    },
+    "023100": {
+      "rentPerSqFtMonth": 4.75,
+      "averageRentPerSqFtMonth": 6.11,
+      "medianSquareFeet": 816,
+      "storefronts": 41,
+      "leased": 32,
+      "medianLeaseYears": 4
+    },
+    "023200": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 4.99,
+      "medianSquareFeet": 800,
+      "storefronts": 81,
+      "leased": 69,
+      "medianLeaseYears": 2.41
+    },
+    "023300": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 7.12,
+      "medianSquareFeet": 820,
+      "storefronts": 81,
+      "leased": 67,
+      "medianLeaseYears": 4.67
+    },
+    "023400": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.6,
+      "medianSquareFeet": 948,
+      "storefronts": 27,
+      "leased": 25,
+      "medianLeaseYears": null
+    },
+    "023501": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5,
+      "medianSquareFeet": 1200,
+      "storefronts": 11,
+      "leased": 11,
+      "medianLeaseYears": 4.63
+    },
+    "023600": {
+      "rentPerSqFtMonth": 1,
+      "averageRentPerSqFtMonth": 2.65,
+      "medianSquareFeet": 960,
+      "storefronts": 26,
+      "leased": 23,
+      "medianLeaseYears": 1.5
+    },
+    "023700": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 6.21,
+      "medianSquareFeet": 700,
+      "storefronts": 40,
+      "leased": 39,
+      "medianLeaseYears": 3
+    },
+    "023804": {
+      "rentPerSqFtMonth": null,
+      "averageRentPerSqFtMonth": null,
+      "medianSquareFeet": 1546,
+      "storefronts": 15,
+      "leased": null,
+      "medianLeaseYears": null
+    },
+    "023900": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.12,
+      "medianSquareFeet": 750,
+      "storefronts": 17,
+      "leased": 15,
+      "medianLeaseYears": 4.58
+    },
+    "024100": {
+      "rentPerSqFtMonth": 6.92,
+      "averageRentPerSqFtMonth": 6.73,
+      "medianSquareFeet": 720,
+      "storefronts": 39,
+      "leased": 32,
+      "medianLeaseYears": 4.33
+    },
+    "024200": {
+      "rentPerSqFtMonth": 1.43,
+      "averageRentPerSqFtMonth": 2.62,
+      "medianSquareFeet": 2279,
+      "storefronts": 18,
+      "leased": 16,
+      "medianLeaseYears": null
+    },
+    "024301": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 4.83,
+      "medianSquareFeet": 800,
+      "storefronts": 32,
+      "leased": 30,
+      "medianLeaseYears": 2.92
+    },
+    "024500": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 7.88,
+      "medianSquareFeet": 757,
+      "storefronts": 196,
+      "leased": 179,
+      "medianLeaseYears": 4.92
+    },
+    "025100": {
+      "rentPerSqFtMonth": 5.5,
+      "averageRentPerSqFtMonth": 5.37,
+      "medianSquareFeet": 1000,
+      "storefronts": 31,
+      "leased": 20,
+      "medianLeaseYears": 3.63
+    },
+    "025300": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 6.91,
+      "medianSquareFeet": 700,
+      "storefronts": 119,
+      "leased": 105,
+      "medianLeaseYears": 4.05
+    },
+    "025700": {
+      "rentPerSqFtMonth": 4.67,
+      "averageRentPerSqFtMonth": 5.46,
+      "medianSquareFeet": 4290,
+      "storefronts": 38,
+      "leased": 29,
+      "medianLeaseYears": 7.75
+    },
+    "025900": {
+      "rentPerSqFtMonth": 4,
+      "averageRentPerSqFtMonth": 4.42,
+      "medianSquareFeet": 900,
+      "storefronts": 37,
+      "leased": 36,
+      "medianLeaseYears": 3.87
+    },
+    "026100": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8.23,
+      "medianSquareFeet": 684,
+      "storefronts": 99,
+      "leased": 90,
+      "medianLeaseYears": 4
+    },
+    "026300": {
+      "rentPerSqFtMonth": 9,
+      "averageRentPerSqFtMonth": 8.54,
+      "medianSquareFeet": 854,
+      "storefronts": 122,
+      "leased": 120,
+      "medianLeaseYears": 4.67
+    },
+    "026500": {
+      "rentPerSqFtMonth": 8.5,
+      "averageRentPerSqFtMonth": 8.88,
+      "medianSquareFeet": 794,
+      "storefronts": 80,
+      "leased": 78,
+      "medianLeaseYears": 4.63
+    },
+    "026900": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 6.42,
+      "medianSquareFeet": 815,
+      "storefronts": 128,
+      "leased": 119,
+      "medianLeaseYears": 3.33
+    },
+    "027100": {
+      "rentPerSqFtMonth": 8,
+      "averageRentPerSqFtMonth": 8.41,
+      "medianSquareFeet": 995,
+      "storefronts": 126,
+      "leased": 112,
+      "medianLeaseYears": 3.54
+    },
+    "027300": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 7.71,
+      "medianSquareFeet": 852,
+      "storefronts": 39,
+      "leased": 36,
+      "medianLeaseYears": 2.96
+    },
+    "027700": {
+      "rentPerSqFtMonth": 6.63,
+      "averageRentPerSqFtMonth": 6.62,
+      "medianSquareFeet": 753,
+      "storefronts": 50,
+      "leased": 46,
+      "medianLeaseYears": 3.79
+    },
+    "027900": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.44,
+      "medianSquareFeet": 860,
+      "storefronts": 78,
+      "leased": 74,
+      "medianLeaseYears": 3.29
+    },
+    "028300": {
+      "rentPerSqFtMonth": 5.79,
+      "averageRentPerSqFtMonth": 5.58,
+      "medianSquareFeet": 750,
+      "storefronts": 50,
+      "leased": 48,
+      "medianLeaseYears": 3.92
+    },
+    "028500": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.23,
+      "medianSquareFeet": 814,
+      "storefronts": 78,
+      "leased": 74,
+      "medianLeaseYears": 2.83
+    },
+    "028700": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 6.7,
+      "medianSquareFeet": 910,
+      "storefronts": 47,
+      "leased": 40,
+      "medianLeaseYears": 4.42
+    },
+    "029100": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.46,
+      "medianSquareFeet": 1000,
+      "storefronts": 87,
+      "leased": 77,
+      "medianLeaseYears": 4.42
+    },
+    "029300": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 6.25,
+      "medianSquareFeet": 1000,
+      "storefronts": 153,
+      "leased": 150,
+      "medianLeaseYears": 4.16
+    },
+    "029500": {
+      "rentPerSqFtMonth": 7,
+      "averageRentPerSqFtMonth": 7.53,
+      "medianSquareFeet": 900,
+      "storefronts": 67,
+      "leased": 62,
+      "medianLeaseYears": 3.33
+    },
+    "029900": {
+      "rentPerSqFtMonth": 3.75,
+      "averageRentPerSqFtMonth": 3.47,
+      "medianSquareFeet": 2475,
+      "storefronts": 52,
+      "leased": 45,
+      "medianLeaseYears": 3.79
+    },
+    "030300": {
+      "rentPerSqFtMonth": 5.75,
+      "averageRentPerSqFtMonth": 6.41,
+      "medianSquareFeet": 784,
+      "storefronts": 36,
+      "leased": 34,
+      "medianLeaseYears": 4.84
+    },
+    "030700": {
+      "rentPerSqFtMonth": 3,
+      "averageRentPerSqFtMonth": 3.39,
+      "medianSquareFeet": 1500,
+      "storefronts": 13,
+      "leased": 13,
+      "medianLeaseYears": 2.71
+    },
+    "030900": {
+      "rentPerSqFtMonth": 5,
+      "averageRentPerSqFtMonth": 5.43,
+      "medianSquareFeet": 1568,
+      "storefronts": 53,
+      "leased": 49,
+      "medianLeaseYears": 4.92
+    },
+    "031703": {
+      "rentPerSqFtMonth": 6,
+      "averageRentPerSqFtMonth": 8.91,
+      "medianSquareFeet": 2748,
+      "storefronts": 45,
+      "leased": 43,
+      "medianLeaseYears": 4.09
+    },
+    "031704": {
+      "rentPerSqFtMonth": 6.5,
+      "averageRentPerSqFtMonth": 7,
+      "medianSquareFeet": 1880,
+      "storefronts": 36,
+      "leased": 30,
+      "medianLeaseYears": 6.67
+    }
+  }
+}
