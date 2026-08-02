@@ -9,8 +9,10 @@ const LIVE_FRAMES = new URL('../public/camera-frames/', import.meta.url);
 const SNAP_FRAMES = new URL('../public/camera-snapshot/', import.meta.url);
 const OUT = new URL('../src/data/camera.json', import.meta.url);
 
-// Keep the bundle small: every camera's summary, but detail and stills only for the
-// busiest handful plus the pilot corridor.
+// A deployed copy has no collector behind it, so whatever ships here is all a visitor
+// can ever see. Every camera gets its still, or clicking most of the map shows nothing.
+// The per-camera history is the expensive part, so that stays with the busiest handful
+// plus the pilot corridor.
 const DETAIL_CAMERAS = 24;
 
 const rollup = JSON.parse(await readFile(new URL('rollup.json', DATA), 'utf8'));
@@ -23,11 +25,11 @@ const ranked = [...CAMERAS].sort((a, b) => {
   if (a.priority !== b.priority) return a.priority ? -1 : 1;
   return (rollup.cameras[b.id]?.stats?.max ?? 0) - (rollup.cameras[a.id]?.stats?.max ?? 0);
 });
-const featured = ranked.slice(0, DETAIL_CAMERAS);
+const featured = new Set(ranked.slice(0, DETAIL_CAMERAS).map((c) => c.id));
 
 const frames = [];
 const detail = {};
-for (const cam of featured) {
+for (const cam of ranked) {
   for (const kind of ['best', 'latest']) {
     try {
       const meta = JSON.parse(await readFile(new URL(`${cam.id}-${kind}.json`, LIVE_FRAMES), 'utf8'));
@@ -39,6 +41,7 @@ for (const cam of featured) {
       // No frame of that kind yet.
     }
   }
+  if (!featured.has(cam.id)) continue;
   try {
     const d = JSON.parse(await readFile(new URL(`detail/${cam.id}.json`, DATA), 'utf8'));
     detail[cam.id] = { samples: d.samples.slice(-120), hourly: d.hourly, stats: d.stats };
