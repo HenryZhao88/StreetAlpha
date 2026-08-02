@@ -143,7 +143,7 @@ export function SourcesPanel({ onClose }: { onClose: () => void }) {
 
           <h3 className="section-title">Coverage</h3>
           <p>
-            Storefront data covers one pilot corridor: the avenues between 50th and 51st Street in
+            Storefront data covers one corridor: the avenues between 50th and 51st Street in
             Midtown Manhattan, where NYC DOT counts pedestrians at eleven points. Camera coverage is
             Manhattan wide but measures junctions, not blockfronts. The citywide map layer shows the
             other DOT count locations, with no storefront data attached.

@@ -293,8 +293,22 @@ export default function App() {
           />
           <SearchBox onPick={pickHit} />
           <div className="maptools">
-            <button className="linkbtn" onClick={() => setFitToken((t) => t + 1)}>
-              Back to the pilot corridor
+            <button
+              className="linkbtn home"
+              onClick={() => setFitToken((t) => t + 1)}
+              title="Back to the covered blocks"
+              aria-label="Back to the covered blocks"
+            >
+              <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  d="M3 11.2 12 4l9 7.2V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.9"
+                  strokeLinejoin="round"
+                />
+              </svg>
+              Home
             </button>
           </div>
           <Legend mode={mode} />
@@ -403,7 +417,7 @@ function Legend({ mode }: { mode: RankMode }) {
       </div>
       <div className="legend-item">
         <span className="swatch" style={{ background: 'rgba(14,115,96,0.25)', borderColor: '#0e7360' }} />
-        Count location, sized by {MODE_LABELS[mode].primary.toLowerCase()}
+        NYC DOT pedestrian count point, sized by {MODE_LABELS[mode].primary.toLowerCase()}
       </div>
       <h4 style={{ marginTop: 10 }}>Camera counts, people per frame</h4>
       <div className="ramp">

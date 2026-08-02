@@ -37,7 +37,7 @@ export function Welcome({ onDemo, onClose }: { onDemo: () => void; onClose: () =
             <b>Where the numbers come from</b>
             <ul>
               <li>
-                Sidewalk counts at {pilotObservations.length} points on the pilot corridor, from NYC DOT
+                Sidewalk counts at {pilotObservations.length} points on the corridor, from NYC DOT
               </li>
               <li>Hourly subway ridership on the same blocks, from the MTA</li>
               <li>

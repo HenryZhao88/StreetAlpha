@@ -109,6 +109,12 @@ a {
   color: var(--ink-2);
 }
 
+.linkbtn.home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .linkbtn:hover {
   border-color: var(--ink-3);
   color: var(--ink);
