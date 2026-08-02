@@ -5,7 +5,7 @@
   "outputDirectory": "dist",
   "headers": [
     {
-      "source": "/(storefronts.json|camera-snapshot/(.*))",
+      "source": "/storefronts.json",
       "headers": [
         {
           "key": "Cache-Control",
@@ -14,7 +14,7 @@
       ]
     },
     {
-      "source": "/camera-frames/(.*)",
+      "source": "/camera-snapshot/:file*",
       "headers": [
         {
           "key": "Cache-Control",
@@ -23,7 +23,16 @@
       ]
     },
     {
-      "source": "/assets/(.*)",
+      "source": "/camera-frames/:file*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/assets/:file*",
       "headers": [
         {
           "key": "Cache-Control",
