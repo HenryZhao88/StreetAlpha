@@ -34,8 +34,7 @@
   ],
   "functions": {
     "api/detect.js": {
-      "maxDuration": 60,
-      "memory": 1769,
+      "maxDuration": 300,
       "excludeFiles": "node_modules/onnxruntime-node/bin/napi-v6/{darwin,win32}/**"
     }
   }
