@@ -30,7 +30,7 @@ export function CameraPanel({
   onBack,
 }: {
   cam: CameraMeta;
-  collector: LiveSummary | null;
+  collector: LiveSummary | null | undefined;
   onBack: () => void;
 }) {
   const [frame, setFrame] = useState<LiveFrame | null>(null);
@@ -145,12 +145,21 @@ export function CameraPanel({
         </p>
       )}
 
-      <div className="controls" style={{ marginTop: 14 }}>
-        <button className="btn" onClick={refresh} disabled={busy}>
-          {busy ? 'Counting...' : 'Grab a live frame and count'}
-        </button>
-        {frame && <span className="muted">Counted just now at {clockOf(frame.at)}</span>}
-      </div>
+      {collector ? (
+        <div className="controls" style={{ marginTop: 14 }}>
+          <button className="btn" onClick={refresh} disabled={busy}>
+            {busy ? 'Counting...' : 'Grab a live frame and count'}
+          </button>
+          {frame && <span className="muted">Counted just now at {clockOf(frame.at)}</span>}
+        </div>
+      ) : (
+        collector === null && (
+          <p className="muted" style={{ marginTop: 14 }}>
+            Counting a fresh frame needs the collector, which runs on a machine rather than in
+            this page. Everything below was counted by it and saved.
+          </p>
+        )
+      )}
       {error && <p className="cam-warn">{error}</p>}
 
       {shown ? (

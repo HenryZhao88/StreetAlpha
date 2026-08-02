@@ -57,6 +57,16 @@ camera is opened, so it never loads all 377 at once. It falls back to the bundle
 snapshot when the collector is not running, saying which of the two it is showing. Any camera panel can
 also count a fresh frame on demand.
 
+## Deploying
+
+    npm run build
+
+Vercel picks up `vercel.json` and needs no other setup: framework Vite, output `dist`.
+Everything the deployed app shows is bundled or static, so it works with nothing behind
+it. What it cannot do is count a fresh frame, because that needs the collector and a
+model; the camera panels there show what the collector already counted and say so, and
+the live endpoints simply return 404.
+
 ## Two ways to rank
 
 Weekly opportunity counts pedestrians during the counted windows in a typical week

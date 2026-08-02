@@ -46,9 +46,10 @@ export function Welcome({ onDemo, onClose }: { onDemo: () => void; onClose: () =
                 comparison rather than inside it
               </li>
               <li>
-                {listingsData.listings.length} real storefront addresses on the corridor, from the
-                NYC Department of Finance storefront registry, priced at the median rent per square
-                foot paid in their own census tract
+                {listingsData.listings.length} blockfronts on the corridor holding{' '}
+                {listingsData.listings.reduce((n, l) => n + l.addresses.length, 0)} real storefront
+                addresses, from the NYC Department of Finance storefront registry, priced at the
+                median rent per square foot paid in their own census tract
               </li>
             </ul>
           </div>
