@@ -15,11 +15,16 @@ export function useCueRelay() {
   useEffect(() => {
     if (!import.meta.env.DEV) return;
     const relay = new BroadcastChannel('cue');
-    const keys: Record<string, string> = { F8: 'next', F7: 'prev', F9: 'reset' };
+    // Bracket keys sit under the right hand, need no modifier on a Mac keyboard, and
+    // are not bound anywhere in the app. Function keys would mean holding fn for every
+    // advance, which is one more thing to think about mid-sentence.
+    const keys: Record<string, string> = { ']': 'next', '[': 'prev', '\\': 'reset' };
     const onKey = (e: KeyboardEvent) => {
       const to = keys[e.key];
-      // Leave typing alone: these are function keys, but a search box still owns them.
-      if (!to || e.target instanceof HTMLInputElement) return;
+      // A search box owns its own keystrokes; do not steal them mid-word.
+      if (!to || e.metaKey || e.ctrlKey || e.altKey) return;
+      const el = e.target as HTMLElement | null;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el?.isContentEditable) return;
       e.preventDefault();
       relay.postMessage(to);
     };
