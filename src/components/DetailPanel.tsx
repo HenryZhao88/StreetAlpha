@@ -3,6 +3,7 @@ import { DayStrip } from './DayStrip';
 import { NO_DATA, money, num, shortDate, sqft } from '../lib/format';
 import { MODE_LABELS, primaryPer1000, primaryValue } from '../lib/metrics';
 import { listingsData, nearestStations, pedestrian } from '../lib/data';
+import { blockfrontFor, cameraWindows } from '../lib/cameraWindows';
 import type { RankMode } from '../lib/metrics';
 import type { Row } from '../lib/rows';
 import type { UserRent } from '../lib/data';
@@ -24,6 +25,7 @@ const Value = ({ children }: { children: React.ReactNode }) =>
 export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare, userRent, onUserRent }: Props) {
   const { listing, obs, metrics } = row;
   const [editing, setEditing] = useState(false);
+  const block = blockfrontFor(listing.observationId);
   const stations = nearestStations(listing, 3);
   const labels = MODE_LABELS[mode];
   const primary = primaryValue(metrics, mode);
@@ -150,29 +152,30 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
       )}
       </details>
 
-      <h3 className="section-title">Pedestrian traffic</h3>
+      <h3 className="section-title">Camera traffic</h3>
       {obs ? (
         <>
           <p className="muted" style={{ marginTop: 0 }}>
-            Counted on {obs.street} between {obs.fromStreet} and {obs.toStreet}, about{' '}
-            {distanceLabel(row)} from this storefront.
+            Measured by {block?.cameras.length ?? 0} traffic cameras within{' '}
+            {cameraWindows.source.radiusMeters} m of this blockfront, counting the people in every
+            frame they send.
           </p>
           <DayStrip windows={metrics.windows} scaleMax={scaleMax} />
           <p className="calc-note">
-            Filled blocks are counted hours. Hatched blocks are hours NYC DOT does not count at this
-            location, so there is no figure for them.
+            Filled blocks are hours the cameras have sampled. Hatched blocks are hours with no
+            readings yet, so there is no figure for them.
           </p>
           <dl className="kv">
             <dt>{labels.primary}</dt>
             <dd>
               <Value>{primary === null ? null : `${num(primary)} ${labels.unit}`}</Value>
             </dd>
-            <dt>Busiest counted window</dt>
+            <dt>Busiest window</dt>
             <dd className="text">
               <Value>
                 {metrics.peak === null
                   ? null
-                  : `${metrics.peak.label}, about ${num(metrics.peak.perHour)} people per hour`}
+                  : `${metrics.peak.label}, about ${num(metrics.peak.perHour)} people an hour`}
               </Value>
             </dd>
             <dt>{labels.per1000}</dt>
@@ -219,7 +222,7 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
               {fitMissing.map((w) => (
                 <div className="calc-line" key={w.id}>
                   <span className="label">{w.label}</span>
-                  <span className="none">not counted here</span>
+                  <span className="none">no readings yet</span>
                 </div>
               ))}
               {metrics.fit === null ? (
@@ -242,8 +245,8 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
                 </div>
               )}
               <p className="calc-note">
-                Each count is turned into people per hour, then the three rates are averaged using the
-                shares you set. The result is a rate, not a weekly headcount.
+                Each window is already a rate, people an hour, so the three are averaged using the
+                shares you set. The result is a rate, not a weekly total.
               </p>
             </div>
           ) : (
@@ -254,8 +257,8 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
                   {w.label} ({w.clock})
                 </span>
                 <span>
-                  {num(w.count)} x {w.weeklyOccurrences} {w.weeklyOccurrences === 1 ? 'day' : 'days'} x{' '}
-                  {w.weight.toFixed(1)} ={' '}
+                  {num(w.perHour)}/h x {w.hours} h x {w.weeklyOccurrences}{' '}
+                  {w.weeklyOccurrences === 1 ? 'day' : 'days'} x {w.weight.toFixed(1)} ={' '}
                   {num(Math.round(w.weightedWeekly ?? 0))}
                 </span>
               </div>
@@ -268,12 +271,12 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
             ))}
             {contributing.length === 0 && (
               <p className="none" style={{ margin: 0 }}>
-                No counted window is selected, so there is nothing to total.
+                No window is selected, so there is nothing to total.
               </p>
             )}
             {contributing.length > 0 && (
               <div className="calc-line total">
-                <span className="label">Relevant pedestrians per week</span>
+                <span className="label">Person-hours per week</span>
                 <span>{num(metrics.relevantWeekly)}</span>
               </div>
             )}
@@ -287,14 +290,18 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
               </div>
             )}
             <p className="calc-note">
-              Each count is one day of counting. Multiplying by the number of days in the week assumes
-              the counted day is typical of the others. That assumption is ours, not the city's.
+              A camera reading is how many people are in view at that moment. The corridor cameras
+              also track people through a burst of frames and count each one once, so the same burst
+              measures both how many are standing there and how many walk past. Across{' '}
+              {cameraWindows.source.flow?.bursts ?? 0} bursts that ratio came out at{' '}
+              {cameraWindows.source.flow?.perMinutePerInView ?? 0} people a minute for every person
+              in view, and it is what turns occupancy into the counts above.
             </p>
           </div>
           )}
         </>
       ) : (
-        <p className="none">No pedestrian count location is matched to this storefront.</p>
+        <p className="none">No cameras are near enough to measure this blockfront.</p>
       )}
 
       <details className="block">
@@ -322,12 +329,6 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
   );
 }
 
-function distanceLabel(row: Row) {
-  if (!row.obs) return NO_DATA;
-  const dLat = (row.obs.lat - row.listing.lat) * 111000;
-  const dLon = (row.obs.lon - row.listing.lon) * 84000;
-  return `${Math.round(Math.sqrt(dLat * dLat + dLon * dLon))} m`;
-}
 
 function RentForm({
   initial,

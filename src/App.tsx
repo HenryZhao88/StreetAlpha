@@ -11,6 +11,7 @@ import { CameraPanel } from './components/CameraPanel';
 import { camera as cameraSnapshot, cameraById, cameras } from './lib/camera';
 import { useLiveCamera } from './lib/useLiveCamera';
 import { useCueRelay } from './lib/useCueRelay';
+import { cameraWindows } from './lib/cameraWindows';
 import { SearchBox, type Hit } from './components/SearchBox';
 import { stationById, stationSites } from './lib/timeseries';
 import {
@@ -419,7 +420,7 @@ function Legend({ mode }: { mode: RankMode }) {
       </div>
       <div className="legend-item">
         <span className="swatch" style={{ background: 'rgba(14,115,96,0.25)', borderColor: '#0e7360' }} />
-        NYC DOT pedestrian count point, sized by {MODE_LABELS[mode].primary.toLowerCase()}
+        Blockfront, sized by {MODE_LABELS[mode].primary.toLowerCase()} from nearby cameras
       </div>
       <h4 style={{ marginTop: 10 }}>Camera counts, people per frame</h4>
       <div className="ramp">
@@ -432,8 +433,9 @@ function Legend({ mode }: { mode: RankMode }) {
         <span>busier</span>
       </div>
       <div className="legend-item muted" style={{ marginTop: 6 }}>
-        {cameras.length} Manhattan traffic cameras, each counting its own junction. {WINDOWS.length}{' '}
-        counted sidewalk windows: {WINDOWS.map((w) => w.clock).join(', ')}.
+        {cameras.length} Manhattan traffic cameras counting people in every frame. Traffic on each
+        blockfront is the average of the cameras within {cameraWindows.source.radiusMeters} m, across{' '}
+        {WINDOWS.map((w) => w.clock).join(', ')}.
       </div>
     </div>
   );

@@ -18,7 +18,8 @@
     "build:cameras": "node scripts/build-cameras.mjs",
     "collect:worker": "node scripts/worker.mjs",
     "collect:reliability": "node scripts/camera-reliability.mjs",
-    "build:rents": "node scripts/build-rents.mjs"
+    "build:rents": "node scripts/build-rents.mjs",
+    "build:windows": "node scripts/build-camera-windows.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.2.0",

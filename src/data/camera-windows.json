@@ -1,0 +1,712 @@
+{
+  "source": {
+    "name": "Pedestrians counted by StreetAlpha from NYC DOT traffic cameras",
+    "measure": "Average number of people visible in a camera frame during each window, across every usable camera within 400 m of the blockfront. Cameras whose daily rhythm does not match the city are excluded.",
+    "radiusMeters": 400,
+    "windows": {
+      "am": "Weekday 7:00 to 9:00 am",
+      "pm": "Weekday 4:00 to 7:00 pm",
+      "sat": "Saturday 12:00 to 2:00 pm"
+    },
+    "readings": 12470,
+    "cameras": 377,
+    "flow": {
+      "perMinutePerInView": 4.36,
+      "bursts": 871,
+      "spread": [
+        3.89,
+        4.85
+      ]
+    },
+    "built": "2026-08-03T20:56:22.740Z"
+  },
+  "blockfronts": {
+    "60": {
+      "street": "Second Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 7.16,
+          "cameras": 3,
+          "samples": 35
+        },
+        "pm": {
+          "perFrame": 13.2,
+          "cameras": 3,
+          "samples": 15
+        },
+        "sat": {
+          "perFrame": 10.62,
+          "cameras": 3,
+          "samples": 42
+        }
+      },
+      "cameras": [
+        {
+          "id": "05468f62-4092-4ff5-9bb6-0f70e56ff544",
+          "name": "2 Ave @ 49 St",
+          "meters": 119
+        },
+        {
+          "id": "5bb6d7d8-39ce-43b8-b539-376fbcf73927",
+          "name": "3 Ave @ 49 St",
+          "meters": 248
+        },
+        {
+          "id": "d1d8cd99-7609-409a-a739-f5913dabf4e6",
+          "name": "Lexington Ave @ 49 St",
+          "meters": 389
+        }
+      ]
+    },
+    "61": {
+      "street": "Third Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 6.97,
+          "cameras": 5,
+          "samples": 57
+        },
+        "pm": {
+          "perFrame": 12.68,
+          "cameras": 5,
+          "samples": 25
+        },
+        "sat": {
+          "perFrame": 13.03,
+          "cameras": 5,
+          "samples": 70
+        }
+      },
+      "cameras": [
+        {
+          "id": "5bb6d7d8-39ce-43b8-b539-376fbcf73927",
+          "name": "3 Ave @ 49 St",
+          "meters": 119
+        },
+        {
+          "id": "d1d8cd99-7609-409a-a739-f5913dabf4e6",
+          "name": "Lexington Ave @ 49 St",
+          "meters": 195
+        },
+        {
+          "id": "05468f62-4092-4ff5-9bb6-0f70e56ff544",
+          "name": "2 Ave @ 49 St",
+          "meters": 246
+        },
+        {
+          "id": "e777e4b4-25cb-4c39-98fc-8d6b25cf7de7",
+          "name": "Lexington Ave @ 53 St",
+          "meters": 254
+        },
+        {
+          "id": "9e3e26ae-d49f-4f64-ba99-113b779c25a2",
+          "name": "Park Ave @ 53 St",
+          "meters": 370
+        }
+      ]
+    },
+    "62": {
+      "street": "Lexington Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 8.3,
+          "cameras": 6,
+          "samples": 88
+        },
+        "pm": {
+          "perFrame": 14.86,
+          "cameras": 6,
+          "samples": 40
+        },
+        "sat": {
+          "perFrame": 14.94,
+          "cameras": 6,
+          "samples": 176
+        }
+      },
+      "cameras": [
+        {
+          "id": "d1d8cd99-7609-409a-a739-f5913dabf4e6",
+          "name": "Lexington Ave @ 49 St",
+          "meters": 119
+        },
+        {
+          "id": "5bb6d7d8-39ce-43b8-b539-376fbcf73927",
+          "name": "3 Ave @ 49 St",
+          "meters": 193
+        },
+        {
+          "id": "e777e4b4-25cb-4c39-98fc-8d6b25cf7de7",
+          "name": "Lexington Ave @ 53 St",
+          "meters": 199
+        },
+        {
+          "id": "9e3e26ae-d49f-4f64-ba99-113b779c25a2",
+          "name": "Park Ave @ 53 St",
+          "meters": 254
+        },
+        {
+          "id": "1eb66413-6761-4eb0-bc04-e2533bb74b42",
+          "name": "Madison Ave @ 49 St",
+          "meters": 333
+        },
+        {
+          "id": "05468f62-4092-4ff5-9bb6-0f70e56ff544",
+          "name": "2 Ave @ 49 St",
+          "meters": 388
+        }
+      ]
+    },
+    "63": {
+      "street": "Park Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 9.05,
+          "cameras": 9,
+          "samples": 163
+        },
+        "pm": {
+          "perFrame": 14.74,
+          "cameras": 9,
+          "samples": 75
+        },
+        "sat": {
+          "perFrame": 17.64,
+          "cameras": 9,
+          "samples": 402
+        }
+      },
+      "cameras": [
+        {
+          "id": "1eb66413-6761-4eb0-bc04-e2533bb74b42",
+          "name": "Madison Ave @ 49 St",
+          "meters": 188
+        },
+        {
+          "id": "9e3e26ae-d49f-4f64-ba99-113b779c25a2",
+          "name": "Park Ave @ 53 St",
+          "meters": 200
+        },
+        {
+          "id": "d1d8cd99-7609-409a-a739-f5913dabf4e6",
+          "name": "Lexington Ave @ 49 St",
+          "meters": 203
+        },
+        {
+          "id": "e777e4b4-25cb-4c39-98fc-8d6b25cf7de7",
+          "name": "Lexington Ave @ 53 St",
+          "meters": 257
+        },
+        {
+          "id": "482e6d35-2a67-4bbf-b36f-fdf7e031d607",
+          "name": "5 Ave @ 50 St",
+          "meters": 303
+        },
+        {
+          "id": "7a7016c5-a086-40fd-9298-90f17f8b6cea",
+          "name": "5 Ave @ 49 St",
+          "meters": 324
+        },
+        {
+          "id": "5bb6d7d8-39ce-43b8-b539-376fbcf73927",
+          "name": "3 Ave @ 49 St",
+          "meters": 339
+        },
+        {
+          "id": "9561ad5f-0eda-460b-ab12-41caa4e0a91e",
+          "name": "47 St Bet. 5 Ave @ Madison Ave- Manhattan",
+          "meters": 354
+        },
+        {
+          "id": "434094f8-1be4-4c19-8067-1e11049e46b4",
+          "name": "Madison Ave @ 46 St - Manhattan",
+          "meters": 376
+        }
+      ]
+    },
+    "64": {
+      "street": "Madison Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 9.31,
+          "cameras": 15,
+          "samples": 291
+        },
+        "pm": {
+          "perFrame": 15.61,
+          "cameras": 15,
+          "samples": 135
+        },
+        "sat": {
+          "perFrame": 18.88,
+          "cameras": 15,
+          "samples": 762
+        }
+      },
+      "cameras": [
+        {
+          "id": "1eb66413-6761-4eb0-bc04-e2533bb74b42",
+          "name": "Madison Ave @ 49 St",
+          "meters": 120
+        },
+        {
+          "id": "482e6d35-2a67-4bbf-b36f-fdf7e031d607",
+          "name": "5 Ave @ 50 St",
+          "meters": 160
+        },
+        {
+          "id": "7a7016c5-a086-40fd-9298-90f17f8b6cea",
+          "name": "5 Ave @ 49 St",
+          "meters": 196
+        },
+        {
+          "id": "9e3e26ae-d49f-4f64-ba99-113b779c25a2",
+          "name": "Park Ave @ 53 St",
+          "meters": 252
+        },
+        {
+          "id": "e38fd7b8-c074-4b6e-bc52-4dd932145239",
+          "name": "Rockefeller Plaza @ W 50 St",
+          "meters": 279
+        },
+        {
+          "id": "bff9cee2-1513-4af3-9838-ea7a35552049",
+          "name": "Rockefeller Plaza @ W 51 St",
+          "meters": 286
+        },
+        {
+          "id": "9561ad5f-0eda-460b-ab12-41caa4e0a91e",
+          "name": "47 St Bet. 5 Ave @ Madison Ave- Manhattan",
+          "meters": 288
+        },
+        {
+          "id": "09d9335c-097e-47ef-af1d-122eb3206f7c",
+          "name": "Rockefeller Plaza @ W 49 St",
+          "meters": 295
+        },
+        {
+          "id": "03a8a2da-3ac2-45aa-a5ba-4ff7d1ecbd22",
+          "name": "5 Ave @ 47 St",
+          "meters": 317
+        },
+        {
+          "id": "d1d8cd99-7609-409a-a739-f5913dabf4e6",
+          "name": "Lexington Ave @ 49 St",
+          "meters": 332
+        },
+        {
+          "id": "62ecb539-5e6c-40ff-a771-ea77153cc4ed",
+          "name": "Rockefeller Plz @ 48 St (between 5 Ave and 6 Ave)",
+          "meters": 338
+        },
+        {
+          "id": "434094f8-1be4-4c19-8067-1e11049e46b4",
+          "name": "Madison Ave @ 46 St - Manhattan",
+          "meters": 344
+        }
+      ]
+    },
+    "65": {
+      "street": "Fifth Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 9.22,
+          "cameras": 15,
+          "samples": 313
+        },
+        "pm": {
+          "perFrame": 15.13,
+          "cameras": 15,
+          "samples": 145
+        },
+        "sat": {
+          "perFrame": 20.11,
+          "cameras": 15,
+          "samples": 854
+        }
+      },
+      "cameras": [
+        {
+          "id": "482e6d35-2a67-4bbf-b36f-fdf7e031d607",
+          "name": "5 Ave @ 50 St",
+          "meters": 38
+        },
+        {
+          "id": "7a7016c5-a086-40fd-9298-90f17f8b6cea",
+          "name": "5 Ave @ 49 St",
+          "meters": 119
+        },
+        {
+          "id": "e38fd7b8-c074-4b6e-bc52-4dd932145239",
+          "name": "Rockefeller Plaza @ W 50 St",
+          "meters": 127
+        },
+        {
+          "id": "bff9cee2-1513-4af3-9838-ea7a35552049",
+          "name": "Rockefeller Plaza @ W 51 St",
+          "meters": 134
+        },
+        {
+          "id": "09d9335c-097e-47ef-af1d-122eb3206f7c",
+          "name": "Rockefeller Plaza @ W 49 St",
+          "meters": 168
+        },
+        {
+          "id": "1eb66413-6761-4eb0-bc04-e2533bb74b42",
+          "name": "Madison Ave @ 49 St",
+          "meters": 196
+        },
+        {
+          "id": "62ecb539-5e6c-40ff-a771-ea77153cc4ed",
+          "name": "Rockefeller Plz @ 48 St (between 5 Ave and 6 Ave)",
+          "meters": 230
+        },
+        {
+          "id": "03a8a2da-3ac2-45aa-a5ba-4ff7d1ecbd22",
+          "name": "5 Ave @ 47 St",
+          "meters": 277
+        },
+        {
+          "id": "9561ad5f-0eda-460b-ab12-41caa4e0a91e",
+          "name": "47 St Bet. 5 Ave @ Madison Ave- Manhattan",
+          "meters": 289
+        },
+        {
+          "id": "4f3f56e3-f68e-4b60-a4ba-153ecb9094f7",
+          "name": "6 Ave @ 50 St",
+          "meters": 320
+        },
+        {
+          "id": "1dddf912-4718-4b2a-94dd-1f793a9ed22c",
+          "name": "6 Ave @ 49 St",
+          "meters": 333
+        },
+        {
+          "id": "8933100a-8229-42fe-b4b2-265db410d7ae",
+          "name": "5 Ave @ 46 St",
+          "meters": 357
+        }
+      ]
+    },
+    "66": {
+      "street": "Sixth Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 9.74,
+          "cameras": 11,
+          "samples": 247
+        },
+        "pm": {
+          "perFrame": 15.82,
+          "cameras": 11,
+          "samples": 115
+        },
+        "sat": {
+          "perFrame": 19.29,
+          "cameras": 11,
+          "samples": 706
+        }
+      },
+      "cameras": [
+        {
+          "id": "4f3f56e3-f68e-4b60-a4ba-153ecb9094f7",
+          "name": "6 Ave @ 50 St",
+          "meters": 39
+        },
+        {
+          "id": "1dddf912-4718-4b2a-94dd-1f793a9ed22c",
+          "name": "6 Ave @ 49 St",
+          "meters": 119
+        },
+        {
+          "id": "bff9cee2-1513-4af3-9838-ea7a35552049",
+          "name": "Rockefeller Plaza @ W 51 St",
+          "meters": 187
+        },
+        {
+          "id": "e38fd7b8-c074-4b6e-bc52-4dd932145239",
+          "name": "Rockefeller Plaza @ W 50 St",
+          "meters": 194
+        },
+        {
+          "id": "09d9335c-097e-47ef-af1d-122eb3206f7c",
+          "name": "Rockefeller Plaza @ W 49 St",
+          "meters": 235
+        },
+        {
+          "id": "62ecb539-5e6c-40ff-a771-ea77153cc4ed",
+          "name": "Rockefeller Plz @ 48 St (between 5 Ave and 6 Ave)",
+          "meters": 273
+        },
+        {
+          "id": "fc7db899-7a79-41f3-b9b1-b23ce64c5a5e",
+          "name": "7 Ave @ 49 St",
+          "meters": 299
+        },
+        {
+          "id": "482e6d35-2a67-4bbf-b36f-fdf7e031d607",
+          "name": "5 Ave @ 50 St",
+          "meters": 312
+        },
+        {
+          "id": "7a7016c5-a086-40fd-9298-90f17f8b6cea",
+          "name": "5 Ave @ 49 St",
+          "meters": 332
+        },
+        {
+          "id": "3d8e276f-b179-414d-a506-679d5e559d3e",
+          "name": "Broadway @ 51 St",
+          "meters": 356
+        },
+        {
+          "id": "4ebe49c8-3e68-43f7-b415-da3db9f72693",
+          "name": "7 Ave @ 54 St",
+          "meters": 393
+        }
+      ]
+    },
+    "67": {
+      "street": "Seventh Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 9.47,
+          "cameras": 12,
+          "samples": 158
+        },
+        "pm": {
+          "perFrame": 18.98,
+          "cameras": 12,
+          "samples": 70
+        },
+        "sat": {
+          "perFrame": 22.57,
+          "cameras": 12,
+          "samples": 260
+        }
+      },
+      "cameras": [
+        {
+          "id": "3d8e276f-b179-414d-a506-679d5e559d3e",
+          "name": "Broadway @ 51 St",
+          "meters": 90
+        },
+        {
+          "id": "fc7db899-7a79-41f3-b9b1-b23ce64c5a5e",
+          "name": "7 Ave @ 49 St",
+          "meters": 119
+        },
+        {
+          "id": "0a49d947-2a5b-498d-a386-2cef5ce883fa",
+          "name": "50 St Btwn 8 Ave & Broadway",
+          "meters": 183
+        },
+        {
+          "id": "4f3f56e3-f68e-4b60-a4ba-153ecb9094f7",
+          "name": "6 Ave @ 50 St",
+          "meters": 268
+        },
+        {
+          "id": "4ebe49c8-3e68-43f7-b415-da3db9f72693",
+          "name": "7 Ave @ 54 St",
+          "meters": 280
+        },
+        {
+          "id": "1dddf912-4718-4b2a-94dd-1f793a9ed22c",
+          "name": "6 Ave @ 49 St",
+          "meters": 297
+        },
+        {
+          "id": "4850e464-1111-4b5d-a72d-f54a0e12a789",
+          "name": "8 Ave @ 49 St",
+          "meters": 299
+        },
+        {
+          "id": "f3d82b25-6b10-44c7-ae89-30df075a7ac8",
+          "name": "Broadway @ 46 St- Quad North",
+          "meters": 357
+        },
+        {
+          "id": "dbbf45f6-7d87-46fa-825f-454a7e2bbcad",
+          "name": "Broadway @ 46 St- Quad East",
+          "meters": 358
+        },
+        {
+          "id": "76faba94-f9e5-42d7-981e-0cbbbfd4bc21",
+          "name": "Broadway @ 46 Street",
+          "meters": 358
+        },
+        {
+          "id": "0c9a2836-c408-48d3-85c7-1977c33d9133",
+          "name": "Broadway @ 46 St",
+          "meters": 359
+        },
+        {
+          "id": "1927b469-e2dc-4943-a70c-e6e52fd4c48c",
+          "name": "Broadway @ 46 St- Quad South",
+          "meters": 360
+        }
+      ]
+    },
+    "68": {
+      "street": "Broadway",
+      "windows": {
+        "am": {
+          "perFrame": 9.47,
+          "cameras": 12,
+          "samples": 158
+        },
+        "pm": {
+          "perFrame": 18.98,
+          "cameras": 12,
+          "samples": 70
+        },
+        "sat": {
+          "perFrame": 22.57,
+          "cameras": 12,
+          "samples": 260
+        }
+      },
+      "cameras": [
+        {
+          "id": "3d8e276f-b179-414d-a506-679d5e559d3e",
+          "name": "Broadway @ 51 St",
+          "meters": 41
+        },
+        {
+          "id": "0a49d947-2a5b-498d-a386-2cef5ce883fa",
+          "name": "50 St Btwn 8 Ave & Broadway",
+          "meters": 109
+        },
+        {
+          "id": "fc7db899-7a79-41f3-b9b1-b23ce64c5a5e",
+          "name": "7 Ave @ 49 St",
+          "meters": 141
+        },
+        {
+          "id": "4850e464-1111-4b5d-a72d-f54a0e12a789",
+          "name": "8 Ave @ 49 St",
+          "meters": 230
+        },
+        {
+          "id": "4ebe49c8-3e68-43f7-b415-da3db9f72693",
+          "name": "7 Ave @ 54 St",
+          "meters": 290
+        },
+        {
+          "id": "4f3f56e3-f68e-4b60-a4ba-153ecb9094f7",
+          "name": "6 Ave @ 50 St",
+          "meters": 345
+        },
+        {
+          "id": "0c9a2836-c408-48d3-85c7-1977c33d9133",
+          "name": "Broadway @ 46 St",
+          "meters": 360
+        },
+        {
+          "id": "f3d82b25-6b10-44c7-ae89-30df075a7ac8",
+          "name": "Broadway @ 46 St- Quad North",
+          "meters": 360
+        },
+        {
+          "id": "76faba94-f9e5-42d7-981e-0cbbbfd4bc21",
+          "name": "Broadway @ 46 Street",
+          "meters": 361
+        },
+        {
+          "id": "dbbf45f6-7d87-46fa-825f-454a7e2bbcad",
+          "name": "Broadway @ 46 St- Quad East",
+          "meters": 362
+        },
+        {
+          "id": "1927b469-e2dc-4943-a70c-e6e52fd4c48c",
+          "name": "Broadway @ 46 St- Quad South",
+          "meters": 363
+        },
+        {
+          "id": "1dddf912-4718-4b2a-94dd-1f793a9ed22c",
+          "name": "6 Ave @ 49 St",
+          "meters": 369
+        }
+      ]
+    },
+    "69": {
+      "street": "Eighth Avenue",
+      "windows": {
+        "am": {
+          "perFrame": 11.25,
+          "cameras": 5,
+          "samples": 59
+        },
+        "pm": {
+          "perFrame": 15.24,
+          "cameras": 5,
+          "samples": 25
+        },
+        "sat": {
+          "perFrame": 16.81,
+          "cameras": 5,
+          "samples": 70
+        }
+      },
+      "cameras": [
+        {
+          "id": "0a49d947-2a5b-498d-a386-2cef5ce883fa",
+          "name": "50 St Btwn 8 Ave & Broadway",
+          "meters": 102
+        },
+        {
+          "id": "4850e464-1111-4b5d-a72d-f54a0e12a789",
+          "name": "8 Ave @ 49 St",
+          "meters": 115
+        },
+        {
+          "id": "3d8e276f-b179-414d-a506-679d5e559d3e",
+          "name": "Broadway @ 51 St",
+          "meters": 197
+        },
+        {
+          "id": "fc7db899-7a79-41f3-b9b1-b23ce64c5a5e",
+          "name": "7 Ave @ 49 St",
+          "meters": 295
+        },
+        {
+          "id": "4ebe49c8-3e68-43f7-b415-da3db9f72693",
+          "name": "7 Ave @ 54 St",
+          "meters": 393
+        }
+      ]
+    },
+    "70": {
+      "street": "Hudson River Greenway",
+      "windows": {
+        "am": {
+          "perFrame": 2.76,
+          "cameras": 2,
+          "samples": 23
+        },
+        "pm": {
+          "perFrame": 3.9,
+          "cameras": 2,
+          "samples": 10
+        },
+        "sat": {
+          "perFrame": 4.7,
+          "cameras": 2,
+          "samples": 27
+        }
+      },
+      "cameras": [
+        {
+          "id": "7a6da464-d347-438c-b599-818760cc218b",
+          "name": "11 Ave @ 49 St",
+          "meters": 288
+        },
+        {
+          "id": "2be7f4d2-3a72-45ba-95ad-b526643ef248",
+          "name": "West Street @ Intrepid",
+          "meters": 365
+        }
+      ]
+    }
+  }
+}

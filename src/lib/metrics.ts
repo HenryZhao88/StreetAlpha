@@ -1,4 +1,6 @@
 import { WINDOWS } from './profiles';
+import { blockfrontFor, cameraWindows, passing } from './cameraWindows';
+import type { CameraWindow } from './cameraWindows';
 import type { Listing, Observation, WindowId } from './types';
 
 export type RankMode = 'weekly' | 'fit';
@@ -7,29 +9,29 @@ export const MODES: { id: RankMode; label: string; question: string }[] = [
   {
     id: 'weekly',
     label: 'Weekly opportunity',
-    question: 'How many pedestrians pass during the counted periods in a typical week?',
+    question: 'How many people are in view of the cameras during a typical week?',
   },
   {
     id: 'fit',
     label: 'Business-hour fit',
-    question: 'How well does the counted traffic match the hours this business trades in?',
+    question: 'How well does the camera traffic match the hours this business trades in?',
   },
 ];
 
 export const MODE_LABELS: Record<RankMode, { primary: string; primaryShort: string; per1000: string; per1000Short: string; unit: string }> = {
   weekly: {
-    primary: 'Relevant traffic',
-    primaryShort: 'Relevant traffic',
-    per1000: 'Footfall per $1,000 of rent',
-    per1000Short: 'Footfall per $1k',
-    unit: 'pedestrians per week',
+    primary: 'Camera traffic',
+    primaryShort: 'Camera traffic',
+    per1000: 'Camera traffic per $1,000 of rent',
+    per1000Short: 'Traffic per $1k',
+    unit: 'people per week',
   },
   fit: {
     primary: 'Business-hour fit',
     primaryShort: 'Business-hour fit',
     per1000: 'Business fit per $1,000 of rent',
     per1000Short: 'Fit per $1k',
-    unit: 'weighted pedestrians per hour',
+    unit: 'weighted people per week',
   },
 };
 
@@ -38,7 +40,14 @@ export type WindowResult = {
   label: string;
   clock: string;
   days: string;
+  /** People the cameras saw pass during this window. */
   count: number | null;
+  /** People in view of the cameras at any moment during this window. */
+  perFrame: number | null;
+  /** People passing per hour, the in-view figure carried through the flow ratio. */
+  /** How many cameras and readings the figure rests on. */
+  cameras: number;
+  samples: number;
   perHour: number | null;
   hours: number;
   weight: number;
@@ -83,14 +92,25 @@ export function primaryPer1000(m: Metrics, mode: RankMode) {
   return mode === 'weekly' ? m.footfallPer1000 : m.fitPer1000;
 }
 
-export function assessQuality(obs: Observation | undefined): Quality {
-  if (!obs || !obs.latest) return { level: 'None', notes: ['No count location matched to this storefront.'] };
+/** What the cameras measured for one blockfront, or supplied directly in a test. */
+export type Measured = Record<WindowId, CameraWindow>;
+
+const NOTHING: CameraWindow = { perFrame: null, cameras: 0, samples: 0 };
+
+export function assessQuality(block: Measured | null): Quality {
+  const anywhere = block && WINDOWS.some((w) => block[w.id]?.cameras);
+  if (!anywhere) return { level: 'None', notes: ['No cameras near enough to measure this blockfront.'] };
   const notes: string[] = [];
-  const missing = WINDOWS.filter((w) => obs.latest![w.field] === null);
-  if (missing.length) notes.push(`${missing.map((w) => w.label.toLowerCase()).join(' and ')} not counted in the latest round`);
-  if (obs.seasons.length < 4) notes.push(`only ${obs.seasons.length} count rounds on record`);
-  notes.push(`${obs.seasons.length} count rounds on record, latest ${obs.latest.label}`);
-  return { level: missing.length ? 'Partial' : 'Good', notes };
+  const missing = WINDOWS.filter((w) => block[w.id]?.perFrame === null);
+  if (missing.length) {
+    notes.push(`${missing.map((w) => w.label.toLowerCase()).join(' and ')} not sampled yet`);
+  }
+  const cameras = Math.max(...WINDOWS.map((w) => block[w.id]?.cameras ?? 0));
+  const samples = WINDOWS.reduce((n, w) => n + (block[w.id]?.samples ?? 0), 0);
+  notes.push(`${cameras} cameras within ${cameraWindows.source.radiusMeters} m, ${samples.toLocaleString()} readings`);
+  // Two cameras can agree by accident; a handful around a block cannot.
+  const level = missing.length ? 'Partial' : cameras >= 3 ? 'Good' : 'Partial';
+  return { level, notes };
 }
 
 export function computeMetrics(
@@ -99,11 +119,18 @@ export function computeMetrics(
   weights: Record<WindowId, number>,
   enabled: Record<WindowId, boolean>,
   fitWeights: Record<WindowId, number>,
+  // Tests supply the measurement directly; the app looks it up from the blockfront.
+  supplied?: Measured | null,
 ): Metrics {
   const latest = obs?.latest ?? null;
+  const block =
+    supplied !== undefined ? supplied : (blockfrontFor(listing.observationId)?.windows ?? null);
 
   const windows: WindowResult[] = WINDOWS.map((w) => {
-    const count = latest?.[w.field] ?? null;
+    const measured = block?.[w.id] ?? NOTHING;
+    // People in view converted to people passing, using the ratio measured by tracking
+    // individuals through bursts on the corridor cameras.
+    const count = passing(measured.perFrame, w.hours);
     const weight = weights[w.id];
     const fitWeight = fitWeights[w.id];
     return {
@@ -112,6 +139,9 @@ export function computeMetrics(
       clock: w.clock,
       days: w.days,
       count,
+      perFrame: measured.perFrame,
+      cameras: measured.cameras,
+      samples: measured.samples,
       perHour: count === null ? null : Math.round(count / w.hours),
       hours: w.hours,
       weight,
@@ -154,7 +184,7 @@ export function computeMetrics(
     annualPsf: monthlyRent !== null && squareFeet ? Math.round((monthlyRent * 12) / squareFeet) : null,
     monthlyRent,
     squareFeet,
-    quality: assessQuality(obs),
+    quality: assessQuality(block),
     season: latest?.label ?? null,
   };
 }
