@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { DayStrip } from './DayStrip';
 import { NO_DATA, money, num, shortDate, sqft } from '../lib/format';
 import { MODE_LABELS, primaryPer1000, primaryValue } from '../lib/metrics';
-import { listingsData, nearestStations, pedestrian } from '../lib/data';
+import { listingsData, nearestStations } from '../lib/data';
 import { blockfrontFor, cameraWindows } from '../lib/cameraWindows';
+import { camera } from '../lib/camera';
 import type { RankMode } from '../lib/metrics';
 import type { Row } from '../lib/rows';
 import type { UserRent } from '../lib/data';
@@ -184,21 +185,23 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
             </dd>
             <dt>Data type</dt>
             <dd className="text">
-              <span className="chip observed">Directly observed</span> counts, with a{' '}
+              <span className="chip observed">Directly observed</span> camera counts, with a{' '}
               <span className="chip calc">calculated</span> weekly total
             </dd>
             <dt>Data source</dt>
             <dd className="text">
-              <a href={pedestrian.source.url} target="_blank" rel="noreferrer">
-                {pedestrian.source.name}
+              <a href={camera.source.url} target="_blank" rel="noreferrer">
+                NYC DOT traffic cameras
               </a>
+              , counted by this app
             </dd>
-            <dt>Last count round</dt>
+            <dt>Readings</dt>
             <dd className="text">
-              <Value>{metrics.season}</Value>
+              {cameraWindows.source.readings.toLocaleString()} across{' '}
+              {cameraWindows.source.cameras} cameras
             </dd>
-            <dt>Retrieved</dt>
-            <dd>{shortDate(pedestrian.source.retrieved)}</dd>
+            <dt>Measured to</dt>
+            <dd>{shortDate(cameraWindows.source.built.slice(0, 10))}</dd>
             <dt>Data quality</dt>
             <dd className="text">
               {metrics.quality.level}. {metrics.quality.notes.join('; ')}.
@@ -276,7 +279,7 @@ export function DetailPanel({ row, scaleMax, mode, onBack, inCompare, onCompare,
             )}
             {contributing.length > 0 && (
               <div className="calc-line total">
-                <span className="label">Person-hours per week</span>
+                <span className="label">People per week</span>
                 <span>{num(metrics.relevantWeekly)}</span>
               </div>
             )}
