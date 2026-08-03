@@ -10,6 +10,7 @@ import { ObservationPanel, StationPanel } from './components/LocationPanel';
 import { CameraPanel } from './components/CameraPanel';
 import { camera as cameraSnapshot, cameraById, cameras } from './lib/camera';
 import { useLiveCamera } from './lib/useLiveCamera';
+import { useCueRelay } from './lib/useCueRelay';
 import { SearchBox, type Hit } from './components/SearchBox';
 import { stationById, stationSites } from './lib/timeseries';
 import {
@@ -73,6 +74,7 @@ export default function App() {
   const [cameraId, setCameraId] = useState<string | null>(null);
   const [showCameras, setShowCameras] = useState(true);
   const liveCamera = useLiveCamera();
+  useCueRelay();
 
   // Latest count per camera, live when the collector is up, otherwise from the bundle.
   const cameraCounts = useMemo(() => {
