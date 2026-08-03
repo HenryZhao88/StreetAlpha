@@ -19,8 +19,15 @@ export function useCueRelay() {
     // are not bound anywhere in the app. Function keys would mean holding fn for every
     // advance, which is one more thing to think about mid-sentence.
     const keys: Record<string, string> = { ']': 'next', '[': 'prev', '\\': 'reset' };
+    // Match on the physical key as well as the character, so a layout that puts these
+    // somewhere else, or a browser that reports them oddly, still gets through.
+    const codes: Record<string, string> = {
+      BracketRight: 'next',
+      BracketLeft: 'prev',
+      Backslash: 'reset',
+    };
     const onKey = (e: KeyboardEvent) => {
-      const to = keys[e.key];
+      const to = keys[e.key] ?? codes[e.code];
       // A search box owns its own keystrokes; do not steal them mid-word.
       if (!to || e.metaKey || e.ctrlKey || e.altKey) return;
       const el = e.target as HTMLElement | null;
