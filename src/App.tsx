@@ -26,7 +26,7 @@ import {
 import { MODE_LABELS } from './lib/metrics';
 import { PROFILES, WINDOWS } from './lib/profiles';
 import { MISSING_COLOR, RAMP } from './lib/scale';
-import { applyFilters, buildRows, observationTraffic, sortRows } from './lib/rows';
+import { applyFilters, buildRows, sortRows } from './lib/rows';
 import type { RankMode } from './lib/metrics';
 import type { Filters, SortKey } from './lib/rows';
 import type { UserRent } from './lib/data';
@@ -98,11 +98,6 @@ export default function App() {
     () => sortRows(applyFilters(allRows, filters), sort, mode),
     [allRows, filters, sort, mode],
   );
-  const obsTraffic = useMemo(
-    () => observationTraffic(observationById, weights, enabled, fitWeights, mode),
-    [weights, enabled, fitWeights, mode],
-  );
-
   const scaleMax = useMemo(() => {
     const perHour = allRows.flatMap((r) => r.metrics.windows.map((w) => w.perHour ?? 0));
     return Math.max(1, ...perHour);
@@ -276,14 +271,9 @@ export default function App() {
         <div className="mapwrap">
           <MapView
             rows={rows}
-            obsTraffic={obsTraffic}
             selectedId={selectedId}
-            compareIds={compareIds}
-            onSelect={onSelect}
-            showCitywide={showCitywide}
             showTransit={showTransit}
             fitToken={fitToken}
-            mode={mode}
             onPickObservation={pickObservation}
             onPickStation={pickStation}
             onPickCamera={pickCamera}
@@ -291,7 +281,6 @@ export default function App() {
             cameraCounts={cameraCounts}
             selectedCameraId={cameraId}
             onPickPoint={pickPoint}
-            selectedObservationId={observationId}
             flyTo={flyTo}
           />
           <SearchBox onPick={pickHit} />

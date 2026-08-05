@@ -4,9 +4,6 @@ import type { ErrorEvent, GeoJSONSource, StyleSpecification } from 'maplibre-gl'
 import { observations, subway } from '../lib/data';
 import { stationSites } from '../lib/timeseries';
 import { cameras } from '../lib/camera';
-import { primaryPer1000 } from '../lib/metrics';
-import { MISSING_COLOR, RAMP } from '../lib/scale';
-import type { RankMode } from '../lib/metrics';
 import type { Row } from '../lib/rows';
 
 const BASEMAP = 'https://basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png';
@@ -34,14 +31,9 @@ function baseStyle(): StyleSpecification {
 
 type Props = {
   rows: Row[];
-  obsTraffic: Map<string, number | null>;
   selectedId: string | null;
-  compareIds: string[];
-  onSelect: (id: string) => void;
-  showCitywide: boolean;
   showTransit: boolean;
   fitToken: number;
-  mode: RankMode;
   onPickObservation: (id: string) => void;
   onPickStation: (id: string) => void;
   onPickCamera: (id: string) => void;
@@ -49,15 +41,13 @@ type Props = {
   cameraCounts: Map<string, number | null>;
   selectedCameraId: string | null;
   onPickPoint: (lngLat: { lng: number; lat: number }) => void;
-  selectedObservationId: string | null;
   flyTo: { lat: number; lon: number; token: number } | null;
 };
 
 export function MapView(props: Props) {
   const {
-    rows, obsTraffic, selectedId, compareIds, onSelect, showCitywide, showTransit, fitToken, mode,
-    onPickObservation, onPickStation, onPickCamera, onPickPoint, selectedObservationId, flyTo, showCameras,
-    cameraCounts, selectedCameraId,
+    rows, selectedId, showTransit, fitToken, onPickObservation, onPickStation, onPickCamera, onPickPoint,
+    flyTo, showCameras, cameraCounts, selectedCameraId,
   } = props;
   const handlers = useRef({ onPickObservation, onPickStation, onPickCamera, onPickPoint });
   handlers.current = { onPickObservation, onPickStation, onPickCamera, onPickPoint };
@@ -86,26 +76,6 @@ export function MapView(props: Props) {
       if (String(e?.error?.message ?? '').includes('tile')) setTilesFailed(true);
     });
     m.on('style.load', () => {
-      m.addSource('citywide', {
-        type: 'geojson',
-        data: featureCollection(
-          observations
-            .filter((o) => !o.pilot)
-            .map((o) => point([o.lon, o.lat], { id: o.id, street: o.street })),
-        ),
-      });
-      m.addLayer({
-        id: 'citywide',
-        type: 'circle',
-        source: 'citywide',
-        paint: {
-          'circle-radius': 3.5,
-          'circle-color': '#6f7b80',
-          'circle-opacity': 0.65,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#ffffff',
-        },
-      });
       m.addSource('cams', { type: 'geojson', data: featureCollection([]) });
       m.addLayer({
         id: 'cams',
@@ -146,56 +116,6 @@ export function MapView(props: Props) {
       m.on('mouseenter', 'cams', () => (m.getCanvas().style.cursor = 'pointer'));
       m.on('mouseleave', 'cams', () => (m.getCanvas().style.cursor = ''));
 
-      m.addSource('obs', { type: 'geojson', data: featureCollection([]) });
-      m.addLayer({
-        id: 'obs-halo',
-        type: 'circle',
-        source: 'obs',
-        paint: {
-          'circle-radius': ['interpolate', ['linear'], ['get', 'scaled'], 0, 9, 1, 44],
-          'circle-color': '#0e7360',
-          'circle-opacity': 0.13,
-          'circle-stroke-width': 1,
-          'circle-stroke-color': '#0e7360',
-          'circle-stroke-opacity': 0.35,
-        },
-      });
-      m.addLayer({
-        id: 'obs-dot',
-        type: 'circle',
-        source: 'obs',
-        paint: { 'circle-radius': 3, 'circle-color': '#0e7360' },
-      });
-      m.addLayer({
-        id: 'obs-selected',
-        type: 'circle',
-        source: 'obs',
-        filter: ['==', ['get', 'id'], '__none__'],
-        paint: {
-          'circle-radius': 13,
-          'circle-color': 'transparent',
-          'circle-stroke-width': 3,
-          'circle-stroke-color': '#15181b',
-        },
-      });
-      m.on('click', 'obs-halo', (e) => {
-        const id = e.features?.[0]?.properties?.id;
-        if (typeof id === 'string') {
-          e.preventDefault();
-          handlers.current.onPickObservation(id);
-        }
-      });
-      m.on('click', 'citywide', (e) => {
-        const id = e.features?.[0]?.properties?.id;
-        if (typeof id === 'string') {
-          e.preventDefault();
-          handlers.current.onPickObservation(id);
-        }
-      });
-      for (const layer of ['obs-halo', 'citywide']) {
-        m.on('mouseenter', layer, () => (m.getCanvas().style.cursor = 'pointer'));
-        m.on('mouseleave', layer, () => (m.getCanvas().style.cursor = ''));
-      }
       m.on('click', (e) => {
         if (e.defaultPrevented) return;
         handlers.current.onPickPoint(e.lngLat);
@@ -212,56 +132,9 @@ export function MapView(props: Props) {
 
   useEffect(() => {
     const m = map.current;
-    if (!m || !styled) return;
-    m.setLayoutProperty('citywide', 'visibility', showCitywide ? 'visible' : 'none');
-  }, [showCitywide, styled]);
-
-  useEffect(() => {
-    const m = map.current;
-    if (!m || !styled) return;
-    const pilot = observations.filter((o) => o.pilot);
-    const values = pilot.map((o) => obsTraffic.get(o.id) ?? 0);
-    const max = Math.max(1, ...values);
-    const src = m.getSource('obs') as GeoJSONSource | undefined;
-    src?.setData(
-      featureCollection(
-        pilot.map((o) =>
-          point([o.lon, o.lat], { id: o.id, scaled: Math.sqrt((obsTraffic.get(o.id) ?? 0) / max) }),
-        ),
-      ),
-    );
-  }, [obsTraffic, styled]);
-
-  useEffect(() => {
-    const m = map.current;
     if (!m || !ready) return;
     for (const marker of markers.current) marker.remove();
     markers.current = [];
-
-    const finite = rows.map((r) => primaryPer1000(r.metrics, mode)).filter((v): v is number => v !== null);
-    const max = finite.length ? Math.max(...finite) : 0;
-
-    for (const row of zoom >= 12.5 ? rows : []) {
-      const el = document.createElement('button');
-      el.type = 'button';
-      const value = primaryPer1000(row.metrics, mode);
-      el.className = [
-        'm-listing',
-        selectedId === row.listing.id ? 'sel' : '',
-        compareIds.includes(row.listing.id) ? 'cmp' : '',
-        value === null ? 'nodata' : '',
-      ]
-        .filter(Boolean)
-        .join(' ');
-      el.style.background =
-        value === null ? MISSING_COLOR : RAMP[Math.min(RAMP.length - 1, Math.floor((value / (max || 1)) * RAMP.length))];
-      el.title = `${row.listing.blockfront}, unit ${row.listing.id}`;
-      el.addEventListener('click', (e) => {
-        e.stopPropagation();
-        onSelect(row.listing.id);
-      });
-      markers.current.push(new Marker({ element: el }).setLngLat([row.listing.lon, row.listing.lat]).addTo(m));
-    }
 
     if (showTransit && zoom >= 13.5) {
       const measured = new Set(stationSites.map((s) => `${s.lat.toFixed(3)},${s.lon.toFixed(3)}`));
@@ -286,7 +159,7 @@ export function MapView(props: Props) {
         markers.current.push(new Marker({ element: el }).setLngLat([s.lon, s.lat]).addTo(m));
       }
     }
-  }, [rows, selectedId, compareIds, showTransit, ready, onSelect, mode, zoom]);
+  }, [showTransit, ready, zoom]);
 
   useEffect(() => {
     const m = map.current;
@@ -303,12 +176,6 @@ export function MapView(props: Props) {
     const row = rows.find((r) => r.listing.id === selectedId);
     if (row) m.easeTo({ center: [row.listing.lon, row.listing.lat], duration: 450 });
   }, [selectedId, ready, rows]);
-
-  useEffect(() => {
-    const m = map.current;
-    if (!m || !styled) return;
-    m.setFilter('obs-selected', ['==', ['get', 'id'], selectedObservationId ?? '__none__']);
-  }, [selectedObservationId, styled]);
 
   useEffect(() => {
     const m = map.current;
